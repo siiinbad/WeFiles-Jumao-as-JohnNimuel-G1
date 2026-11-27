@@ -23,6 +23,15 @@
 .file-filters { flex-wrap: wrap; }
 .file-filters .search-box { flex-basis: 100%; }
 .file-filters .form-select { width: auto; flex: 1 1 140px; min-width: 0; font-size: 12px; }
+.chat-panel { max-width: 1000px; margin-inline: auto; }
+.chat-history { max-height: 55vh; min-height: 200px; overflow-y: auto; padding: 24px; }
+.chat-feed { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.chat-entry { border: 1px solid var(--line); border-radius: 6px; padding: 16px; background: var(--surface-soft); scroll-margin-block: 16px; }
+.chat-entry-own { border-inline-start: 3px solid var(--primary); background: var(--tint); }
+.chat-entry-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.chat-entry-meta time { color: var(--muted); font-size: 11px; }
+.chat-entry p { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.chat-new-messages { margin: 0 24px 16px; }
 .folder-card-icon { color: var(--accent-ink); }
 .welcome-card > .status-emblem { background: var(--accent-tint); color: var(--accent-ink); border: 1px solid var(--warning-border); }
 .welcome-card { max-width: 550px; margin-top: 35px; }

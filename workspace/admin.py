@@ -1,8 +1,8 @@
 from django.contrib import admin
-from .models import ActivityLog
+from .models import ActivityLog, ChatMessage
 
 
-@admin.register(ActivityLog)
+@admin.register(ActivityLog, ChatMessage)
 class WorkspaceReadOnlyAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
