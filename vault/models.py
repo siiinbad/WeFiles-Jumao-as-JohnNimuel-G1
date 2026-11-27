@@ -87,9 +87,10 @@ class VaultFile(models.Model):
     )
     blob = models.FileField(upload_to=private_upload_path, max_length=100)
     name = models.CharField(max_length=255, validators=[validate_name])
+    original_name = models.CharField(max_length=255, editable=False, validators=[validate_name])
     description = models.CharField(max_length=1000, blank=True)
     size_bytes = models.PositiveBigIntegerField()
-    content_type = models.CharField(max_length=150, blank=True)
+    content_type = models.CharField(max_length=150, default="application/octet-stream")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -99,7 +100,9 @@ class VaultFile(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(size_bytes__gt=0), name="vault_file_positive_size"
-            )
+            ),
+            models.CheckConstraint(condition=~models.Q(original_name=""), name="vault_original_name_nonempty"),
+            models.CheckConstraint(condition=~models.Q(content_type=""), name="vault_content_type_nonempty"),
         ]
 
     def clean(self):
@@ -113,7 +116,12 @@ class VaultFile(models.Model):
 
     @property
     def extension(self):
-        return Path(self.name).suffix.lstrip(".").upper()[:5] or "FILE"
+        return Path(self.original_name or self.name).suffix.lstrip(".").upper()[:5] or "FILE"
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and not self.original_name:
+            self.original_name = self.name
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

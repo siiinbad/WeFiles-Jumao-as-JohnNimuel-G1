@@ -64,8 +64,8 @@ def upload_file(user, upload, folder=None, description=""):
     validate_name(upload.name)
     if not 0 < upload.size <= settings.MAX_UPLOAD_BYTES:
         raise ValidationError("The file is empty or exceeds the upload limit.")
-    file = VaultFile(owner=user, name=upload.name, description=description,
-                     size_bytes=upload.size, content_type=(upload.content_type or "")[:150])
+    file = VaultFile(owner=user, name=upload.name, original_name=upload.name, description=description,
+                     size_bytes=upload.size, content_type=(upload.content_type or "application/octet-stream")[:150])
     try:
         with transaction.atomic():
             lock_owner(user, user.pk)
