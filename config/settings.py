@@ -28,7 +28,7 @@ DATABASES = {"default": database_config(os.getenv("DATABASE_URL", ""))}
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "accounts", "vault",
+    "accounts", "vault", "workspace",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

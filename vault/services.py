@@ -9,6 +9,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
+from workspace.models import ActivityLog
+from workspace.services import record_activity
 from .models import Folder, StorageDeletionJob, VaultFile, validate_name
 
 logger = logging.getLogger(__name__)
@@ -70,6 +72,7 @@ def upload_file(user, upload, folder=None, description=""):
             file.blob.save(upload.name, upload, save=False)
             file.full_clean()
             file.save()
+            record_activity(user, ActivityLog.Action.UPLOAD, "file", file.pk, file.name)
     except Exception:
         if file.blob.name:
             try:
@@ -83,6 +86,7 @@ def upload_file(user, upload, folder=None, description=""):
 
 @transaction.atomic
 def save_folder(user, folder):
+    creating = folder._state.adding
     if folder._state.adding:
         folder.owner = user
         lock_owner(user, folder.owner_id)
@@ -112,6 +116,8 @@ def save_folder(user, folder):
     if depth + height > 12:
         raise ValidationError("This move would exceed the maximum folder depth of 12.")
     folder.save()
+    record_activity(user, ActivityLog.Action.FOLDER_CREATE if creating else ActivityLog.Action.FOLDER_UPDATE,
+                    "folder", folder.pk, folder.name)
     return folder
 
 
@@ -122,6 +128,7 @@ def update_file(user, file):
     saved.folder = destination(saved.owner_id, file.folder_id)
     saved.full_clean()
     saved.save(update_fields=["name", "description", "folder", "updated_at"])
+    record_activity(user, ActivityLog.Action.FILE_UPDATE, "file", saved.pk, saved.name)
     return saved
 
 
@@ -130,6 +137,7 @@ def delete_folder(user, folder):
     folder = locked_record(user, Folder, folder.pk)
     if folder.children.exists() or folder.files.exists():
         raise ValidationError("Move or delete its contents first. Only empty folders can be deleted.")
+    record_activity(user, ActivityLog.Action.FOLDER_DELETE, "folder", folder.pk, folder.name)
     folder.delete()
 
 
@@ -146,6 +154,7 @@ def delete_file(user, file):
     file = locked_record(user, VaultFile, file.pk)
     # The post_delete signal queues cleanup in this same transaction, including
     # deletions caused by Django's account cascade or maintenance commands.
+    record_activity(user, ActivityLog.Action.FILE_DELETE, "file", file.pk, file.name)
     file.delete()
 
 

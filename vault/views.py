@@ -12,6 +12,8 @@ from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
 from accounts.permissions import role_required
+from workspace.models import ActivityLog
+from workspace.services import record_activity
 
 from .forms import FileForm, FolderForm, UploadForm
 from .models import Folder, VaultFile
@@ -225,4 +227,5 @@ def download(request, pk):
         logger.warning("A private download object was unavailable")
         raise Http404("This file is unavailable. Please contact an administrator.") from None
     response["X-Content-Type-Options"] = "nosniff"
+    record_activity(request.user, ActivityLog.Action.DOWNLOAD, "file", file.pk, file.name)
     return response

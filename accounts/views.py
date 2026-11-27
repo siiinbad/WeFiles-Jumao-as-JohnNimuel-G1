@@ -13,6 +13,8 @@ from .models import User
 from .permissions import role_required
 from .services import change_account_access
 from vault.selectors import overview_for
+from workspace.models import ActivityLog
+from workspace.services import record_activity
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -28,7 +30,8 @@ def register(request):
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
-                form.save()
+                account = form.save()
+                record_activity(account, ActivityLog.Action.REGISTER, "user", account.pk)
         except IntegrityError:
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:
@@ -122,6 +125,7 @@ def profile(request):
         try:
             with transaction.atomic():
                 form.save(commit=False).save(update_fields=["first_name", "last_name", "email"])
+                record_activity(request.user, ActivityLog.Action.PROFILE, "user", request.user.pk)
         except IntegrityError:
             form.add_error("email", "This email address was just registered. Choose another.")
         else:

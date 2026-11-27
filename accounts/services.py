@@ -3,6 +3,8 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 
 from .models import User
+from workspace.models import ActivityLog
+from workspace.services import record_activity
 
 
 @transaction.atomic
@@ -32,4 +34,6 @@ def change_account_access(actor, account_id, *, role, account_status, version):
     account.is_active = account_status == User.AccountStatus.APPROVED
     account.session_version += 1
     account.save(update_fields=["role", "account_status", "is_active", "session_version"])
+    record_activity(current_actor, ActivityLog.Action.ACCOUNT, "user", account.pk,
+                    f"{account.username}: {account.get_role_display()}, {account.get_account_status_display()}.")
     return account
