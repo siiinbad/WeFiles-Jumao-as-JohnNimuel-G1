@@ -83,7 +83,7 @@ class VaultFile(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="vault_files"
     )
     folder = models.ForeignKey(
-        Folder, null=True, blank=True, on_delete=models.PROTECT, related_name="files"
+        Folder, on_delete=models.RESTRICT, related_name="files"
     )
     blob = models.FileField(upload_to=private_upload_path, max_length=100)
     name = models.CharField(max_length=255, validators=[validate_name])

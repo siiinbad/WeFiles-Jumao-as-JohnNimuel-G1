@@ -31,7 +31,7 @@ class FolderForm(forms.ModelForm):
 class UploadForm(forms.Form):
     file = forms.FileField()
     folder = forms.ModelChoiceField(
-        queryset=Folder.objects.none(), required=False, empty_label="Vault root"
+        queryset=Folder.objects.none(), empty_label="Choose a folder"
     )
     description = forms.CharField(
         max_length=1000, required=False, widget=forms.Textarea(attrs={"rows": 3})
@@ -67,8 +67,7 @@ class FileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         owner_id = self.instance.owner_id or user.pk
         self.fields["folder"].queryset = Folder.objects.filter(owner_id=owner_id)
-        self.fields["folder"].required = False
-        self.fields["folder"].empty_label = "Vault root"
+        self.fields["folder"].empty_label = "Choose a folder"
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()

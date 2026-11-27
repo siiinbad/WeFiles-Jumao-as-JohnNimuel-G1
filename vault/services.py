@@ -48,9 +48,11 @@ def locked_record(user, model, pk):
     return item
 
 
-def destination(owner_id, folder_id):
+def destination(owner_id, folder_id, *, allow_root=False):
     if not folder_id:
-        return None
+        if allow_root:
+            return None
+        raise ValidationError("Choose a folder. Files cannot be stored outside a folder.")
     folder = Folder.objects.filter(pk=folder_id, owner_id=owner_id).first()
     if folder is None:
         raise ValidationError("That destination is unavailable. Choose one of the owner's folders.")
@@ -94,7 +96,7 @@ def save_folder(user, folder):
         saved = locked_record(user, Folder, folder.pk)
         saved.name, saved.parent_id = folder.name, folder.parent_id
         folder = saved
-    folder.parent = destination(folder.owner_id, folder.parent_id)
+    folder.parent = destination(folder.owner_id, folder.parent_id, allow_root=True)
     folder.full_clean()
     # Validate the height of the entire moved subtree, not just the moved folder.
     depth, parent = 0, folder.parent

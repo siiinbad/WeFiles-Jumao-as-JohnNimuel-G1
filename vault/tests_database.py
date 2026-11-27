@@ -25,8 +25,8 @@ class VaultJourneyTests(TestCase):
 
     def upload(self, folder=None):
         data = {"file": SimpleUploadedFile("guide.txt", b"private file contents"), "description": "A useful guide"}
-        if folder:
-            data["folder"] = str(folder.pk)
+        folder = folder or Folder.objects.get_or_create(owner=self.owner, name="Uploads")[0]
+        data["folder"] = str(folder.pk)
         response = self.client.post(reverse("vault:upload"), data)
         self.assertEqual(response.status_code, 302)
         return VaultFile.objects.get(name="guide.txt")
@@ -153,7 +153,7 @@ class VaultJourneyTests(TestCase):
 
     def test_storage_failure_shows_clear_error_and_does_not_save_record(self):
         with patch("django.core.files.storage.FileSystemStorage._save", side_effect=OSError("offline")):
-            response = self.client.post(reverse("vault:upload"), {"file": SimpleUploadedFile("failed.txt", b"contents")})
+            response = self.client.post(reverse("vault:upload"), {"folder": str(Folder.objects.create(owner=self.owner, name="Destination").pk), "file": SimpleUploadedFile("failed.txt", b"contents")})
         self.assertContains(response, "The file could not be stored")
         self.assertFalse(VaultFile.objects.exists())
 
@@ -184,7 +184,7 @@ class VaultJourneyTests(TestCase):
     def test_search_finds_nested_files_without_exposing_another_owner(self):
         folder = Folder.objects.create(owner=self.owner, name="Reference guides")
         file = self.upload(folder)
-        other_file = VaultFile.objects.create(owner=self.other, name="private-guide.txt", description="A useful guide", blob="objects/search-only", size_bytes=10)
+        other_file = VaultFile.objects.create(owner=self.other, folder=Folder.objects.get_or_create(owner=self.other, name="Other")[0], name="private-guide.txt", description="A useful guide", blob="objects/search-only", size_bytes=10)
         response = self.client.get(reverse("vault:list"), {"q": " useful "})
         self.assertEqual(list(response.context["files"]), [file])
         self.assertEqual(response.context["query"], "useful")
@@ -196,7 +196,7 @@ class VaultJourneyTests(TestCase):
     def test_folder_search_stays_in_the_open_folder(self):
         folder = Folder.objects.create(owner=self.owner, name="Guides")
         inside = self.upload(folder)
-        VaultFile.objects.create(owner=self.owner, name="root-guide.txt", blob="objects/search-only", size_bytes=12)
+        VaultFile.objects.create(owner=self.owner, folder=Folder.objects.create(owner=self.owner, name="Outside"), name="root-guide.txt", blob="objects/search-only", size_bytes=12)
         response = self.client.get(reverse("vault:folder", args=[folder.pk]), {"q": "guide"})
         self.assertEqual(list(response.context["files"]), [inside])
 
@@ -204,7 +204,7 @@ class VaultJourneyTests(TestCase):
         own_folder = Folder.objects.create(owner=self.owner, name="Own")
         file = self.upload(own_folder)
         Folder.objects.create(owner=self.other, name="Other")
-        other_file = VaultFile.objects.create(owner=self.other, name="other-secret.txt", blob="objects/stats-only", size_bytes=1024)
+        other_file = VaultFile.objects.create(owner=self.other, folder=Folder.objects.get_or_create(owner=self.other, name="Other")[0], name="other-secret.txt", blob="objects/stats-only", size_bytes=1024)
         response = self.client.get(reverse("accounts:member_dashboard"))
         self.assertEqual(response.context["storage_bytes"], file.size_bytes)
         self.assertEqual(response.context["folder_count"], 1)

@@ -26,7 +26,7 @@ class VaultServiceHardeningTests(TestCase):
         self.addCleanup(storage.disable)
 
     def upload(self):
-        return upload_file(self.owner, SimpleUploadedFile("notes.txt", b"private contents"))
+        return upload_file(self.owner, SimpleUploadedFile("notes.txt", b"private contents"), Folder.objects.get_or_create(owner=self.owner, name="Uploads")[0])
 
     def test_edit_of_deleted_file_reports_validation_error_without_recreating_it(self):
         file = self.upload()
@@ -100,7 +100,7 @@ class VaultServiceHardeningTests(TestCase):
             with self.assertRaises(ValidationError):
                 upload_file(
                     self.owner, SimpleUploadedFile("notes.txt", b"private contents"),
-                    description="x" * 1001,
+                    folder=Folder.objects.get_or_create(owner=self.owner, name="Uploads")[0], description="x" * 1001,
                 )
         store.assert_not_called()
         self.assertFalse(VaultFile.objects.exists())

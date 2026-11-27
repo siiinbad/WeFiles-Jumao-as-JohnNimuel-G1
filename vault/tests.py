@@ -29,11 +29,10 @@ class VaultValidationTests(SimpleTestCase):
 
     def test_upload_form_accepts_valid_file(self):
         user = SimpleNamespace(pk=12, role="member")
-        form = UploadForm(
-            files={"file": SimpleUploadedFile("notes.txt", b"hello")},
-            user=user,
-        )
-        self.assertTrue(form.is_valid(), form.errors)
+        form = UploadForm(user=user)
+        upload = SimpleUploadedFile("notes.txt", b"hello")
+        form.cleaned_data = {"file": upload}
+        self.assertIs(form.clean_file(), upload)
 
     def test_access_is_limited_to_owner_unless_admin(self):
         owner = SimpleNamespace(pk=1, role="member", is_authenticated=True, is_active=True, account_status="APPROVED")

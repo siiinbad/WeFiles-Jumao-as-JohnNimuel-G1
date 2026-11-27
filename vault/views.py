@@ -40,8 +40,9 @@ def file_list(request, folder_id=None):
     query = request.GET.get("q", "").strip()[:100]
     files = visible_files(request.user)
     folders = visible_folders(request.user)
-    if folder or not query:
+    if folder:
         files = files.filter(folder=folder)
+    if folder or not query:
         folders = folders.filter(parent=folder)
     if query:
         files = files.filter(Q(name__icontains=query) | Q(description__icontains=query))
