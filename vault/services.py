@@ -6,11 +6,11 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.storage import default_storage
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from accounts.models import User
-from workspace.models import ActivityLog
+from workspace.models import ActivityLog, WorkspaceSettings
 from workspace.services import record_activity
 from .models import Folder, StorageDeletionJob, VaultFile, validate_name
 
@@ -71,6 +71,15 @@ def upload_file(user, upload, folder=None, description=""):
                      size_bytes=upload.size, content_type=(upload.content_type or "application/octet-stream")[:150])
     try:
         with transaction.atomic():
+            config, _ = WorkspaceSettings.objects.get_or_create(pk=1)
+            config = WorkspaceSettings.objects.select_for_update().get(pk=config.pk)
+            maximum = min(settings.MAX_UPLOAD_BYTES, config.max_upload_mib * 1024 * 1024)
+            if upload.size > maximum:
+                raise ValidationError("This file exceeds the configured upload limit.")
+            if config.storage_limit_mib:
+                used = VaultFile.objects.aggregate(total=Sum("size_bytes", default=0))["total"]
+                if used + upload.size > config.storage_limit_mib * 1024 * 1024:
+                    raise ValidationError("The workspace storage limit would be exceeded. Contact an Admin.")
             lock_owner(user, user.pk)
             file.folder = destination(user.pk, folder.pk if folder else None)
             file.full_clean(exclude=["blob"])

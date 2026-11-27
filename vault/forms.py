@@ -5,6 +5,7 @@ from django.db.models import Q
 from .models import Folder, VaultFile, validate_name
 from .selectors import upload_folders
 from accounts.models import User
+from workspace.services import upload_limit_bytes
 
 
 class FolderForm(forms.ModelForm):
@@ -58,7 +59,7 @@ class UploadForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["folder"].queryset = upload_folders(user)
         self.fields["file"].help_text = (
-            f"One file at a time, up to {settings.MAX_UPLOAD_BYTES // 1024 // 1024} MiB."
+            f"One file at a time, up to {upload_limit_bytes() // 1024 // 1024} MiB."
         )
 
     def clean_file(self):
@@ -68,8 +69,8 @@ class UploadForm(forms.Form):
             raise forms.ValidationError("Use a filename of 255 characters or fewer.")
         if upload.size == 0:
             raise forms.ValidationError("That file is empty. Choose a file with some content.")
-        if upload.size > settings.MAX_UPLOAD_BYTES:
-            limit = settings.MAX_UPLOAD_BYTES // 1024 // 1024
+        if upload.size > upload_limit_bytes():
+            limit = upload_limit_bytes() // 1024 // 1024
             raise forms.ValidationError(f"Choose a file smaller than {limit} MiB.")
         return upload
 

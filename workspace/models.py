@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Length
 from django.db.models.lookups import LessThanOrEqual
@@ -53,4 +54,19 @@ class ChatMessage(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["sender", "submission_id"], name="workspace_chat_submission_unique"),
             models.CheckConstraint(condition=models.Q(body__regex=r"\S") & LessThanOrEqual(Length("body"), 4000), name="workspace_chat_body_nonempty"),
+        ]
+
+
+class WorkspaceSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    max_upload_mib = models.PositiveIntegerField(default=50, validators=[MinValueValidator(1), MaxValueValidator(50)])
+    storage_limit_mib = models.PositiveIntegerField(null=True, blank=True, validators=[MinValueValidator(1)])
+    version = models.PositiveIntegerField(default=0, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(pk=1), name="workspace_settings_singleton"),
+            models.CheckConstraint(condition=models.Q(max_upload_mib__gte=1, max_upload_mib__lte=50), name="workspace_upload_limit_valid"),
+            models.CheckConstraint(condition=models.Q(storage_limit_mib__isnull=True) | models.Q(storage_limit_mib__gte=1), name="workspace_storage_limit_valid"),
         ]

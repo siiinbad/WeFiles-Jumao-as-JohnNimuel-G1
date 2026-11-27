@@ -1,10 +1,12 @@
+from django.conf import settings
+from django.db.models import Sum
 from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
 from accounts.models import User
-from .models import ActivityLog, ChatMessage
+from .models import ActivityLog, ChatMessage, WorkspaceSettings
 
 
 def record_activity(actor, action, entity_type, entity_id="", description=""):
@@ -39,3 +41,36 @@ def send_message(user, body, submission_id):
     message = ChatMessage.objects.create(sender=actor, sender_label=actor.username, body=body, submission_id=submission_id)
     record_activity(actor, ActivityLog.Action.CHAT, "message", message.pk)
     return message, True
+
+
+def preferences():
+    return WorkspaceSettings.objects.filter(pk=1).first() or WorkspaceSettings()
+
+
+def upload_limit_bytes():
+    return min(settings.MAX_UPLOAD_BYTES, preferences().max_upload_mib * 1024 * 1024)
+
+
+def storage_overview():
+    from vault.models import VaultFile
+    used = VaultFile.objects.aggregate(total=Sum("size_bytes", default=0))["total"]
+    limit = preferences().storage_limit_mib
+    capacity = limit * 1024 * 1024 if limit else None
+    return {"used": used, "capacity": capacity, "remaining": max(0, capacity - used) if capacity else None}
+
+
+@transaction.atomic
+def change_settings(user, *, max_upload_mib, storage_limit_mib, version):
+    config, _ = WorkspaceSettings.objects.get_or_create(pk=1)
+    config = WorkspaceSettings.objects.select_for_update().get(pk=config.pk)
+    actor = locked_actor(user, admin=True)
+    if version != config.version:
+        raise ValidationError("Settings changed while you were reviewing them. Reload and review again.")
+    config.max_upload_mib, config.storage_limit_mib = max_upload_mib, storage_limit_mib
+    config.full_clean()
+    if storage_limit_mib and storage_limit_mib * 1024 * 1024 < storage_overview()["used"]:
+        raise ValidationError("The storage limit cannot be lower than the space already used.")
+    config.version += 1
+    config.save()
+    record_activity(actor, ActivityLog.Action.SETTINGS, "settings", config.pk, "Upload and storage limits updated.")
+    return config

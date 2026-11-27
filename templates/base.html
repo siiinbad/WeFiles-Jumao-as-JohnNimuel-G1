@@ -25,6 +25,7 @@
     <a class="nav-item {% if request.resolver_match.url_name == 'chat' %}active{% endif %}" href="{% url 'workspace:chat' %}">{% icon 'users' %}Group chat</a>
     {% if user.role == 'admin' %}<a class="nav-item {% if request.resolver_match.url_name == 'account_list' or request.resolver_match.url_name == 'account_access' %}active{% endif %}" href="{% url 'accounts:account_list' %}" {% if request.resolver_match.url_name == 'account_list' or request.resolver_match.url_name == 'account_access' %}aria-current="page"{% endif %}>{% icon 'users' %}Manage accounts</a>{% endif %}
     {% if user.role == 'admin' %}<a class="nav-item {% if request.resolver_match.url_name == 'activity' %}active{% endif %}" href="{% url 'workspace:activity' %}">{% icon 'shield' %}Activity log</a>{% endif %}
+    {% if user.role == 'admin' %}<a class="nav-item {% if request.resolver_match.url_name == 'configuration' %}active{% endif %}" href="{% url 'workspace:configuration' %}">{% icon 'settings' %}Workspace settings</a>{% endif %}
   </nav>
   <div class="sidebar-bottom">
     <a class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}">{% icon 'settings' %}Account settings</a>

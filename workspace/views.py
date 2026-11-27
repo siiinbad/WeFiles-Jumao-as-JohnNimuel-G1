@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
-from .services import send_message
+from .services import change_settings, preferences, send_message, storage_overview
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -12,7 +12,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 from accounts.models import User
 from accounts.permissions import role_required
-from .forms import ActivityFilterForm, ChatForm, CursorForm
+from .forms import ActivityFilterForm, ChatForm, CursorForm, SettingsForm
 from .models import ActivityLog, ChatMessage
 
 
@@ -76,3 +76,20 @@ def chat_updates(request):
     for record in records:
         record["id"] = str(record.pop("pk"))
     return JsonResponse({"messages": records})
+
+
+@login_required
+@role_required(User.Role.ADMIN)
+@require_http_methods(["GET", "POST"])
+def configuration(request):
+    config = preferences()
+    form = SettingsForm(request.POST if request.method == "POST" else None, instance=config, initial={"version": config.version})
+    if request.method == "POST" and form.is_valid():
+        try:
+            change_settings(request.user, max_upload_mib=form.cleaned_data["max_upload_mib"], storage_limit_mib=form.cleaned_data["storage_limit_mib"], version=form.cleaned_data["version"])
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, "Workspace limits updated.")
+            return redirect("workspace:configuration")
+    return render(request, "workspace/settings.html", {"form": form, "storage": storage_overview()})
