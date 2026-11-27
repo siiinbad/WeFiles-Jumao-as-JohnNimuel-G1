@@ -9,13 +9,15 @@ from workspace.services import record_activity
 
 @transaction.atomic
 def change_account_access(actor, account_id, *, role, account_status, version):
-    # Lock current Admins in a stable order before any target. This serializes
-    # competing changes (including two Admins trying to disable each other).
-    admins = list(User.objects.select_for_update().filter(
-        role=User.Role.ADMIN, account_status=User.AccountStatus.APPROVED, is_active=True,
-    ).order_by("pk"))
-    current_actor = next((admin for admin in admins if admin.pk == actor.pk), None)
+    # Lock actor and target in immutable PK order, matching file mutations.
+    # A concurrent role/status change cannot change that lock order.
+    accounts = {account.pk: account for account in User.objects.select_for_update().filter(
+        pk__in=[actor.pk, account_id],
+    ).order_by("pk")}
+    current_actor = accounts.get(actor.pk)
     if (current_actor is None or not actor.is_authenticated or
+            not current_actor.is_active or current_actor.account_status != User.AccountStatus.APPROVED or
+            current_actor.role != User.Role.ADMIN or
             current_actor.session_version != actor.session_version):
         raise PermissionDenied
     account = get_object_or_404(User.objects.select_for_update(), pk=account_id)

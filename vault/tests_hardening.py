@@ -135,3 +135,18 @@ class VaultServiceHardeningTests(TestCase):
         self.assertTrue(VaultFile.objects.filter(pk=file.pk).exists())
         self.assertTrue(file.blob.storage.exists(key))
         self.assertFalse(StorageDeletionJob.objects.filter(storage_key=key).exists())
+
+    def test_revoked_user_cannot_finish_a_previously_authenticated_mutation(self):
+        file = self.upload()
+        User.objects.filter(pk=self.owner.pk).update(account_status="INACTIVE", is_active=False, session_version=1)
+        for operation in (lambda: update_file(self.owner, file), lambda: delete_file(self.owner, file), lambda: self.upload()):
+            with self.subTest(operation=operation), self.assertRaises(PermissionDenied):
+                operation()
+        self.assertTrue(VaultFile.objects.filter(pk=file.pk).exists())
+
+    def test_demoted_admin_cannot_use_a_stale_request_to_edit_another_account(self):
+        file = self.upload()
+        admin = User.objects.create_user(username="admin", email="admin@example.test", role="admin", account_status="APPROVED")
+        User.objects.filter(pk=admin.pk).update(role="member", session_version=1)
+        with self.assertRaises(PermissionDenied):
+            update_file(admin, file)

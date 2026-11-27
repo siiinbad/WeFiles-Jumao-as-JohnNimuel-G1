@@ -31,9 +31,17 @@ def require_manage(user, owner_id):
 
 def lock_owner(user, owner_id):
     require_manage(user, owner_id)
-    # One stable row serializes folder moves, uploads and deletions for this owner.
-    if User.objects.select_for_update().filter(pk=owner_id).first() is None:
+    # Match account management's immutable PK lock order. Recheck the actor
+    # after waiting, rather than trusting a request
+    # authenticated before an administrator revoked its session.
+    rows = list(User.objects.select_for_update().filter(pk__in=[user.pk, owner_id]).order_by("pk"))
+    accounts = {account.pk: account for account in rows}
+    if owner_id not in accounts:
         raise ValidationError("This account is no longer available. Please sign in again.")
+    actor = accounts.get(user.pk)
+    if actor is None or actor.session_version != user.session_version:
+        raise PermissionDenied
+    require_manage(actor, owner_id)
 
 
 def locked_record(user, model, pk):
