@@ -4,6 +4,7 @@ from django.db.models import Q
 
 from .models import Folder, VaultFile, validate_name
 from .selectors import upload_folders
+from accounts.models import User
 
 
 class FolderForm(forms.ModelForm):
@@ -90,3 +91,18 @@ class FileForm(forms.ModelForm):
         name = self.cleaned_data["name"].strip()
         validate_name(name)
         return name
+
+
+class FileFilterForm(forms.Form):
+    q = forms.CharField(label="Search files", required=False, max_length=100)
+    file_type = forms.ChoiceField(label="File type", required=False, choices=[("", "All file types"), ("image", "Images"), ("text", "Text"), ("document", "Documents"), ("archive", "Archives"), ("other", "Other files")])
+    owner = forms.ModelChoiceField(label="Uploaded by", required=False, queryset=User.objects.none(), empty_label="All uploaders")
+    access = forms.ChoiceField(label="Access", required=False, choices=[("", "All accessible files"), ("mine", "My uploads"), ("private", "Private"), ("shared", "Shared")])
+    sort = forms.ChoiceField(label="Sort files", required=False, choices=[("newest", "Newest first"), ("oldest", "Oldest first"), ("name", "Name A–Z"), ("size", "Largest first")])
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        from .selectors import visible_files
+        self.fields["owner"].queryset = User.objects.filter(pk__in=visible_files(user).order_by().values("owner_id")).order_by("username")
+        for name in ("file_type", "owner", "access", "sort"):
+            self.fields[name].widget.attrs["class"] = "form-select"

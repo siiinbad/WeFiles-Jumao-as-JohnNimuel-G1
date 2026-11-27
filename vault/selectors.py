@@ -3,6 +3,21 @@ from django.db.models import Count, Q, Sum
 from accounts.models import User
 from .models import Folder, VaultFile
 
+FILE_TYPES = {
+    "image": (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".tif", ".tiff", ".avif"),
+    "text": (".txt", ".csv", ".md", ".log", ".json", ".xml", ".yaml", ".yml", ".py", ".js", ".css", ".html"),
+    "document": (".pdf", ".doc", ".docx", ".odt", ".ppt", ".pptx", ".xls", ".xlsx", ".ods", ".rtf"),
+    "archive": (".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz"),
+}
+
+
+def file_type_filter(kind):
+    condition = Q(pk__in=[])
+    extensions = FILE_TYPES.get(kind, ()) if kind != "other" else sum(FILE_TYPES.values(), ())
+    for extension in extensions:
+        condition |= Q(original_name__iendswith=extension)
+    return ~condition if kind == "other" else condition
+
 
 def visible_files(user):
     files = VaultFile.objects.select_related("owner", "folder")

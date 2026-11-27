@@ -4,8 +4,10 @@ import uuid
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.db.models import Q
+from django.db.models.functions import Lower
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -15,10 +17,10 @@ from accounts.permissions import role_required
 from workspace.models import ActivityLog
 from workspace.services import record_activity
 
-from .forms import FileForm, FolderForm, UploadForm
+from .forms import FileFilterForm, FileForm, FolderForm, UploadForm
 from .models import Folder, VaultFile
 from .previews import image_mime, preview_kind, text_preview
-from .selectors import managed_files, managed_folders, upload_folders, visible_files, visible_folders
+from .selectors import file_type_filter, managed_files, managed_folders, upload_folders, visible_files, visible_folders
 from .services import delete_file, delete_folder, save_folder, update_file, upload_file
 
 logger = logging.getLogger(__name__)
@@ -74,7 +76,10 @@ def file_list(request, folder_id=None):
     folder = None
     if folder_id:
         folder = get_object_or_404(visible_folders(request.user), pk=resolve_uuid(folder_id))
-    query = request.GET.get("q", "").strip()[:100]
+    filters = FileFilterForm(request.GET, user=request.user)
+    valid_filters = filters.is_valid()
+    values = filters.cleaned_data if valid_filters else {}
+    query = values.get("q", "")
     files = visible_files(request.user)
     folders = visible_folders(request.user)
     if folder:
@@ -82,15 +87,33 @@ def file_list(request, folder_id=None):
     if folder or not query:
         folders = folders.filter(parent=folder)
     if query:
-        files = files.filter(Q(name__icontains=query) | Q(description__icontains=query))
+        files = files.filter(Q(name__icontains=query) | Q(original_name__icontains=query) | Q(description__icontains=query))
         folders = folders.filter(name__icontains=query)
+    if kind := values.get("file_type"):
+        files = files.filter(file_type_filter(kind))
+    if owner := values.get("owner"):
+        files = files.filter(owner=owner)
+        folders = folders.filter(owner=owner)
+    access = values.get("access")
+    if access == "mine":
+        files, folders = files.filter(owner=request.user), folders.filter(owner=request.user)
+    elif access in ("private", "shared"):
+        files, folders = files.filter(folder__visibility=access), folders.filter(visibility=access)
+    orderings = {"newest": ("-created_at", "-pk"), "oldest": ("created_at", "pk"), "name": (Lower("name"), "pk"), "size": ("-size_bytes", "-pk")}
+    files = files.order_by(*orderings[values.get("sort") or "newest"])
+    if not valid_filters:
+        files, folders = files.none(), folders.none()
+    page = Paginator(files, 25).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
     breadcrumbs = []
     ancestor = folder
     while ancestor:
         breadcrumbs.insert(0, ancestor)
         ancestor = ancestor.parent
     return render(request, "vault/list.html", {
-        "files": files, "folders": folders, "folder": folder,
+        "files": page.object_list, "folders": folders, "folder": folder,
+        "page_obj": page, "file_count": page.paginator.count, "filter_form": filters, "filters": params.urlencode(),
         "query": query, "breadcrumbs": breadcrumbs,
         "can_manage_folder": folder is not None and (request.user.role == User.Role.ADMIN or folder.owner_id == request.user.pk),
         "can_upload": folder is None or folder.owner_id == request.user.pk or folder.visibility == Folder.Visibility.SHARED,
