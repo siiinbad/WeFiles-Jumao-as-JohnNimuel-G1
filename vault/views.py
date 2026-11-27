@@ -17,10 +17,47 @@ from workspace.services import record_activity
 
 from .forms import FileForm, FolderForm, UploadForm
 from .models import Folder, VaultFile
+from .previews import image_mime, preview_kind, text_preview
 from .selectors import managed_files, managed_folders, upload_folders, visible_files, visible_folders
 from .services import delete_file, delete_folder, save_folder, update_file, upload_file
 
 logger = logging.getLogger(__name__)
+
+
+@login_required
+@role_required(User.Role.ADMIN, User.Role.MEMBER)
+@require_http_methods(["GET", "HEAD"])
+def preview(request, pk):
+    file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
+    kind = preview_kind(file)
+    context = {"file": file, "kind": kind}
+    try:
+        if kind == "image":
+            image_mime(file)
+        elif kind == "text":
+            context["text"], context["truncated"] = text_preview(file)
+            record_activity(request.user, ActivityLog.Action.PREVIEW, "file", file.pk, file.name)
+    except ValidationError as error:
+        context.update(kind="unsupported", preview_error=" ".join(error.messages))
+    except OSError:
+        raise Http404("This file is unavailable. Please contact an administrator.") from None
+    return render(request, "vault/preview.html", context)
+
+
+@login_required
+@role_required(User.Role.ADMIN, User.Role.MEMBER)
+@require_http_methods(["GET", "HEAD"])
+def preview_content(request, pk):
+    file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
+    try:
+        mime = image_mime(file)
+        response = FileResponse(file.blob.open("rb"), filename=file.original_name, content_type=mime)
+    except (OSError, ValidationError):
+        raise Http404("This image preview is unavailable.") from None
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; sandbox; frame-ancestors 'self'"
+    record_activity(request.user, ActivityLog.Action.PREVIEW, "file", file.pk, file.name)
+    return response
 
 
 def resolve_uuid(value):

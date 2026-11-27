@@ -17,6 +17,9 @@
 .table-note { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); }
 .table-note .icon { width: 13px; height: 13px; }
 .file-icon-large { border: 1px solid var(--line); background: var(--tint); color: var(--primary); }
+.preview-panel { min-height: 240px; }
+.file-preview-image { display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; margin-inline: auto; object-fit: contain; }
+.file-preview-text { margin: 0; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 .folder-card-icon { color: var(--accent-ink); }
 .welcome-card > .status-emblem { background: var(--accent-tint); color: var(--accent-ink); border: 1px solid var(--warning-border); }
 .welcome-card { max-width: 550px; margin-top: 35px; }
