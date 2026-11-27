@@ -1,14 +1,27 @@
 # WeFiles UI reference
 
-The increment uses the existing ../WeFiles/ project as its visual reference.
-The original project is unchanged. Implementation is on feature/wefiles-ui,
-which depends on feature/vault-search and the prepared vault/deployment work.
-The former feature/reference-ui branch is retained as a checkpoint.
+The base interface was adapted from the existing ../WeFiles/ project on
+feature/wefiles-ui. The original project is unchanged, and the former
+feature/reference-ui branch is retained as a checkpoint.
+
+## Current branding
+
+The local `fix/wefiles-branding` update uses the supplied `wefiles.svg` as
+`static/brand/logo.svg`, preserving its paths, colors and proportions. Green
+`#79D447` and yellow `#FFDA4D` define the visual palette, with dark outlines,
+cream logo plates, green primary buttons and navigation, and yellow accents.
+Darker green text keeps light-theme links readable; both existing themes use
+the same logo colors. Public headers use a compact logo at narrow widths.
+
+This update changes the logo, CSS, image dimensions and browser theme color.
+Views, routes, form fields, permissions, account approval, database models,
+storage, JavaScript interactions and navigation destinations are unchanged.
 
 ## Reused assets
 
-- static/brand/logo.svg and static/icons.svg: original brand and icon sprite.
-- static/css/tokens.css: original light/dark colors and spacing variables.
+- static/brand/logo.svg: supplied vector logo, replacing the original asset.
+- static/icons.svg: original icon sprite.
+- static/css/tokens.css: updated light/dark palette and existing spacing variables.
 - static/css/app.css and nojs.css: original responsive shell and component styles.
 - static/js/theme.js and app.js: original theme preference, mobile menu, keyboard
   handling and form busy states.
@@ -31,7 +44,7 @@ existing account fields. Search finds accessible filenames/descriptions and
 folders; the workspace search includes nested folders, while folder search stays
 within the open folder. All read paths keep the existing ownership/Admin rules.
 
-## Verification
+## Original UI verification
 
 56 Django tests pass on disposable local PostgreSQL, including regression checks
 for scoped search and dashboard summaries. Chrome browser acceptance covers
@@ -41,3 +54,13 @@ Escape-key menu behavior and navigation with JavaScript disabled. Local preview
 screenshots are in the ignored .test-artifacts/ folder.
 
 Supabase, hosted Render acceptance and final submission evidence remain pending.
+
+## Branding verification
+
+The supplied SVG was rendered locally and checked against the copied paths and
+attributes. The existing 119 Django tests pass on isolated local PostgreSQL.
+CSS text/action/focus color pairs were checked for contrast in both themes, and
+static asset collection was verified. A current browser layout/keyboard review
+could not run because the browser access host is unavailable; the historical
+browser checks above do not verify this branding update. No GitHub push or
+deployment was performed.
