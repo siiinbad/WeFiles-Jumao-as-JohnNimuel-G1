@@ -55,5 +55,6 @@ class LegacyRootFileMigrationTests(TransactionTestCase):
             self.assertEqual(migrated.blob.name, "objects/legacy")
             self.assertEqual(migrated.folder.name, "Imported files")
             self.assertEqual(migrated.folder.owner_id, user.pk)
+            self.assertEqual(migrated.folder.visibility, "private")
         finally:
             MigrationExecutor(connection).migrate(targets)

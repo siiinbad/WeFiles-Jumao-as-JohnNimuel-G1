@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.models import User
@@ -53,9 +54,11 @@ def destination(owner_id, folder_id, *, allow_root=False):
         if allow_root:
             return None
         raise ValidationError("Choose a folder. Files cannot be stored outside a folder.")
-    folder = Folder.objects.filter(pk=folder_id, owner_id=owner_id).first()
+    folders = Folder.objects.select_for_update().filter(pk=folder_id)
+    scope = Q(owner_id=owner_id) if allow_root else Q(owner_id=owner_id) | Q(visibility=Folder.Visibility.SHARED)
+    folder = folders.filter(scope).first()
     if folder is None:
-        raise ValidationError("That destination is unavailable. Choose one of the owner's folders.")
+        raise ValidationError("That destination is unavailable. Choose an owned or shared folder.")
     return folder
 
 
@@ -94,7 +97,10 @@ def save_folder(user, folder):
         lock_owner(user, folder.owner_id)
     else:
         saved = locked_record(user, Folder, folder.pk)
+        if saved.visibility != folder.visibility and (saved.files.exists() or saved.children.exists()):
+            raise ValidationError("Only empty folders can change sharing. Move their contents first.")
         saved.name, saved.parent_id = folder.name, folder.parent_id
+        saved.visibility = folder.visibility
         folder = saved
     folder.parent = destination(folder.owner_id, folder.parent_id, allow_root=True)
     folder.full_clean()

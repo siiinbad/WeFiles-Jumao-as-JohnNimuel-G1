@@ -1,13 +1,19 @@
 from django import forms
 from django.conf import settings
+from django.db.models import Q
 
 from .models import Folder, VaultFile, validate_name
+from .selectors import upload_folders
 
 
 class FolderForm(forms.ModelForm):
+    visibility = forms.ChoiceField(
+        choices=Folder.Visibility.choices, required=False,
+        help_text="Shared folders let approved members read and upload files. Only empty folders can change sharing.",
+    )
     class Meta:
         model = Folder
-        fields = ["name", "parent"]
+        fields = ["name", "parent", "visibility"]
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
@@ -17,6 +23,8 @@ class FolderForm(forms.ModelForm):
         parent_folders = Folder.objects.filter(owner_id=owner_id)
         self.fields["parent"].queryset = parent_folders
         self.fields["parent"].empty_label = "Vault root"
+        if self.instance._state.adding and isinstance(self.initial.get("parent"), Folder):
+            self.initial["visibility"] = self.initial["parent"].visibility
         if self.instance.pk:
             self.fields["parent"].queryset = self.fields["parent"].queryset.exclude(
                 pk=self.instance.pk
@@ -27,10 +35,18 @@ class FolderForm(forms.ModelForm):
         validate_name(name)
         return name
 
+    def clean_visibility(self):
+        return self.cleaned_data["visibility"] or self.instance.visibility
+
+
+class FolderChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f"{obj.name} — {obj.get_visibility_display()} ({obj.owner.username})"
+
 
 class UploadForm(forms.Form):
     file = forms.FileField()
-    folder = forms.ModelChoiceField(
+    folder = FolderChoiceField(
         queryset=Folder.objects.none(), empty_label="Choose a folder"
     )
     description = forms.CharField(
@@ -39,7 +55,7 @@ class UploadForm(forms.Form):
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["folder"].queryset = Folder.objects.filter(owner_id=user.pk)
+        self.fields["folder"].queryset = upload_folders(user)
         self.fields["file"].help_text = (
             f"One file at a time, up to {settings.MAX_UPLOAD_BYTES // 1024 // 1024} MiB."
         )
@@ -58,6 +74,7 @@ class UploadForm(forms.Form):
 
 
 class FileForm(forms.ModelForm):
+    folder = FolderChoiceField(queryset=Folder.objects.none(), empty_label="Choose a folder")
     class Meta:
         model = VaultFile
         fields = ["name", "description", "folder"]
@@ -66,7 +83,7 @@ class FileForm(forms.ModelForm):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         owner_id = self.instance.owner_id or user.pk
-        self.fields["folder"].queryset = Folder.objects.filter(owner_id=owner_id)
+        self.fields["folder"].queryset = Folder.objects.select_related("owner").filter(Q(owner_id=owner_id) | Q(visibility=Folder.Visibility.SHARED))
         self.fields["folder"].empty_label = "Choose a folder"
 
     def clean_name(self):

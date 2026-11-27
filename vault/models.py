@@ -23,6 +23,10 @@ def validate_name(value):
 
 
 class Folder(models.Model):
+    class Visibility(models.TextChoices):
+        PRIVATE = "private", "Private"
+        SHARED = "shared", "Shared with approved members"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="vault_folders"
@@ -31,12 +35,14 @@ class Folder(models.Model):
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="children"
     )
     name = models.CharField(max_length=80, validators=[validate_name])
+    visibility = models.CharField(max_length=7, choices=Visibility.choices, default=Visibility.PRIVATE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["name", "pk"]
         constraints = [
+            models.CheckConstraint(condition=models.Q(visibility__in=["private", "shared"]), name="vault_folder_visibility_valid"),
             models.UniqueConstraint(
                 Lower("name"),
                 "owner",
@@ -61,6 +67,8 @@ class Folder(models.Model):
         validate_name(self.name)
         if self.parent_id and self.parent.owner_id != self.owner_id:
             raise ValidationError({"parent": "Choose a folder owned by the same account."})
+        if self.parent_id and self.parent.visibility != self.visibility:
+            raise ValidationError({"parent": "A folder and its parent must use the same sharing setting."})
         seen = {self.pk}
         parent = self.parent
         depth = 0
@@ -111,7 +119,7 @@ class VaultFile(models.Model):
         validate_name(self.name)
         if len(self.name) > 255:
             raise ValidationError({"name": "Use a filename of 255 characters or fewer."})
-        if self.folder_id and self.folder.owner_id != self.owner_id:
+        if self.folder_id and self.folder.owner_id != self.owner_id and self.folder.visibility != Folder.Visibility.SHARED:
             raise ValidationError({"folder": "Choose a folder owned by the same account."})
 
     @property

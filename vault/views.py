@@ -17,7 +17,7 @@ from workspace.services import record_activity
 
 from .forms import FileForm, FolderForm, UploadForm
 from .models import Folder, VaultFile
-from .selectors import visible_files, visible_folders
+from .selectors import managed_files, managed_folders, upload_folders, visible_files, visible_folders
 from .services import delete_file, delete_folder, save_folder, update_file, upload_file
 
 logger = logging.getLogger(__name__)
@@ -55,6 +55,8 @@ def file_list(request, folder_id=None):
     return render(request, "vault/list.html", {
         "files": files, "folders": folders, "folder": folder,
         "query": query, "breadcrumbs": breadcrumbs,
+        "can_manage_folder": folder is not None and (request.user.role == User.Role.ADMIN or folder.owner_id == request.user.pk),
+        "can_upload": folder is None or folder.owner_id == request.user.pk or folder.visibility == Folder.Visibility.SHARED,
     })
 
 
@@ -65,7 +67,7 @@ def upload(request):
     initial = {}
     if request.GET.get("folder"):
         initial["folder"] = get_object_or_404(
-            Folder.objects.filter(owner=request.user), pk=resolve_uuid(request.GET["folder"])
+            upload_folders(request.user), pk=resolve_uuid(request.GET["folder"])
         )
     form = UploadForm(
         request.POST if request.method == "POST" else None,
@@ -131,7 +133,7 @@ def folder_create(request):
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "POST"])
 def folder_edit(request, pk):
-    folder = get_object_or_404(visible_folders(request.user), pk=resolve_uuid(pk))
+    folder = get_object_or_404(managed_folders(request.user), pk=resolve_uuid(pk))
     form = FolderForm(request.POST if request.method == "POST" else None, instance=folder, user=request.user)
     if request.method == "POST" and form.is_valid():
         try:
@@ -155,14 +157,14 @@ def folder_edit(request, pk):
 @require_http_methods(["GET", "HEAD"])
 def file_detail(request, pk):
     file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
-    return render(request, "vault/detail.html", {"file": file})
+    return render(request, "vault/detail.html", {"file": file, "can_manage_file": request.user.role == User.Role.ADMIN or file.owner_id == request.user.pk})
 
 
 @login_required
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "POST"])
 def file_edit(request, pk):
-    file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
+    file = get_object_or_404(managed_files(request.user), pk=resolve_uuid(pk))
     form = FileForm(request.POST if request.method == "POST" else None, instance=file, user=request.user)
     if request.method == "POST" and form.is_valid():
         try:
@@ -182,7 +184,7 @@ def file_edit(request, pk):
 
 
 def _delete_item(request, pk, item_type):
-    queryset = visible_files(request.user) if item_type == "file" else visible_folders(request.user)
+    queryset = managed_files(request.user) if item_type == "file" else managed_folders(request.user)
     item = get_object_or_404(queryset, pk=resolve_uuid(pk))
     if request.method == "POST":
         if request.POST.get("confirm") != "yes":
