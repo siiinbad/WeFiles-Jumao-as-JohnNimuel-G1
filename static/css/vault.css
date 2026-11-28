@@ -32,6 +32,12 @@
 .chat-entry-meta time { color: var(--muted); font-size: 11px; }
 .chat-entry p { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
 .chat-new-messages { margin: 0 24px 16px; }
+.dashboard-admin-support { margin-top: 24px; }
+.activity-preview-list { list-style: none; padding: 0; margin: 0; }
+.activity-preview-list li { padding: 16px 22px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.activity-preview-list strong { font-size: 12px; }
+.activity-preview-list p, .activity-preview-list time { font-size: 11px; }
+.activity-preview-list time { color: var(--muted); }
 .folder-card-icon { color: var(--accent-ink); }
 .welcome-card > .status-emblem { background: var(--accent-tint); color: var(--accent-ink); border: 1px solid var(--warning-border); }
 .welcome-card { max-width: 550px; margin-top: 35px; }

@@ -14,7 +14,7 @@ from .permissions import role_required
 from .services import change_account_access
 from vault.selectors import overview_for
 from workspace.models import ActivityLog
-from workspace.services import record_activity
+from workspace.services import record_activity, storage_overview
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -101,6 +101,7 @@ def admin_dashboard(request):
         admins=Count("pk", filter=Q(role=User.Role.ADMIN)),
     )
     recent_users = User.objects.order_by("-date_joined", "-pk")[:5]
+    overview = overview_for(request.user)
     return render(
         request,
         "accounts/admin_dashboard.html",
@@ -108,7 +109,9 @@ def admin_dashboard(request):
             "counts": counts,
             "recent_users": recent_users,
             "pending_count": User.objects.filter(account_status=User.AccountStatus.PENDING).count(),
-            **overview_for(request.user),
+            "recent_activities": ActivityLog.objects.order_by("-pk")[:5],
+            "storage": storage_overview(used=overview["storage_bytes"]),
+            **overview,
         },
     )
 

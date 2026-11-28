@@ -51,9 +51,10 @@ def upload_limit_bytes():
     return min(settings.MAX_UPLOAD_BYTES, preferences().max_upload_mib * 1024 * 1024)
 
 
-def storage_overview():
-    from vault.models import VaultFile
-    used = VaultFile.objects.aggregate(total=Sum("size_bytes", default=0))["total"]
+def storage_overview(*, used=None):
+    if used is None:
+        from vault.models import VaultFile
+        used = VaultFile.objects.aggregate(total=Sum("size_bytes", default=0))["total"]
     limit = preferences().storage_limit_mib
     capacity = limit * 1024 * 1024 if limit else None
     return {"used": used, "capacity": capacity, "remaining": max(0, capacity - used) if capacity else None}
