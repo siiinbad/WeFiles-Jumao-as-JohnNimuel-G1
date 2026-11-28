@@ -2,16 +2,16 @@
 <html lang="en" data-bs-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#182316"><meta name="description" content="WeFiles - files and conversation for your approved group.">
+  <meta name="theme-color" content="#18181b"><meta name="description" content="WeFiles - files and conversation for your approved group.">
   <title>{% block title %}Your workspace{% endblock %} &middot; WeFiles</title>
-  <link rel="icon" href="{% static 'brand/logo.svg' %}" type="image/svg+xml">
-  <script src="{% static 'js/theme.js' %}"></script>
+  <link rel="icon" href="{% versioned_static 'brand/logo.svg' %}" type="image/svg+xml">
+  <script src="{% versioned_static 'js/theme.js' %}"></script>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <link rel="stylesheet" href="{% static 'css/vault.css' %}">
-  <noscript><link rel="stylesheet" href="{% static 'css/nojs.css' %}"></noscript>
-  <script defer src="{% static 'js/app.js' %}"></script>{% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% versioned_static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% versioned_static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% versioned_static 'css/vault.css' %}">
+  <noscript><link rel="stylesheet" href="{% versioned_static 'css/nojs.css' %}"></noscript>
+  <script defer src="{% versioned_static 'js/app.js' %}"></script>{% block extra_head %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated %}workspace{% else %}public{% endif %}">
 <a class="skip-link" href="#main">Skip to content</a>

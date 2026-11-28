@@ -1,6 +1,6 @@
-{% extends 'base.html' %}{% load static %}
+{% extends 'base.html' %}{% load static ui %}
 {% block title %}Group chat{% endblock %}{% block location %}Group chat{% endblock %}
-{% block extra_head %}<script defer src="{% static 'js/chat.js' %}"></script>{% endblock %}
+{% block extra_head %}<script defer src="{% versioned_static 'js/chat.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="page-heading"><div><h1>Group chat</h1><p>One conversation for your approved members. Messages stay in workspace history.</p></div><span class="status-badge">Approved members only</span></div>
 <noscript><p class="notice">Send messages and use Refresh conversation to see new replies. Live updates are available with JavaScript enabled.</p></noscript>

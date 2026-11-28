@@ -91,3 +91,18 @@ text/PNG previews, downloads, blocked unauthorized edits, chat update JSON and
 Admin pages. See the captured [HTTP results](sdd-core-http-results.txt). These
 checks exercised HTTP and templates; they do not establish browser JavaScript,
 visual layout or hosted acceptance.
+
+
+## Local asset cache correction
+
+Development templates now use content-versioned URLs for project-owned styles,
+scripts and brand assets. Their URLs change automatically when file bytes change,
+so a browser cannot keep using an earlier green stylesheet through the same URL.
+Production keeps Django's existing manifest-hashed URLs. The browser theme-color
+metadata is neutral charcoal as well.
+
+All 179 Django tests pass, including cache invalidation and production URL
+regressions; see [the captured follow-up run](asset-cache-fix-test-results.txt).
+Local HTTP checks verified that each page stylesheet URL contains the fingerprint
+of the actual served bytes and includes the charcoal palette and neutral card
+border. A direct browser rendering review remains unavailable.
