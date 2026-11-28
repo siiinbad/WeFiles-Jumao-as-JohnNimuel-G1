@@ -9,9 +9,9 @@ feature/reference-ui branch is retained as a checkpoint.
 The local `fix/wefiles-branding` update uses the supplied `wefiles.svg` as
 `static/brand/logo.svg`, preserving its paths, colors and proportions. Green
 `#79D447` and yellow `#FFDA4D` define the visual palette, with dark outlines,
-cream logo plates, green primary buttons and navigation, and yellow accents.
-Darker green text keeps light-theme links readable; both existing themes use
-the same logo colors. Public headers use a compact logo at narrow widths.
+cream logo plates, green light-theme buttons/navigation, and yellow accents.
+Dark mode uses neutral charcoal surfaces, gray navigation and light neutral
+actions. The supplied logo retains its original colors in both themes. Public headers use a compact logo at narrow widths.
 
 The original branding update changed the logo, CSS, image dimensions and browser
 theme color. The core completion described below extends that visual system
