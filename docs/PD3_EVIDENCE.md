@@ -174,3 +174,26 @@ the earlier baseline; add this follow-up and genuine hosted approval screenshots
 when finalizing the submission. Browser layout verification remains pending
 because the browser tool has no available host; template responses and escaping
 are covered by the automated tests.
+
+
+## SDD core completion follow-up
+
+The owner requested the remaining SDD core workflows and explicitly chose shared
+folders while preserving existing private files. The local work is on
+`fix/sdd-core-completion`, with a separate commit for every feature, fix and UI
+update. See [the F-01–F-15 mapping](SDD_CORE_COMPLETION.md) for implementation,
+permissions, compatibility and limits.
+
+The full local suite now passes **176 tests, with no skips**. See the unedited
+[captured run](sdd-core-test-results.txt). This includes legacy-data migrations,
+mandatory folders, original metadata, explicit sharing, image/text previews,
+filtering/pagination, persistent group chat, activity, settings, concurrent quota
+enforcement, stale authorization and Admin dashboard integration.
+`makemigrations --check --dry-run`, Django system checks, static collection,
+`pip check` and JavaScript syntax checks passed.
+
+The earlier PDF and baseline logs are retained as historical evidence. Complete
+the report's hosted checks and screenshot slots against the released app before
+submission. Current browser review is unavailable because the browser access
+host is unavailable. No GitHub push, remote PR, hosted database migration or
+Render deployment was performed by the agent.
