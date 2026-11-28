@@ -3,8 +3,9 @@
 {% block extra_head %}<script defer src="{% static 'js/chat.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="page-heading"><div><h1>Group chat</h1><p>One conversation for your approved members. Messages stay in workspace history.</p></div><span class="status-badge">Approved members only</span></div>
+<noscript><p class="notice">Send messages and use Refresh conversation to see new replies. Live updates are available with JavaScript enabled.</p></noscript>
 <section class="panel chat-panel">
-<div class="section-heading"><div><h2>Your group</h2><p id="chat-status" role="status">{% if historical %}Earlier conversation{% else %}Live updates{% endif %}</p></div><a id="chat-sign-in" href="{% url 'accounts:login' %}" hidden>Sign in again</a></div>
+<div class="section-heading"><div><h2>Your group</h2><p id="chat-status" role="status">{% if historical %}Earlier conversation{% else %}Conversation history{% endif %}</p></div><a id="chat-sign-in" href="{% url 'accounts:login' %}" hidden>Sign in again</a></div>
 <nav class="pagination-bar" aria-label="Conversation history"><a id="chat-older" class="text-link" href="?before={{ older|default:0 }}" {% if not older %}hidden{% endif %}>Earlier messages</a>{% if historical %}<a class="text-link" href="{% url 'workspace:chat' %}">Back to latest</a>{% else %}<a class="text-link" href="{% url 'workspace:chat' %}">Refresh conversation</a>{% endif %}</nav>
 <div id="chat-history" class="chat-history" role="log" aria-live="polite" aria-relevant="additions" aria-label="Group conversation">
 <ol id="chat-feed" class="chat-feed" data-cursor="{{ cursor }}" data-live="{% if historical %}false{% else %}true{% endif %}" data-user="{{ user.username }}" data-updates-url="{% url 'workspace:chat_updates' %}">

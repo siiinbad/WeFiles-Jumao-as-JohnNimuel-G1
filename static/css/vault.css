@@ -38,6 +38,12 @@
 .activity-preview-list strong { font-size: 12px; }
 .activity-preview-list p, .activity-preview-list time { font-size: 11px; }
 .activity-preview-list time { color: var(--muted); }
+.activity-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.activity-filters .field { flex: 1 1 200px; margin-bottom: 0; }
+.activity-table { min-width: 580px; }
+.activity-table td { max-width: 280px; overflow-wrap: anywhere; }
+.activity-table th:nth-child(2), .activity-table td:nth-child(2) { display: table-cell; }
+@media (max-width: 540px) { .chat-history, .chat-compose { padding: 18px; } .chat-new-messages { margin-inline: 18px; } }
 .folder-card-icon { color: var(--accent-ink); }
 .welcome-card > .status-emblem { background: var(--accent-tint); color: var(--accent-ink); border: 1px solid var(--warning-border); }
 .welcome-card { max-width: 550px; margin-top: 35px; }

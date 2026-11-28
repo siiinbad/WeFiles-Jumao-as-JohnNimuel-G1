@@ -61,6 +61,7 @@ class UploadForm(forms.Form):
         self.fields["file"].help_text = (
             f"One file at a time, up to {upload_limit_bytes() // 1024 // 1024} MiB."
         )
+        self.order_fields(["folder", "file", "description"])
 
     def clean_file(self):
         upload = self.cleaned_data["file"]
