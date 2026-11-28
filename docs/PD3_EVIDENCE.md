@@ -197,3 +197,11 @@ the report's hosted checks and screenshot slots against the released app before
 submission. Current browser review is unavailable because the browser access
 host is unavailable. No GitHub push, remote PR, hosted database migration or
 Render deployment was performed by the agent.
+
+
+Local HTTP acceptance also passed using normal Django settings and local demo
+accounts: login/logout, health, private/shared uploads, original metadata,
+text/PNG previews, downloads, blocked unauthorized edits, chat update JSON and
+Admin pages. See the captured [HTTP results](sdd-core-http-results.txt). These
+checks exercised HTTP and templates; they do not establish browser JavaScript,
+visual layout or hosted acceptance.
