@@ -1,60 +1,55 @@
-# GitHub workflow - preparation only
+# GitHub workflow — owner-operated
 
-The account baseline and every existing branch are retained. main and develop
-remain at f57997f while the increment is in progress. No remote, push, pull
-request or release merge has been created by this local reorganization.
+GitHub remains read-only for agent work. All changes are prepared in the same
+repository with local commits. The agent has not pushed branches, created/merged
+remote PRs, changed visibility/protection, or deployed the app. Local `main`
+remains at its stable baseline; no direct commits were made there.
 
-## Separate feature branches and commits
+## Prepared work branches
 
-| Feature | Branch | Feature commit |
-| --- | --- | --- |
-| Private vault CRUD and ownership | feature/private-file-vault | c87ac0f |
-| Render deployment preparation | feature/render-deployment | 3ef0f48 |
-| File and folder search | feature/vault-search | 22e04f5 |
-| WeFiles UI and role dashboard summaries | feature/wefiles-ui | c5e2b6a |
-| PD2 implementation documentation and draft report | feature/pd2-documentation | See this branch's latest commit |
+| Branch | Scope |
+| --- | --- |
+| `fix/pd3-test-runner` | Native test runner, CI and setup |
+| `hardening/pd3-vault-integrity` | Core validation, permissions and transactions |
+| `fix/pd3-cascade-cleanup` | Durable cleanup and cascade regressions |
+| `test/pd3-regressions-report` | PD3 tests, report and evidence |
+| `fix/render-storage-cleanup-limit` | Render cleanup command argument fix |
+| `fix/admin-member-approval` | Pending/approved accounts and Admin management |
+| `fix/wefiles-branding` | Supplied SVG and green/yellow themes |
+| `fix/sdd-core-completion` | Missing SDD workflows with separate commits per feature/fix/update |
 
-The new branches are created from develop and fast-forwarded to their required
-feature dependency before committing their own feature. The dependency order is:
-private-file-vault -> render-deployment -> vault-search -> wefiles-ui ->
-pd2-documentation. Each branch has its own feature commit; upstream commits are
-shared prerequisites. No dependency was merged into develop or main locally.
+Branches are retained. Local `develop` includes prerequisite integration merges;
+core completion is prepared on its work branch. Do not push integrated local
+`develop` ahead of its work PRs, which can leave those PRs without a useful diff.
 
-feature/reference-ui is preserved at fc78926 as the original combined UI
-checkpoint. Its content has been separated into the active search, UI and
-documentation branches above. Keep this checkpoint; use the separated branches
-for future PRs rather than submitting the old combined branch again.
+## Publish and merge
 
-## Required remote workflow
+Use the ordered commands and base/compare table in the
+[Render deployment walkthrough](RENDER_DEPLOYMENT.md#1-push-the-local-work-branches-to-github).
+Continue after already completed steps rather than recreating existing PRs.
 
-1. Reconcile with the same existing repository and retain its history. The
-   reference ../WeFiles/ checkout uses https://github.com/siiinbad/WeFiles and
-   has an independent history. Do not force-push this checkout over it.
-2. Confirm the required public name WeFiles-Lastname-Firstname-Section, protect
-   main/develop and disable automatic deletion of merged feature branches.
-3. Push each active feature branch. Open a separate PR into develop for each
-   feature, in dependency order, and run its checks before merging. Keep branches.
-   After merging a prerequisite, verify that the next PR shows only its feature.
-4. When the increment is accepted, open develop -> main, run checks and merge.
-   This release remains pending while the increment is intentionally unfinished.
-5. Record actual merged PR links in the report. The minimum remains two merged
-   feature PRs into develop and one merged develop-to-main PR. Local branch refs
-   and commits do not replace real merged GitHub PRs.
+1. Keep the same GitHub repository, verify the required Public visibility and
+   repository name, and retain its existing history.
+2. Publish the remaining work branches. Open each PR with base `develop`, in the
+   order above, and wait for its checks before merging.
+3. Use **Create a merge commit** to preserve the separate feature/fix/UI commits.
+   Keep merged branches; disable automatic branch deletion if necessary.
+4. When integration is accepted, open a separate `develop` → `main` PR, check CI,
+   and merge it. Deploy the released commit yourself.
+5. Record actual merged PR URLs and hosted evidence in the report. Local Git
+   commits and merges do not count as GitHub pull requests.
 
-## Submission evidence still needed
+The PD3 minimum remains three merged work PRs into `develop` and one merged
+release PR from `develop` into `main`. This checkout prepares more than three
+work branches, but the actual remote evidence remains to be supplied by the owner.
 
-- Same public repository with the required final name and preserved history.
-- Merged feature and release PR URLs; keep all feature branches.
-- Live Supabase database/private storage and hosted Render acceptance.
-- Final student/section details, labeled screenshots and working test accounts.
-- Signed final docs/WeFiles-Lastname-Firstname-Section-PD2.pdf and its commit.
+## Core completion history
 
+[SDD core completion](SDD_CORE_COMPLETION.md#separate-implementation-commits)
+lists the feature, fix and UI commits. Documentation/rollout changes have their
+own commits. Do not combine these into a squash commit if retaining per-feature
+history is part of the submission evidence.
 
-## PD3 local hardening workflow
-
-See [PD3 evidence](PD3_EVIDENCE.md) for the retained local work branches and
-verification. GitHub is read-only for this task: local integration does not
-count as the required remote PR merges. PD3 requires work branches from
-`develop` using `fix/`, `hardening/`, or `test/`, at least three work PRs into
-`develop`, and one release PR from `develop` into `main`. Keep merged branches.
-No direct commits to `main` are part of this increment.
+Keep `.env`, generated static/media files, local tools and test database artifacts
+ignored. Test credentials for the temporary local preview are not hosted accounts
+and must not be presented as production credentials or final submission accounts.

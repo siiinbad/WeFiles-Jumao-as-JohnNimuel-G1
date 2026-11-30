@@ -6,9 +6,12 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from accounts.models import User
+from workspace.models import ActivityLog, WorkspaceSettings
+from workspace.services import record_activity
 from .models import Folder, StorageDeletionJob, VaultFile, validate_name
 
 logger = logging.getLogger(__name__)
@@ -28,9 +31,17 @@ def require_manage(user, owner_id):
 
 def lock_owner(user, owner_id):
     require_manage(user, owner_id)
-    # One stable row serializes folder moves, uploads and deletions for this owner.
-    if User.objects.select_for_update().filter(pk=owner_id).first() is None:
+    # Match account management's immutable PK lock order. Recheck the actor
+    # after waiting, rather than trusting a request
+    # authenticated before an administrator revoked its session.
+    rows = list(User.objects.select_for_update().filter(pk__in=[user.pk, owner_id]).order_by("pk"))
+    accounts = {account.pk: account for account in rows}
+    if owner_id not in accounts:
         raise ValidationError("This account is no longer available. Please sign in again.")
+    actor = accounts.get(user.pk)
+    if actor is None or actor.session_version != user.session_version:
+        raise PermissionDenied
+    require_manage(actor, owner_id)
 
 
 def locked_record(user, model, pk):
@@ -46,12 +57,16 @@ def locked_record(user, model, pk):
     return item
 
 
-def destination(owner_id, folder_id):
+def destination(owner_id, folder_id, *, allow_root=False):
     if not folder_id:
-        return None
-    folder = Folder.objects.filter(pk=folder_id, owner_id=owner_id).first()
+        if allow_root:
+            return None
+        raise ValidationError("Choose a folder. Files cannot be stored outside a folder.")
+    folders = Folder.objects.select_for_update().filter(pk=folder_id)
+    scope = Q(owner_id=owner_id) if allow_root else Q(owner_id=owner_id) | Q(visibility=Folder.Visibility.SHARED)
+    folder = folders.filter(scope).first()
     if folder is None:
-        raise ValidationError("That destination is unavailable. Choose one of the owner's folders.")
+        raise ValidationError("That destination is unavailable. Choose an owned or shared folder.")
     return folder
 
 
@@ -60,16 +75,26 @@ def upload_file(user, upload, folder=None, description=""):
     validate_name(upload.name)
     if not 0 < upload.size <= settings.MAX_UPLOAD_BYTES:
         raise ValidationError("The file is empty or exceeds the upload limit.")
-    file = VaultFile(owner=user, name=upload.name, description=description,
-                     size_bytes=upload.size, content_type=(upload.content_type or "")[:150])
+    file = VaultFile(owner=user, name=upload.name, original_name=upload.name, description=description,
+                     size_bytes=upload.size, content_type=(upload.content_type or "application/octet-stream")[:150])
     try:
         with transaction.atomic():
+            config, _ = WorkspaceSettings.objects.get_or_create(pk=1)
+            config = WorkspaceSettings.objects.select_for_update().get(pk=config.pk)
+            maximum = min(settings.MAX_UPLOAD_BYTES, config.max_upload_mib * 1024 * 1024)
+            if upload.size > maximum:
+                raise ValidationError("This file exceeds the configured upload limit.")
+            if config.storage_limit_mib:
+                used = VaultFile.objects.aggregate(total=Sum("size_bytes", default=0))["total"]
+                if used + upload.size > config.storage_limit_mib * 1024 * 1024:
+                    raise ValidationError("The workspace storage limit would be exceeded. Contact an Admin.")
             lock_owner(user, user.pk)
             file.folder = destination(user.pk, folder.pk if folder else None)
             file.full_clean(exclude=["blob"])
             file.blob.save(upload.name, upload, save=False)
             file.full_clean()
             file.save()
+            record_activity(user, ActivityLog.Action.UPLOAD, "file", file.pk, file.name)
     except Exception:
         if file.blob.name:
             try:
@@ -83,14 +108,18 @@ def upload_file(user, upload, folder=None, description=""):
 
 @transaction.atomic
 def save_folder(user, folder):
+    creating = folder._state.adding
     if folder._state.adding:
         folder.owner = user
         lock_owner(user, folder.owner_id)
     else:
         saved = locked_record(user, Folder, folder.pk)
+        if saved.visibility != folder.visibility and (saved.files.exists() or saved.children.exists()):
+            raise ValidationError("Only empty folders can change sharing. Move their contents first.")
         saved.name, saved.parent_id = folder.name, folder.parent_id
+        saved.visibility = folder.visibility
         folder = saved
-    folder.parent = destination(folder.owner_id, folder.parent_id)
+    folder.parent = destination(folder.owner_id, folder.parent_id, allow_root=True)
     folder.full_clean()
     # Validate the height of the entire moved subtree, not just the moved folder.
     depth, parent = 0, folder.parent
@@ -112,6 +141,8 @@ def save_folder(user, folder):
     if depth + height > 12:
         raise ValidationError("This move would exceed the maximum folder depth of 12.")
     folder.save()
+    record_activity(user, ActivityLog.Action.FOLDER_CREATE if creating else ActivityLog.Action.FOLDER_UPDATE,
+                    "folder", folder.pk, folder.name)
     return folder
 
 
@@ -122,6 +153,7 @@ def update_file(user, file):
     saved.folder = destination(saved.owner_id, file.folder_id)
     saved.full_clean()
     saved.save(update_fields=["name", "description", "folder", "updated_at"])
+    record_activity(user, ActivityLog.Action.FILE_UPDATE, "file", saved.pk, saved.name)
     return saved
 
 
@@ -130,6 +162,7 @@ def delete_folder(user, folder):
     folder = locked_record(user, Folder, folder.pk)
     if folder.children.exists() or folder.files.exists():
         raise ValidationError("Move or delete its contents first. Only empty folders can be deleted.")
+    record_activity(user, ActivityLog.Action.FOLDER_DELETE, "folder", folder.pk, folder.name)
     folder.delete()
 
 
@@ -146,6 +179,7 @@ def delete_file(user, file):
     file = locked_record(user, VaultFile, file.pk)
     # The post_delete signal queues cleanup in this same transaction, including
     # deletions caused by Django's account cascade or maintenance commands.
+    record_activity(user, ActivityLog.Action.FILE_DELETE, "file", file.pk, file.name)
     file.delete()
 
 

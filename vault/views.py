@@ -4,21 +4,62 @@ import uuid
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.db.models import Q
+from django.db.models.functions import Lower
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
 from accounts.permissions import role_required
+from workspace.models import ActivityLog
+from workspace.services import record_activity
 
-from .forms import FileForm, FolderForm, UploadForm
+from .forms import FileFilterForm, FileForm, FolderForm, UploadForm
 from .models import Folder, VaultFile
-from .selectors import visible_files, visible_folders
+from .previews import image_mime, preview_kind, text_preview
+from .selectors import file_type_filter, managed_files, managed_folders, upload_folders, visible_files, visible_folders
 from .services import delete_file, delete_folder, save_folder, update_file, upload_file
 
 logger = logging.getLogger(__name__)
+
+
+@login_required
+@role_required(User.Role.ADMIN, User.Role.MEMBER)
+@require_http_methods(["GET", "HEAD"])
+def preview(request, pk):
+    file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
+    kind = preview_kind(file)
+    context = {"file": file, "kind": kind}
+    try:
+        if kind == "image":
+            image_mime(file)
+        elif kind == "text":
+            context["text"], context["truncated"] = text_preview(file)
+            record_activity(request.user, ActivityLog.Action.PREVIEW, "file", file.pk, file.name)
+    except ValidationError as error:
+        context.update(kind="unsupported", preview_error=" ".join(error.messages))
+    except OSError:
+        raise Http404("This file is unavailable. Please contact an administrator.") from None
+    return render(request, "vault/preview.html", context)
+
+
+@login_required
+@role_required(User.Role.ADMIN, User.Role.MEMBER)
+@require_http_methods(["GET", "HEAD"])
+def preview_content(request, pk):
+    file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
+    try:
+        mime = image_mime(file)
+        response = FileResponse(file.blob.open("rb"), filename=file.original_name, content_type=mime)
+    except (OSError, ValidationError):
+        raise Http404("This image preview is unavailable.") from None
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; sandbox; frame-ancestors 'self'"
+    record_activity(request.user, ActivityLog.Action.PREVIEW, "file", file.pk, file.name)
+    return response
 
 
 def resolve_uuid(value):
@@ -35,23 +76,47 @@ def file_list(request, folder_id=None):
     folder = None
     if folder_id:
         folder = get_object_or_404(visible_folders(request.user), pk=resolve_uuid(folder_id))
-    query = request.GET.get("q", "").strip()[:100]
+    filters = FileFilterForm(request.GET, user=request.user)
+    valid_filters = filters.is_valid()
+    values = filters.cleaned_data if valid_filters else {}
+    query = values.get("q", "")
     files = visible_files(request.user)
     folders = visible_folders(request.user)
-    if folder or not query:
+    if folder:
         files = files.filter(folder=folder)
+    if folder or not query:
         folders = folders.filter(parent=folder)
     if query:
-        files = files.filter(Q(name__icontains=query) | Q(description__icontains=query))
+        files = files.filter(Q(name__icontains=query) | Q(original_name__icontains=query) | Q(description__icontains=query))
         folders = folders.filter(name__icontains=query)
+    if kind := values.get("file_type"):
+        files = files.filter(file_type_filter(kind))
+    if owner := values.get("owner"):
+        files = files.filter(owner=owner)
+        folders = folders.filter(owner=owner)
+    access = values.get("access")
+    if access == "mine":
+        files, folders = files.filter(owner=request.user), folders.filter(owner=request.user)
+    elif access in ("private", "shared"):
+        files, folders = files.filter(folder__visibility=access), folders.filter(visibility=access)
+    orderings = {"newest": ("-created_at", "-pk"), "oldest": ("created_at", "pk"), "name": (Lower("name"), "pk"), "size": ("-size_bytes", "-pk")}
+    files = files.order_by(*orderings[values.get("sort") or "newest"])
+    if not valid_filters:
+        files, folders = files.none(), folders.none()
+    page = Paginator(files, 25).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
     breadcrumbs = []
     ancestor = folder
     while ancestor:
         breadcrumbs.insert(0, ancestor)
         ancestor = ancestor.parent
     return render(request, "vault/list.html", {
-        "files": files, "folders": folders, "folder": folder,
+        "files": page.object_list, "folders": folders, "folder": folder,
+        "page_obj": page, "file_count": page.paginator.count, "filter_form": filters, "filters": params.urlencode(),
         "query": query, "breadcrumbs": breadcrumbs,
+        "can_manage_folder": folder is not None and (request.user.role == User.Role.ADMIN or folder.owner_id == request.user.pk),
+        "can_upload": folder is None or folder.owner_id == request.user.pk or folder.visibility == Folder.Visibility.SHARED,
     })
 
 
@@ -62,7 +127,7 @@ def upload(request):
     initial = {}
     if request.GET.get("folder"):
         initial["folder"] = get_object_or_404(
-            Folder.objects.filter(owner=request.user), pk=resolve_uuid(request.GET["folder"])
+            upload_folders(request.user), pk=resolve_uuid(request.GET["folder"])
         )
     form = UploadForm(
         request.POST if request.method == "POST" else None,
@@ -128,7 +193,7 @@ def folder_create(request):
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "POST"])
 def folder_edit(request, pk):
-    folder = get_object_or_404(visible_folders(request.user), pk=resolve_uuid(pk))
+    folder = get_object_or_404(managed_folders(request.user), pk=resolve_uuid(pk))
     form = FolderForm(request.POST if request.method == "POST" else None, instance=folder, user=request.user)
     if request.method == "POST" and form.is_valid():
         try:
@@ -152,14 +217,14 @@ def folder_edit(request, pk):
 @require_http_methods(["GET", "HEAD"])
 def file_detail(request, pk):
     file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
-    return render(request, "vault/detail.html", {"file": file})
+    return render(request, "vault/detail.html", {"file": file, "can_manage_file": request.user.role == User.Role.ADMIN or file.owner_id == request.user.pk})
 
 
 @login_required
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "POST"])
 def file_edit(request, pk):
-    file = get_object_or_404(visible_files(request.user), pk=resolve_uuid(pk))
+    file = get_object_or_404(managed_files(request.user), pk=resolve_uuid(pk))
     form = FileForm(request.POST if request.method == "POST" else None, instance=file, user=request.user)
     if request.method == "POST" and form.is_valid():
         try:
@@ -179,7 +244,7 @@ def file_edit(request, pk):
 
 
 def _delete_item(request, pk, item_type):
-    queryset = visible_files(request.user) if item_type == "file" else visible_folders(request.user)
+    queryset = managed_files(request.user) if item_type == "file" else managed_folders(request.user)
     item = get_object_or_404(queryset, pk=resolve_uuid(pk))
     if request.method == "POST":
         if request.POST.get("confirm") != "yes":
@@ -225,4 +290,5 @@ def download(request, pk):
         logger.warning("A private download object was unavailable")
         raise Http404("This file is unavailable. Please contact an administrator.") from None
     response["X-Content-Type-Options"] = "nosniff"
+    record_activity(request.user, ActivityLog.Action.DOWNLOAD, "file", file.pk, file.name)
     return response

@@ -8,6 +8,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("accounts/", include("accounts.urls")),
     path("vault/", include("vault.urls")),
+    path("", include("workspace.urls")),
     path("maintenance/", admin.site.urls),
 ]
 handler403 = "accounts.views.forbidden"

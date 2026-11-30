@@ -13,6 +13,8 @@ from .models import User
 from .permissions import role_required
 from .services import change_account_access
 from vault.selectors import overview_for
+from workspace.models import ActivityLog
+from workspace.services import record_activity, storage_overview
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -28,7 +30,8 @@ def register(request):
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
-                form.save()
+                account = form.save()
+                record_activity(account, ActivityLog.Action.REGISTER, "user", account.pk)
         except IntegrityError:
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:
@@ -98,6 +101,7 @@ def admin_dashboard(request):
         admins=Count("pk", filter=Q(role=User.Role.ADMIN)),
     )
     recent_users = User.objects.order_by("-date_joined", "-pk")[:5]
+    overview = overview_for(request.user)
     return render(
         request,
         "accounts/admin_dashboard.html",
@@ -105,7 +109,9 @@ def admin_dashboard(request):
             "counts": counts,
             "recent_users": recent_users,
             "pending_count": User.objects.filter(account_status=User.AccountStatus.PENDING).count(),
-            **overview_for(request.user),
+            "recent_activities": ActivityLog.objects.order_by("-pk")[:5],
+            "storage": storage_overview(used=overview["storage_bytes"]),
+            **overview,
         },
     )
 
@@ -122,6 +128,7 @@ def profile(request):
         try:
             with transaction.atomic():
                 form.save(commit=False).save(update_fields=["first_name", "last_name", "email"])
+                record_activity(request.user, ActivityLog.Action.PROFILE, "user", request.user.pk)
         except IntegrityError:
             form.add_error("email", "This email address was just registered. Choose another.")
         else:
