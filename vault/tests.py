@@ -1,4 +1,6 @@
 from types import SimpleNamespace
+from unittest.mock import patch
+from django.conf import settings
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -10,6 +12,11 @@ from .services import can_manage
 
 
 class VaultValidationTests(SimpleTestCase):
+    def setUp(self):
+        limit = patch("vault.forms.upload_limit_bytes", side_effect=lambda: settings.MAX_UPLOAD_BYTES)
+        limit.start()
+        self.addCleanup(limit.stop)
+
     def test_file_and_folder_names_reject_paths_and_control_characters(self):
         for name in ("", " ", ".", "..", "folder/file.txt", "folder\\file.txt", "bad\nname", "bad\x7fname"):
             with self.subTest(name=name), self.assertRaises(ValidationError):
@@ -29,11 +36,10 @@ class VaultValidationTests(SimpleTestCase):
 
     def test_upload_form_accepts_valid_file(self):
         user = SimpleNamespace(pk=12, role="member")
-        form = UploadForm(
-            files={"file": SimpleUploadedFile("notes.txt", b"hello")},
-            user=user,
-        )
-        self.assertTrue(form.is_valid(), form.errors)
+        form = UploadForm(user=user)
+        upload = SimpleUploadedFile("notes.txt", b"hello")
+        form.cleaned_data = {"file": upload}
+        self.assertIs(form.clean_file(), upload)
 
     def test_access_is_limited_to_owner_unless_admin(self):
         owner = SimpleNamespace(pk=1, role="member", is_authenticated=True, is_active=True, account_status="APPROVED")

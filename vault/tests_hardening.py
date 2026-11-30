@@ -26,7 +26,7 @@ class VaultServiceHardeningTests(TestCase):
         self.addCleanup(storage.disable)
 
     def upload(self):
-        return upload_file(self.owner, SimpleUploadedFile("notes.txt", b"private contents"))
+        return upload_file(self.owner, SimpleUploadedFile("notes.txt", b"private contents"), Folder.objects.get_or_create(owner=self.owner, name="Uploads")[0])
 
     def test_edit_of_deleted_file_reports_validation_error_without_recreating_it(self):
         file = self.upload()
@@ -100,7 +100,7 @@ class VaultServiceHardeningTests(TestCase):
             with self.assertRaises(ValidationError):
                 upload_file(
                     self.owner, SimpleUploadedFile("notes.txt", b"private contents"),
-                    description="x" * 1001,
+                    folder=Folder.objects.get_or_create(owner=self.owner, name="Uploads")[0], description="x" * 1001,
                 )
         store.assert_not_called()
         self.assertFalse(VaultFile.objects.exists())
@@ -135,3 +135,18 @@ class VaultServiceHardeningTests(TestCase):
         self.assertTrue(VaultFile.objects.filter(pk=file.pk).exists())
         self.assertTrue(file.blob.storage.exists(key))
         self.assertFalse(StorageDeletionJob.objects.filter(storage_key=key).exists())
+
+    def test_revoked_user_cannot_finish_a_previously_authenticated_mutation(self):
+        file = self.upload()
+        User.objects.filter(pk=self.owner.pk).update(account_status="INACTIVE", is_active=False, session_version=1)
+        for operation in (lambda: update_file(self.owner, file), lambda: delete_file(self.owner, file), lambda: self.upload()):
+            with self.subTest(operation=operation), self.assertRaises(PermissionDenied):
+                operation()
+        self.assertTrue(VaultFile.objects.filter(pk=file.pk).exists())
+
+    def test_demoted_admin_cannot_use_a_stale_request_to_edit_another_account(self):
+        file = self.upload()
+        admin = User.objects.create_user(username="admin", email="admin@example.test", role="admin", account_status="APPROVED")
+        User.objects.filter(pk=admin.pk).update(role="member", session_version=1)
+        with self.assertRaises(PermissionDenied):
+            update_file(admin, file)

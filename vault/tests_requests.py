@@ -133,7 +133,7 @@ class VaultRequestHardeningTests(TestCase):
         name = '<img src=x onerror=alert(1)>.txt'
         description = '<script>alert("private")</script>'
         response = self.client.post(reverse("vault:edit", args=[self.file.pk]), {
-            "name": name, "description": description, "folder": "",
+            "name": name, "description": description, "folder": str(self.folder.pk),
         })
         self.assertEqual(response.status_code, 302)
         for route, args in (("list", []), ("detail", [self.file.pk])):
@@ -167,7 +167,7 @@ class VaultRequestHardeningTests(TestCase):
         with CaptureQueriesContext(connection) as baseline:
             self.assertEqual(self.client.get(reverse("vault:list")).status_code, 200)
         for number in range(15):
-            VaultFile.objects.create(owner=self.owner, name=f"file-{number}.txt", blob="objects/test", size_bytes=1)
+            VaultFile.objects.create(owner=self.owner, folder=self.folder, name=f"file-{number}.txt", blob="objects/test", size_bytes=1)
         with CaptureQueriesContext(connection) as expanded:
             response = self.client.get(reverse("vault:list"))
             self.assertContains(response, "file-14.txt")
@@ -196,8 +196,9 @@ class VaultConstraintTests(TestCase):
             Folder.objects.filter(pk=folder.pk).update(parent_id=folder.pk)
 
     def test_database_rejects_zero_byte_file_metadata(self):
+        folder = Folder.objects.create(owner=self.owner, name="Destination")
         with self.assertRaises(IntegrityError), transaction.atomic():
-            VaultFile.objects.create(owner=self.owner, name="empty.txt", blob="objects/test", size_bytes=0)
+            VaultFile.objects.create(owner=self.owner, folder=folder, name="empty.txt", blob="objects/test", size_bytes=0)
 
     def test_database_rejects_invalid_user_role(self):
         with self.assertRaises(IntegrityError), transaction.atomic():

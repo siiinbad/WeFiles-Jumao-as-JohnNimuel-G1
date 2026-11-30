@@ -1,0 +1,10 @@
+{% extends 'vault/base.html' %}
+{% block title %}Preview {{ file.name }}{% endblock %}{% block location %}File preview{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ file.name }}</h1><p>Original: {{ file.original_name }} · {{ file.size_bytes|filesizeformat }}</p></div><div class="heading-actions"><a class="btn btn-outline-secondary" href="{% url 'vault:detail' file.pk %}">File details</a><a class="btn btn-primary" href="{% url 'vault:download' file.pk %}">Download original</a></div></div>
+<section class="panel padded preview-panel" aria-label="File preview">
+{% if kind == 'image' %}<img class="file-preview-image" src="{% url 'vault:preview_content' file.pk %}" alt="Preview of {{ file.name }}">
+{% elif kind == 'text' %}{% if truncated %}<div class="notice notice-warning" role="status">Showing the first 64 KiB. Download the original to read the complete file.</div>{% endif %}<pre class="file-preview-text">{{ text }}</pre>
+{% else %}<div class="empty-state"><h2>Preview unavailable</h2><p>{{ preview_error|default:'This format has no in-app preview. Download the original to open it on your device.' }}</p><p class="field-help">Supported: PNG, JPEG, GIF, WebP, TXT, Markdown, CSV, logs and JSON.</p><a class="btn btn-primary" href="{% url 'vault:download' file.pk %}">Download original</a></div>{% endif %}
+</section>
+{% endblock %}

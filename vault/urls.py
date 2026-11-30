@@ -16,6 +16,8 @@ urlpatterns = [
     ),
     path("files/<uuid:pk>/", views.file_detail, name="detail"),
     path("files/<uuid:pk>/download/", views.download, name="download"),
+    path("files/<uuid:pk>/preview/", views.preview, name="preview"),
+    path("files/<uuid:pk>/preview/content/", views.preview_content, name="preview_content"),
     path("files/<uuid:pk>/edit/", views.file_edit, name="edit"),
     path(
         "files/<uuid:pk>/delete/",

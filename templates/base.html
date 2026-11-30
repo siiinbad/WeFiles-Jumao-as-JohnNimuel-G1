@@ -2,16 +2,16 @@
 <html lang="en" data-bs-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1b1e1a"><meta name="description" content="WeFiles - your private file workspace.">
+  <meta name="theme-color" content="#18181b"><meta name="description" content="WeFiles - files and conversation for your approved group.">
   <title>{% block title %}Your workspace{% endblock %} &middot; WeFiles</title>
-  <link rel="icon" href="{% static 'brand/logo.svg' %}" type="image/svg+xml">
-  <script src="{% static 'js/theme.js' %}"></script>
+  <link rel="icon" href="{% versioned_static 'brand/logo.svg' %}" type="image/svg+xml">
+  <script src="{% versioned_static 'js/theme.js' %}"></script>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <link rel="stylesheet" href="{% static 'css/vault.css' %}">
-  <noscript><link rel="stylesheet" href="{% static 'css/nojs.css' %}"></noscript>
-  <script defer src="{% static 'js/app.js' %}"></script>{% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% versioned_static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% versioned_static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% versioned_static 'css/vault.css' %}">
+  <noscript><link rel="stylesheet" href="{% versioned_static 'css/nojs.css' %}"></noscript>
+  <script defer src="{% versioned_static 'js/app.js' %}"></script>{% block extra_head %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated %}workspace{% else %}public{% endif %}">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -19,10 +19,13 @@
   {% include 'components/brand.html' %}
   <nav aria-label="Main navigation">
     <a class="nav-item {% if request.resolver_match.url_name == 'member_dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'accounts:dashboard' %}" {% if request.resolver_match.url_name == 'member_dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}aria-current="page"{% endif %}>{% icon 'grid' %}Overview</a>
-    <a class="nav-item {% if request.resolver_match.namespace == 'vault' and request.resolver_match.url_name != 'upload' and request.resolver_match.url_name != 'folder_create' %}active{% endif %}" href="{% url 'vault:list' %}">{% icon 'folder' %}{% if user.role == 'admin' %}All files{% else %}My files{% endif %}</a>
+    <a class="nav-item {% if request.resolver_match.namespace == 'vault' and request.resolver_match.url_name != 'upload' and request.resolver_match.url_name != 'folder_create' %}active{% endif %}" href="{% url 'vault:list' %}">{% icon 'folder' %}{% if user.role == 'admin' %}All files{% else %}Files{% endif %}</a>
     <a class="nav-item {% if request.resolver_match.url_name == 'upload' %}active{% endif %}" href="{% url 'vault:upload' %}">{% icon 'upload' %}Upload file</a>
     <a class="nav-item {% if request.resolver_match.url_name == 'folder_create' %}active{% endif %}" href="{% url 'vault:folder_create' %}">{% icon 'folder-plus' %}New folder</a>
+    <a class="nav-item {% if request.resolver_match.url_name == 'chat' %}active{% endif %}" href="{% url 'workspace:chat' %}" {% if request.resolver_match.url_name == 'chat' %}aria-current="page"{% endif %}>{% icon 'users' %}Group chat</a>
     {% if user.role == 'admin' %}<a class="nav-item {% if request.resolver_match.url_name == 'account_list' or request.resolver_match.url_name == 'account_access' %}active{% endif %}" href="{% url 'accounts:account_list' %}" {% if request.resolver_match.url_name == 'account_list' or request.resolver_match.url_name == 'account_access' %}aria-current="page"{% endif %}>{% icon 'users' %}Manage accounts</a>{% endif %}
+    {% if user.role == 'admin' %}<a class="nav-item {% if request.resolver_match.url_name == 'activity' %}active{% endif %}" href="{% url 'workspace:activity' %}" {% if request.resolver_match.url_name == 'activity' %}aria-current="page"{% endif %}>{% icon 'shield' %}Activity log</a>{% endif %}
+    {% if user.role == 'admin' %}<a class="nav-item {% if request.resolver_match.url_name == 'configuration' %}active{% endif %}" href="{% url 'workspace:configuration' %}" {% if request.resolver_match.url_name == 'configuration' %}aria-current="page"{% endif %}>{% icon 'settings' %}Workspace settings</a>{% endif %}
   </nav>
   <div class="sidebar-bottom">
     <a class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}">{% icon 'settings' %}Account settings</a>

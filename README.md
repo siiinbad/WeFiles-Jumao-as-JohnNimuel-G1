@@ -2,46 +2,52 @@
 
 PD3 hardens the existing private file vault and standard account features.
 It adds regression coverage and safer access, validation, and deletion handling,
-including the SDD's Admin/Member approval and account access rules.
+including the SDD's approval, file sharing, chat, activity and configuration workflows.
 GitHub is read-only for this work: local branches/commits are prepared, while
 remote PRs, deployment verification, and final submission evidence remain pending.
 
-## Core feature: private file vault
+## Core features
 
-A member signs in, opens **My files**, creates nested folders, uploads one file
-(up to 50 MiB), browses and downloads it, edits its name/description/location,
-and confirms deletion. Empty folders can be renamed, moved and deleted.
-Administrators use **All files** to manage records across accounts; uploads and
-new folders always belong to the signed-in creator. Success/error messages and
-server-side form validation cover every mutation.
+Approved members use **Files** to organize private folders, access explicitly
+shared group folders, upload into a required folder, preview supported files,
+search/filter/sort results, download originals, edit their uploads and confirm
+deletion. Admins use **All files** to manage records across accounts. Every upload
+retains its uploader, original filename, private storage key, MIME metadata and
+size; renaming the display name preserves the original metadata.
 
-Every file and folder has an owner ForeignKey to `accounts.User`. Members can
-only access their own records, including direct detail/download/edit/delete
-URLs and destination selectors. Administrators retain the original owner's
-identity when managing records. Folder parents and file destinations must
-belong to that owner. Folder names are unique within the same parent and owner,
-case-insensitively; cycles, excessive nesting and deletion of nonempty folders
-are rejected. Downloads are authenticated attachments with private cache headers.
+Folders default to Private. **Shared with approved members** allows group reads
+and uploads while edit/delete remains limited to the uploader and Admins. Only
+empty folders may change sharing. Folder trees retain owner, scope, uniqueness,
+cycle and depth validation. Existing root uploads migrate into each owner's
+private **Imported files** folder without moving stored bytes.
 
-All account, session, folder, file metadata and deletion-job records use
-PostgreSQL (Supabase PostgreSQL is supported; there is no SQLite fallback).
-Uploaded bytes use a private Supabase Storage bucket in production, accessed
-through its S3 interface. Local filesystem storage is allowed only in debug
-mode. Production startup refuses local upload storage or missing cloud settings.
+**Group chat** provides a shared conversation and persistent history with automatic
+updates. **Activity log** lets Admins review important account/file/system actions.
+**Workspace settings** controls the per-file upload limit (up to 50 MiB) and an
+optional total storage quota, enforced atomically across concurrent uploads.
+The Admin dashboard links these controls and shows storage and recent activity.
+
+Previews support validated PNG/JPEG/GIF/WebP images and escaped text from TXT,
+Markdown, CSV, logs and JSON. Other formats use original-file downloads. Image
+previews are limited to 10 MiB/25 million pixels; text previews show 64 KiB.
+Search includes names, original filenames and descriptions, with type/uploader/
+access filters, stable sorting and 25-file pages.
+
+PostgreSQL stores accounts, sessions, file metadata, activity, messages, settings
+and deletion jobs. Production bytes stay in a private Supabase Storage bucket;
+Django applies sharing permissions without public links. Local filesystem storage
+is allowed only in debug mode. There is no SQLite fallback.
 
 Registration, login/POST logout, Admin/Member dashboards and own profile editing
-remain included. New registrations are **Pending** Members and cannot sign in
-until a workspace Admin approves them. An approved Admin uses **Manage accounts**
-(`/accounts/manage/`) to approve/reject registrations, deactivate/reactivate
-accounts and assign Admin/Member roles. Every change requires confirmation,
-revokes existing sessions and retains the user's files. Members cannot manage
-accounts or edit their own role/status. Workspace Admin roles are separate from
-Django maintenance staff permissions.
+remain included. New registrations are **Pending** Members until an Admin approves
+them through **Manage accounts** (`/accounts/manage/`). Role/status changes revoke
+sessions and retain files. Members cannot change access fields. Workspace Admin
+roles remain separate from Django maintenance staff permissions.
 
-The interface uses the original WeFiles logo, sidebar, design tokens, responsive
-file tables, account cards and theme controls. See [UI reference](docs/UI_REFERENCE.md)
-for the source assets and adapted screens. Workspace search and dashboard
-statistics respect the same owner/Admin access rules.
+The interface uses the supplied WeFiles SVG, green/yellow palette, responsive
+sidebar, branded cards and light/dark themes. See [UI reference](docs/UI_REFERENCE.md)
+and [SDD completion details](docs/SDD_CORE_COMPLETION.md) for feature mapping,
+limits, migration behavior and verification evidence.
 
 ## Local setup (Windows, Linux, or macOS)
 

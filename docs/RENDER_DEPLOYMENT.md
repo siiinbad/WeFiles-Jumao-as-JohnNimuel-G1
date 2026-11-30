@@ -6,9 +6,8 @@ Supabase must be ready before Render's first build because the app validates
 its database and storage settings during startup.
 
 You perform the GitHub and cloud actions below. The agent has not pushed code,
-created services, or deployed the app. The baseline hardening run had 88 passing tests; the startup-command fix now
-has a full passing run of 94 tests. Account approval verification is recorded in
-[follow-up evidence](PD3_EVIDENCE.md#adminmember-approval-follow-up).
+created services, or deployed the app. The current local suite passes 176 tests;
+see [core completion and verification](SDD_CORE_COMPLETION.md).
 If you already completed a step, check its expected result and continue.
 
 ## 1. Push the local work branches to GitHub
@@ -27,7 +26,8 @@ branch exists. If it prints nothing, create remote `develop` from remote `main`:
 git push origin origin/main:refs/heads/develop
 ```
 
-Then publish the existing work branches:
+Then publish the existing work branches. If earlier PRs are already merged,
+publish only the remaining branches:
 
 ```text
 git push -u origin fix/pd3-test-runner
@@ -36,9 +36,11 @@ git push -u origin fix/pd3-cascade-cleanup
 git push -u origin test/pd3-regressions-report
 git push -u origin fix/render-storage-cleanup-limit
 git push -u origin fix/admin-member-approval
+git push -u origin fix/wefiles-branding
+git push -u origin fix/sdd-core-completion
 ```
 
-**Expected result:** all six branches appear in the same public
+**Expected result:** all eight branches appear in the same public
 [GitHub repository](https://github.com/siiinbad/WeFiles-Jumao-as-Jumao-as-G1).
 
 Local `develop` already includes the changes through local integration merges.
@@ -59,14 +61,17 @@ order, waiting for CI to pass each time:
 | 4 | `test/pd3-regressions-report` | `develop` |
 | 5 | `fix/render-storage-cleanup-limit` | `develop` |
 | 6 | `fix/admin-member-approval` | `develop` |
+| 7 | `fix/wefiles-branding` | `develop` |
+| 8 | `fix/sdd-core-completion` | `develop` |
 
 Use **Create a merge commit** so the later work branches recognize the earlier
-commits. Keep all merged branches. Then create the release PR with
+commits, including the separate feature/fix/UI commits in core completion.
+Keep all merged branches. Then create the release PR with
 **base: main**, **compare: develop**, check CI, and merge it.
 
 **Expected result:** GitHub `main` includes the PD3 code, report, and this guide.
 The repository stays Public. This meets the minimum three work PRs into
-`develop` plus one release PR into `main`; this checkout provides six work PRs.
+`develop` plus one release PR into `main`; this checkout provides eight work branches.
 Local Git merges alone do not count as GitHub PRs.
 
 ## 3. Create your Supabase project
@@ -263,17 +268,29 @@ Use the actual HTTPS URL provided by Render:
    Admin using the command below, sign in and open **Manage accounts**. Approve
    both Members, reject a disposable registration, and verify rejected sign-in
    is blocked. Check the approved Member dashboard and profile, then sign out/in.
-4. Create a folder, upload a small file, download it and compare its contents.
-   This verifies S3 as well as the database. Verify a larger allowed file too.
+4. Create a Private folder, upload a small file into it, download and compare its
+   contents. Verify a missing destination is rejected. Rename it and confirm the
+   original filename remains in details. Test a supported image/text preview and
+   an unsupported-format download. This verifies S3 as well as the database.
 5. Rename/move the file, confirm deletion, and try deleting a nonempty folder.
 6. As the second Member, try the first Member's file/folder URLs. Expect 404;
    the Admin dashboard and `/accounts/manage/` should return 403 to a Member.
    As an Admin, deactivate a Member and verify their session/sign-in is blocked.
    Reactivate by selecting Approved; require a new sign-in and verify their files
    remain available. Test role changes on a disposable account with confirmation.
-7. Open an invalid URL. Expect the custom 404 page with no Django traceback.
-8. Restart/redeploy once. Confirm accounts, records and uploaded bytes persist.
-9. Capture the required genuine screenshots and update the PD3 report with the
+7. Create an explicitly Shared folder. Verify both approved Members can read and
+   upload there, while each may edit/delete only their own uploads. Earlier
+   private records must remain inaccessible to the other Member. Existing root
+   uploads should appear in their owner's Private Imported files folder.
+8. Send a group message from one Member and check automatic updates for the other.
+   Refresh and check history persists. Verify a pending/deactivated account cannot
+   send/read chat or use the updates endpoint.
+9. As Admin, review the activity log and workspace settings. Confirm Members get
+   403 at both routes. Set a suitable upload/storage limit and verify oversized or
+   over-quota uploads fail without saving a record; review dashboard usage.
+10. Open an invalid URL. Expect the custom 404 page with no Django traceback.
+11. Restart/redeploy once. Confirm accounts, records and uploaded bytes persist.
+12. Capture the required genuine screenshots and update the PD3 report with the
    hosted URL, actual results and disposable hosted test accounts.
 
 To approve and activate the registered Admin candidate, run this command against
