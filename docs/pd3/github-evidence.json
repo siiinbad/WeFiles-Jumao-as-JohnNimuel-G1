@@ -1,0 +1,137 @@
+{
+  "checked_on": "2026-12-01",
+  "repository": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1",
+  "visibility": "public",
+  "pull_requests": [
+    {
+      "number": 5,
+      "title": "fix: run complete PostgreSQL suite with standard test command",
+      "head": "fix/pd3-test-runner",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/5",
+      "merge_commit_sha": "61fef251fa2fdef3cbfa5516a4f65ef023624250"
+    },
+    {
+      "number": 6,
+      "title": "Hardening/pd3 vault integrity",
+      "head": "hardening/pd3-vault-integrity",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/6",
+      "merge_commit_sha": "dd50977484056f388c31217612ba0687c571abf7"
+    },
+    {
+      "number": 7,
+      "title": "Fix/pd3 cascade cleanup",
+      "head": "fix/pd3-cascade-cleanup",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/7",
+      "merge_commit_sha": "b022ff2e0d597eed00f3537036fa344c3c1fb928"
+    },
+    {
+      "number": 8,
+      "title": "Test/pd3 regressions report",
+      "head": "test/pd3-regressions-report",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/8",
+      "merge_commit_sha": "b9537ab062e4c0ec1d257efe9b158d4f72fee691"
+    },
+    {
+      "number": 9,
+      "title": "Develop",
+      "head": "develop",
+      "base": "main",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/9",
+      "merge_commit_sha": "2a9f43faac856ae246e63b2aced604658abd5a73"
+    },
+    {
+      "number": 10,
+      "title": "Fix/render storage cleanup limit",
+      "head": "fix/render-storage-cleanup-limit",
+      "base": "main",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/10",
+      "merge_commit_sha": "fb359d4d9ac6a2f9094ab16457f77fce94e9e40d"
+    },
+    {
+      "number": 11,
+      "title": "Fix/admin member approval",
+      "head": "fix/admin-member-approval",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/11",
+      "merge_commit_sha": "747fb93fc805ba0db1ca7ff2c87d0f711100934c"
+    },
+    {
+      "number": 12,
+      "title": "Fix/admin member approval",
+      "head": "fix/admin-member-approval",
+      "base": "main",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/12",
+      "merge_commit_sha": "f046802ef27f5400c5a99b6831ec612994fb5cb7"
+    },
+    {
+      "number": 13,
+      "title": "keeping the development branch updated because i have redirected some pr to the main",
+      "head": "main",
+      "base": "develop",
+      "state": "closed",
+      "merged": false,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/13",
+      "merge_commit_sha": "448903716c04c9ab8057ed3b239b0470d73c49dd"
+    },
+    {
+      "number": 14,
+      "title": "Updating Development Branch",
+      "head": "main",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/14",
+      "merge_commit_sha": "c1b837c7964e481c8eda35c8d3078fc16e10a5f5"
+    },
+    {
+      "number": 15,
+      "title": "Fix/wefiles branding",
+      "head": "fix/wefiles-branding",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/15",
+      "merge_commit_sha": "0f8dc3bf6c8644da598b095df623680648dd9dde"
+    },
+    {
+      "number": 16,
+      "title": "Fix/sdd core completion",
+      "head": "fix/sdd-core-completion",
+      "base": "develop",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/16",
+      "merge_commit_sha": "2baf9bc69ab298deac54813faa694c8f29ec740f"
+    },
+    {
+      "number": 17,
+      "title": "Develop",
+      "head": "develop",
+      "base": "main",
+      "state": "closed",
+      "merged": true,
+      "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/17",
+      "merge_commit_sha": "421d5376f811ce8f8f594cec1ac01515d4a17bcc"
+    }
+  ]
+}

@@ -110,17 +110,21 @@ schema.
 
 ## Verification and remaining evidence
 
-The final local suite passes **176 tests, with no skips**. See
-[the captured full test run](sdd-core-test-results.txt) for the result and [UI reference](UI_REFERENCE.md) for the new screens. Tests cover
+The core-completion baseline passed **176 tests, with no skips**. The latest
+PD3 checklist follow-up passes **182 tests** with the saved local environment;
+see [current output](pd3/checklist-test-results.txt). The original
+[core-completion run](sdd-core-test-results.txt) and [UI reference](UI_REFERENCE.md)
+remain available. Tests cover
 real migrations with legacy data, private/shared authorization, invalid inputs,
 CSRF, read-only GET behavior, duplicate submissions, stale sessions, storage
 failures and concurrent quota changes/uploads.
 
 The browser access host is unavailable. Current desktop/mobile rendering, live
 JavaScript behavior and keyboard interaction still need a genuine browser review;
-HTTP/template tests do not replace it. Hosted Supabase/Render checks and GitHub
-PR evidence remain pending. The retained PD3 PDF describes the earlier baseline;
-include this follow-up and genuine hosted evidence when finalizing the report.
+HTTP/template tests do not replace it. The updated PD3 report records verified
+merged GitHub PRs and public Render HTTPS/health/access checks. Authenticated
+hosted Supabase storage acceptance and genuine screenshots remain open. The
+report now includes this follow-up and the latest checklist evidence.
 No section of the supplied report template has been removed.
 
 ## Separate implementation commits

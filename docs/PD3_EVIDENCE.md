@@ -1,5 +1,55 @@
 # PD3 hardening evidence
 
+## Latest checklist acceptance on 2026-12-01
+
+The supplied Downloads template is byte-identical to the retained DOCX
+(SHA-256 `fd95a19d55f59c52aa4fca8b661aa99a544599dd33203105001dcc008a1b431d`).
+The refreshed PDF and editable DOCX retain all nine sections. Identity and
+declaration fields remain blank by request.
+
+- The exact **`python manage.py test`** command passes **182 tests, no skips**, with
+  the saved `.env`; [full output](pd3/checklist-test-results.txt). This includes
+  95 vault, 62 account and 25 workspace tests. No process-specific database
+  override was used for this acceptance run.
+- The obsolete ignored `TEST_DATABASE_URL` was repaired to the native local
+  test connection. The application connection and its records were preserved.
+  Secrets and the private local backup remain ignored.
+- `SafeErrorPagesMiddleware` returns custom 404/500 pages even in local debug
+  mode. Three regressions verify hidden exception/route details, rendering
+  without database access, and preservation of headers/cookies. Exceptions
+  remain in server logs. Render still requires `DJANGO_DEBUG=False`.
+- System checks pass; migration checking reports no changes; `pip check`
+  reports no broken requirements. Existing valid/invalid input, CSRF, role,
+  private/shared access, atomic saves, rollback, quotas and standard-feature
+  tests remain green.
+- [Read-only GitHub evidence](pd3/github-evidence.json) verifies the Public repo,
+  merged work PRs #5-8/#11/#15/#16 into `develop`, and release PRs #9/#17 into
+  `main`. PRs #10/#12 targeted `main` directly; #13 closed without merging and
+  #14 reconciled branches. The report records these actual deviations.
+- [Public hosted checks](pd3/hosted-readonly-results.json) against
+  https://we-files.onrender.com pass: home/login/register 200; health 200 with
+  `status=ok`; vault/profile/Admin dashboard redirect to login; GET logout 405;
+  custom missing-page 404 without debug details. HTTPS responses carry HSTS,
+  nosniff, DENY and same-origin referrer headers. Private routes use no-store.
+- [Local demo account checks](pd3/local-account-results.json) verify approved
+  `pd3admin`, `pd3member` and `pd3other` in the retained native evidence instance.
+  They have no Django staff/superuser access and are not hosted accounts.
+
+The new `fix/pd3-checklist` branch starts from the current remote `develop`.
+The agent has not pushed or merged anything. Publish this follow-up through a
+work PR and a release PR while retaining its separate commits.
+
+Still open: genuine browser/terminal screenshots (the browser access host is
+unavailable), authenticated hosted storage/persistence checks, and an optional
+original-system legacy import. Every unresolved PD2 issue has its reason in
+section 1; section 7 records the current limitations. The test-log image is
+explicitly a rendering of actual captured output, not a terminal screenshot.
+
+## Historical PD3 baseline and follow-ups
+
+The entries below describe their dated verification runs; their old test
+counts and pending remote status do not supersede the latest evidence above.
+
 The existing private vault and the four standard account features are hardened
 and verified locally. The SDD account approval follow-up is documented below.
 Student identity fields remain blank by request. GitHub access is read-only: no branches were
