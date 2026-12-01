@@ -1,6 +1,6 @@
 """Fill the supplied PD3 template from captured local and read-only hosted evidence.
 
-Requires requirements-docs.txt; PDF export also needs LibreOffice. Identity fields stay blank.
+Requires requirements-docs.txt; PDF export also needs LibreOffice.
 The source template is never modified; screenshots are not fabricated.
 """
 from copy import deepcopy
@@ -24,7 +24,6 @@ from docx.text.paragraph import Paragraph
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 TEMPLATE = DOCS / "PD3-Hardening-Report-Template.docx"
-OUTPUT_NAME = "WeFiles-Lastname-Firstname-Section-PD3"
 
 
 def replace_paragraph(paragraph, text):
@@ -74,14 +73,27 @@ def insert_screenshot(paragraph, specification):
 
 def hyperlink(cell, label, url):
     paragraph = cell.paragraphs[0]
-    replace_paragraph(paragraph, "")
+    replace_paragraph(paragraph, label)
+    paragraph.add_run().add_break()
     link = OxmlElement("w:hyperlink")
     link.set(qn("r:id"), paragraph.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
     run = OxmlElement("w:r")
     if paragraph.runs[0]._r.rPr is not None:
         run.append(deepcopy(paragraph.runs[0]._r.rPr))
+    properties = run.find(qn("w:rPr"))
+    if properties is None:
+        properties = OxmlElement("w:rPr")
+        run.insert(0, properties)
+    color = properties.find(qn("w:color"))
+    if color is None:
+        color = OxmlElement("w:color")
+        properties.append(color)
+    color.set(qn("w:val"), "0563C1")
+    underline = OxmlElement("w:u")
+    underline.set(qn("w:val"), "single")
+    properties.append(underline)
     text = OxmlElement("w:t")
-    text.text = label
+    text.text = url
     run.append(text)
     link.append(run)
     paragraph._p.append(link)
@@ -122,14 +134,21 @@ def build(destination):
             replace_paragraph(row.cells[1].paragraphs[0], "Done")
             replace_paragraph(row.cells[2].paragraphs[0], description)
     branches = data["branches"]
+    current = data["current_pr"]
     fill_table(document.tables[6], [
         ["Branch", "Merged Into", "Pull Request Link", "What it contains"],
         *[[prs[number]["head"], prs[number]["base"] + (" (merged)" if prs[number]["merged"] else " (not merged)"), "", scope]
           for number, scope in branches],
-        ["fix/pd3-checklist", "develop (pending)", "Not created", "Safe local error pages and refreshed report; separate local commits"],
+        [current["branch"], current["target"] + " (pending)", "", "Current follow-up: safe error pages, updated report and screenshots. PR status pending verification."],
     ])
     for row, (number, _) in zip(document.tables[6].rows[1:], branches):
         hyperlink(row.cells[2], f"PR #{number}", prs[number]["url"])
+    hyperlink(document.tables[6].rows[-1].cells[2], current["label"], current["url"])
+    note_element = OxmlElement("w:p")
+    document.tables[6]._tbl.addnext(note_element)
+    note = Paragraph(note_element, document._body)
+    replace_paragraph(note, current["note"])
+    note.paragraph_format.space_before = Pt(6)
     for row_index, number in ((1, 16), (2, 17), (3, 8)):
         hyperlink(document.tables[1].rows[row_index].cells[4], f"PR #{number}", prs[number]["url"])
     for paragraph in document.paragraphs:
@@ -149,11 +168,14 @@ def build(destination):
             else:
                 replace_paragraph(paragraph, replacement)
         elif text.startswith("Name:") or text.startswith("Date:"):
-            replace_paragraph(paragraph, "Name: " if text.startswith("Name:") else "Date: ")
+            replace_paragraph(paragraph,
+                "Name: " + data["student"]["name"] if text.startswith("Name:")
+                else "Date: " + data["student"]["date"])
         elif text.startswith(("Copy every", "For each item", "List your Django", "Paste a screenshot", "List every branch", "Paste labeled", "Work still needed", "Known bugs", "One working account")):
             paragraph._element.getparent().remove(paragraph._element)
     document.add_paragraph(data["closing_note"])
     document.core_properties.title = "WeFiles PD3 Hardening Report"
+    document.core_properties.author = data["student"]["name"]
     document.core_properties.subject = "Local checklist and read-only hosted evidence reviewed 2026-12-01"
     if headings != [p.text for p in document.paragraphs if p.style.name.startswith("Heading")]:
         raise ValueError("Every original section and heading must be retained.")
@@ -187,10 +209,11 @@ def main():
     parser.add_argument("--docx-only", action="store_true")
     parser.add_argument("--soffice", help="Explicit LibreOffice executable for PDF export.")
     arguments = parser.parse_args()
+    output_name = json.loads((DOCS / "pd3/report-data.json").read_text())["output_name"]
     output_dir = arguments.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="wefiles-pd3-report-") as temporary:
-        docx = Path(temporary) / f"{OUTPUT_NAME}.docx"
+        docx = Path(temporary) / f"{output_name}.docx"
         count = build(docx)
         shutil.copy2(docx, output_dir / docx.name)
         if not arguments.docx_only:
@@ -199,7 +222,7 @@ def main():
                 raise SystemExit("Use --docx-only or supply --soffice /path/to/soffice for PDF export.")
             profile = (Path(temporary) / "office-profile").as_uri()
             subprocess.run([office, f"-env:UserInstallation={profile}", "--headless", "--convert-to", "pdf", "--outdir", str(output_dir), str(docx)], check=True)
-            output = output_dir / f"{OUTPUT_NAME}.pdf"
+            output = output_dir / f"{output_name}.pdf"
             if not output.exists() or output.stat().st_size < 1000:
                 raise SystemExit("LibreOffice did not produce the expected PDF.")
     print(f"Saved filled PD3 report in {output_dir} with all nine sections and {count} passing tests.")

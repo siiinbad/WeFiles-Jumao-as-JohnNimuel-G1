@@ -3,8 +3,9 @@
 PD3 hardens the existing private file vault and standard account features.
 It adds regression coverage and safer access, validation, and deletion handling,
 including the SDD's approval, file sharing, chat, activity and configuration workflows.
-GitHub is read-only for this work: local branches/commits are prepared, while
-remote PRs, deployment verification, and final submission evidence remain pending.
+GitHub changes remain owner-operated. The website is deployed at
+https://we-files.onrender.com, and the required merged PRs are verified. The
+latest local checklist/report follow-up still requires publication and verification.
 
 ## Core features
 
@@ -397,14 +398,15 @@ when the remaining setup is ready. No Render service was created here.
 See [setup and deployment](docs/SETUP.md),
 [requirements status](docs/REQUIREMENTS.md),
 [branch/PR workflow](docs/GITHUB_WORKFLOW.md), and [verification](VERIFICATION.md).
-The [PD3 hardening report](docs/pd3/final/WeFiles-Lastname-Firstname-Section-PD3.pdf)
+The [PD3 hardening report](docs/pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf)
 retains all nine sections of the supplied template. Its 2026-12-01 update records
 **182 passing tests**, verified merged PRs, and public HTTPS/health/access checks
-at [the Render site](https://we-files.onrender.com). Identity fields stay blank
-as requested, and the declaration is unsigned. The required validation,
+at [the Render site](https://we-files.onrender.com). The report identifies
+Jumao-as, John Nimuel A., section G1, with the submission date December 1, 2026.
+The required validation,
 blocked-access and custom-404 screenshots plus the real test-output capture
-are embedded. Authenticated hosted storage acceptance remains open. The filename retains
-identity placeholders. See [PD3 evidence](docs/PD3_EVIDENCE.md) and the captured
+are embedded. Authenticated hosted storage acceptance remains open. The filename
+follows the supplied student details. See [PD3 evidence](docs/PD3_EVIDENCE.md) and the captured
 [current test results](docs/pd3/checklist-test-results.txt).
 
 The historical PD2 report and template are retained for comparison. To regenerate

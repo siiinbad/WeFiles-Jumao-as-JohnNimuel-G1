@@ -7,11 +7,11 @@
       ],
       [
         "Student Name",
-        ""
+        "Jumao-as, John Nimuel A."
       ],
       [
         "Section",
-        ""
+        "G1"
       ],
       [
         "Increment",
@@ -27,7 +27,11 @@
       ],
       [
         "Date Submitted",
-        ""
+        "December 1, 2026"
+      ],
+      [
+        "Live Website",
+        "Deployed - https://we-files.onrender.com"
       ]
     ],
     "1": [
@@ -41,21 +45,21 @@
       [
         "ISS-01",
         "Supabase environment not set up; hosted persistence and storage unverified.",
-        "Live HTTPS and database health pass. Local storage failure/retry, rollback and permission tests pass. Hosted uploads and persistence across restart still require owner acceptance; no hosted credentials were provided.",
+        "Deployment is complete; live HTTPS and database health are verified. Hosted uploads and persistence across restart still need owner verification. Local storage failure/retry, rollback and permission tests pass.",
         "Open",
         ""
       ],
       [
         "ISS-02",
         "Public repository name, merged PR evidence and Render URL unavailable.",
-        "Public repository verified. PRs #5-8 merged into develop; release PRs #9/#17 merged into main. Live URL: https://we-files.onrender.com. Startup fix merged via #10, which targeted main directly (workflow deviation).",
+        "Public repository and required PR minimum verified. The website is deployed at https://we-files.onrender.com. PRs #5-8 merged into develop; release PRs #9 and #17 merged into main.",
         "Fixed",
         ""
       ],
       [
         "ISS-03",
         "Final hosted screenshots and identity/test-account information pending.",
-        "Working local demo accounts and genuine screenshots are included. Local validation and blocked access, the live custom 404, and the full captured test log were captured in Brave. Identity stays blank by request. Hosted demo accounts still require owner verification.",
+        "Student name, section and date are completed. Genuine screenshots and working local demo accounts are included. Hosted demo accounts still require owner verification.",
         "Open",
         ""
       ],
@@ -150,7 +154,7 @@
       [
         "2",
         "Publish follow-up",
-        "Owner pushes fix/pd3-checklist, merges into develop, then releases develop into main. Retain branches and separate commits.",
+        "Owner publishes the current follow-up as PR #18(Current) into develop, verifies its checks, then releases develop into main. Retain branches and separate commits.",
         "High",
         "Before final release"
       ],
@@ -186,10 +190,10 @@
       ],
       [
         "PD3-04",
-        "This follow-up is not published yet.",
-        "New local fix/report commits are beyond merged PR #17.",
+        "Current follow-up publication and merge status unverified.",
+        "Author-designated PR #18(Current) returned 404 during the read-only check.",
         "Minor",
-        "Owner publishes and releases the retained work branch."
+        "Open; verify the current PR link and complete the develop/main release."
       ]
     ],
     "9": [
@@ -296,11 +300,11 @@
     ]
   ],
   "paragraphs": {
-    "How to use this template:": "Reviewed 2026-12-01. All {count} tests pass with python manage.py test using the saved local configuration. Done means verified source/local behavior. Required validation, denied-access and custom-404 screenshots plus the full test-output capture are included. Authenticated hosted storage checks remain open. Identity fields stay blank by request.",
+    "How to use this template:": "Reviewed December 1, 2026. WeFiles is deployed on Render. All {count} tests pass locally and the required screenshots are included. Done means verified source/local behavior; authenticated hosted storage and persistence checks remain open.",
     "Test file location:": "Test file location: vault/tests*.py; accounts/tests/; workspace/tests*.py. Standard-feature journey tests confirm registration, login/POST logout, role dashboards and own-profile editing. New registrations require Admin approval.",
     "Test run result:": "Test run result: Ran {count} tests in {seconds}s - OK, no skips. Command: python manage.py test. Python 3.14.10, Django 5.2.19, native PostgreSQL 18.6. Log: docs/pd3/checklist-test-results.txt. No system issues, migration changes or broken dependencies."
   },
-  "closing_note": "Local demo accounts above were verified against the retained native PostgreSQL evidence instance, not the hosted service. No hosted account credentials are disclosed. The declaration remains unsigned. All nine template sections are retained; GitHub, Render and Supabase changes remain owner-operated.",
+  "closing_note": "The listed demo accounts were verified only in the local native PostgreSQL evidence instance. Hosted credentials are not disclosed. All nine template sections are retained. Student name, section and date are completed as supplied; GitHub and deployment changes remain owner-operated.",
   "screenshots": {
     "[Screenshot 1": {
       "file": "pd3/screenshots/01-validation-error.png",
@@ -315,7 +319,7 @@
       "caption": "Screenshot 3 - live custom 404. https://we-files.onrender.com/pd3-nonexistent-page/ returns HTTP 404 with the branded error page and no Django debug details.",
       "new_page": true
     },
-    "[Screenshot \u2013 test output]": {
+    "[Screenshot – test output]": {
       "file": "pd3/screenshots/04-test-output.png",
       "caption": "Screenshot 4 - complete python manage.py test output: 182 tests, OK. Brave displays the unedited captured log. This is a browser screenshot of actual command output, not a terminal window.",
       "crop": {
@@ -323,5 +327,20 @@
         "b": 50000
       }
     }
+  },
+  "output_name": "WeFiles-Jumao-as-JohnNimuel-G1-PD3",
+  "student": {
+    "name": "Jumao-as, John Nimuel A.",
+    "section": "G1",
+    "date": "December 1, 2026"
+  },
+  "current_pr": {
+    "number": 18,
+    "label": "PR #18(Current)",
+    "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/18",
+    "branch": "fix/pd3-checklist",
+    "target": "develop",
+    "verification": "Pending verification",
+    "note": "PR #18(Current) is the author-designated follow-up link. The GitHub API returned 404 on December 1, 2026; creation and merge status could not be verified."
   }
 }

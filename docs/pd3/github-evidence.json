@@ -133,5 +133,14 @@
       "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/17",
       "merge_commit_sha": "421d5376f811ce8f8f594cec1ac01515d4a17bcc"
     }
-  ]
+  ],
+  "current_pr_reference": {
+    "number": 18,
+    "label": "PR #18(Current)",
+    "url": "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/18",
+    "source": "Author-designated current follow-up",
+    "checked_on": "2026-12-01",
+    "verification_result": "GitHub get_pr_info returned 404 Not Found; creation and merge not verified.",
+    "verified_merged": false
+  }
 }

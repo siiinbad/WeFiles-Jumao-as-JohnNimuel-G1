@@ -32,6 +32,12 @@ See the [captured read-only evidence](pd3/github-evidence.json).
 
 ## Publish the checklist follow-up
 
+The author identifies the current follow-up as
+[PR #18(Current)](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/18).
+The read-only GitHub check returned 404 on 2026-12-01, so its creation and merge
+status are recorded as pending verification. This reference is not counted as
+a verified merged PR.
+
 The retained `fix/pd3-checklist` branch was created from the refreshed
 `origin/develop` after release #17. It contains the safe-error-page fix and
 updated evidence/report in separate local commits.

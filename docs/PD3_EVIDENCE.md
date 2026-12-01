@@ -1,9 +1,20 @@
 # PD3 hardening evidence
 
+## Student details and current PR reference
+
+The current named report identifies **Jumao-as, John Nimuel A.**, section **G1**,
+with submission and declaration dates **December 1, 2026**. Its filename is
+`WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf`. Every PR label is accompanied by its
+full clickable GitHub URL. The final row reads **PR #18(Current)** as requested.
+GitHub returned 404 for that author-designated URL during read-only checking;
+its creation/merge status is pending verification. Earlier verified merged
+PRs retain their recorded status. Deployment is explicitly recorded as complete;
+hosted upload/persistence checks remain separate and unverified.
+
 ## Completed report with embedded screenshots
 
-The latest [PDF](pd3/final/WeFiles-Lastname-Firstname-Section-PD3.pdf) and
-[Word copy](pd3/final/WeFiles-Lastname-Firstname-Section-PD3.docx) now embed all
+The latest [PDF](pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf) and
+[Word copy](pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx) now embed all
 four verified Brave captures: the full test-output image in section 3 and the
 validation, blocked-access and live custom-404 screens in section 5. All nine
 template sections and all 18 checklist items remain. The report no longer
@@ -11,9 +22,9 @@ lists missing screenshots as an outstanding task. Hosted account/storage
 acceptance and the other documented limitations remain open.
 
 The completed files are under `docs/pd3/final/` with the required filename.
-Older root report copies are retained because the editable copy is open in the
-user's editor. The generator now verifies image hashes before embedding and
-uses the completed-copy folder by default. Identity fields remain blank.
+Older root report copies are retained as historical artifacts. The generator
+verifies image hashes before embedding and uses the completed-copy folder by
+default. Student details and the submission date are filled as supplied.
 
 ## Genuine screenshot follow-up on 2026-12-01
 

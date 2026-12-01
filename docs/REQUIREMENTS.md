@@ -6,7 +6,7 @@ permissions, migration compatibility, preview formats and operational limits.
 The supplied WeFiles branding is applied across the standard and core screens.
 
 Reviewed 2026-12-01. Every hardening checklist item has source and passing local
-test evidence in the [PD3 report](pd3/final/WeFiles-Lastname-Firstname-Section-PD3.pdf).
+test evidence in the [PD3 report](pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf).
 The exact `python manage.py test` command passes **182 tests** using the saved
 local configuration, including valid/invalid input, login, private-record
 isolation and all four standard account features. See the
@@ -23,7 +23,8 @@ https://we-files.onrender.com verify HTTPS, health, login redirects, GET logout
 rejection and a custom 404. These checks do not establish authenticated hosted
 upload/download, bucket permissions or persistence across restart.
 
-Identity fields stay blank by request. Genuine validation, access-denial,
+The latest report includes the supplied student name, section G1 and
+December 1, 2026 date. Genuine validation, access-denial,
 custom-404 and full test-output browser captures are embedded in the completed
 report. Authenticated hosted storage acceptance and publication of the checklist
 follow-up remain open and are explained in the report. Original-system legacy

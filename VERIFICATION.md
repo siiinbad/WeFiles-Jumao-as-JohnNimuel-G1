@@ -13,7 +13,7 @@ https://we-files.onrender.com. Authenticated hosted storage acceptance remains
 open; the required browser screenshots are now embedded.
 See [PD3 evidence](docs/PD3_EVIDENCE.md),
 the [current log](docs/pd3/checklist-test-results.txt), and the refreshed
-[report](docs/pd3/final/WeFiles-Lastname-Firstname-Section-PD3.pdf).
+[report](docs/pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf).
 
 ## Historical Increment 2 verification
 

@@ -19,8 +19,8 @@ hosted page was accessed with an unauthenticated GET only. No hosted accounts,
 deployment settings or records changed.
 
 All four images are embedded at the locations above in the completed
-[PD3 PDF](../final/WeFiles-Lastname-Firstname-Section-PD3.pdf) and
-[editable Word copy](../final/WeFiles-Lastname-Firstname-Section-PD3.docx).
+[PD3 PDF](../final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf) and
+[editable Word copy](../final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx).
 The PNG bytes embedded in Word match their original capture hashes. The Word
 layout removes only empty whitespace around the test-output image so its full
 log is readable; the source PNG remains unchanged. Older report copies at the
