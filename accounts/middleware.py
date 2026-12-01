@@ -1,4 +1,28 @@
+from django.conf import settings
 from django.utils.cache import patch_cache_control
+
+
+class SafeErrorPagesMiddleware:
+    """Keep development diagnostics out of HTTP error responses as well."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if settings.DEBUG and response.status_code in {404, 500}:
+            from .views import not_found, server_error
+
+            # Rendering without a request avoids session/database access while
+            # handling an outage. Exceptions remain available in server logs.
+            safe = not_found(None) if response.status_code == 404 else server_error(None)
+            for name, value in response.items():
+                if name.lower() not in {"content-type", "content-length"}:
+                    safe[name] = value
+            safe.cookies.update(response.cookies)
+            patch_cache_control(safe, private=True, no_store=True)
+            return safe
+        return response
 
 
 class PrivateResponseMiddleware:

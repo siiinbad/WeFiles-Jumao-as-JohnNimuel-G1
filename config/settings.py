@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "accounts", "vault", "workspace",
 ]
 MIDDLEWARE = [
+    "accounts.middleware.SafeErrorPagesMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
