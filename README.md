@@ -3,8 +3,9 @@
 PD3 hardens the existing private file vault and standard account features.
 It adds regression coverage and safer access, validation, and deletion handling,
 including the SDD's approval, file sharing, chat, activity and configuration workflows.
-GitHub is read-only for this work: local branches/commits are prepared, while
-remote PRs, deployment verification, and final submission evidence remain pending.
+GitHub changes remain owner-operated. The website is deployed at
+https://we-files.onrender.com, and the required merged PRs are verified. The
+latest local checklist/report follow-up still requires publication and verification.
 
 ## Core features
 
@@ -44,8 +45,8 @@ them through **Manage accounts** (`/accounts/manage/`). Role/status changes revo
 sessions and retain files. Members cannot change access fields. Workspace Admin
 roles remain separate from Django maintenance staff permissions.
 
-The interface uses the supplied WeFiles SVG, green/yellow palette, responsive
-sidebar, branded cards and light/dark themes. See [UI reference](docs/UI_REFERENCE.md)
+The interface uses the supplied WeFiles SVG, a green/yellow light palette,
+neutral charcoal dark mode, responsive sidebar and branded cards. See [UI reference](docs/UI_REFERENCE.md)
 and [SDD completion details](docs/SDD_CORE_COMPLETION.md) for feature mapping,
 limits, migration behavior and verification evidence.
 
@@ -369,7 +370,21 @@ python manage.py check --settings=config.test_settings
 For verbose test names use `python manage.py test --verbosity 2`. CI uses the
 same full-suite command against an isolated PostgreSQL service.
 
+If the plain command reports password authentication failure, check the saved
+`TEST_DATABASE_URL` first. An old value takes precedence over the local app
+connection. Update it to the intended disposable test database, or leave it
+blank to use the local `DATABASE_URL` with Django's separate `test_` database.
+Start PostgreSQL before running tests; never substitute the hosted application
+database to work around a local connection error.
+
+Custom 404/500 responses are used in local debug mode as well. Exception details
+remain in server logs. Keep `DJANGO_DEBUG=False` on Render for production cookie,
+HTTPS and other security settings.
+
 ## Render deployment
+
+Render deploys from **`main`**. Work branches merge into `develop` for integration,
+then a release PR merges `develop` into `main` before deployment.
 
 Follow the [numbered deployment walkthrough](docs/RENDER_DEPLOYMENT.md):
 **GitHub -> Supabase -> Render -> live verification**. It includes the exact
@@ -386,15 +401,24 @@ when the remaining setup is ready. No Render service was created here.
 See [setup and deployment](docs/SETUP.md),
 [requirements status](docs/REQUIREMENTS.md),
 [branch/PR workflow](docs/GITHUB_WORKFLOW.md), and [verification](VERIFICATION.md).
-The [PD3 hardening report](docs/WeFiles-Lastname-Firstname-Section-PD3.pdf)
-retains every section of the supplied template. Student identity fields are
-blank as requested. It is an unsigned local draft: browser screenshots, hosted
-acceptance, and the required GitHub PR merges remain pending. The filename
-keeps identity placeholders until those fields are supplied. See
-[PD3 evidence and remaining work](docs/PD3_EVIDENCE.md) and the captured
-[test results](docs/pd3/test-results.txt).
+The [PD3 hardening report](docs/pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf)
+retains all nine sections of the supplied template. Its 2026-12-01 update records
+**182 passing tests**, verified merged PRs, and public HTTPS/health/access checks
+at [the Render site](https://we-files.onrender.com). The report identifies
+Jumao-as, John Nimuel A., section G1, with the submission date December 1, 2026.
+The required validation,
+blocked-access and custom-404 screenshots plus the real test-output capture
+are embedded. Authenticated hosted storage acceptance remains open. The filename
+follows the supplied student details. See [PD3 evidence](docs/PD3_EVIDENCE.md) and the captured
+[current test results](docs/pd3/checklist-test-results.txt).
 
 The historical PD2 report and template are retained for comparison. To regenerate
 the PD3 PDF, install `requirements-docs.txt` and LibreOffice, then run
-`python scripts/generate_pd3_report.py`. These tools are optional and are not
-needed to run the app or its tests.
+`python scripts/generate_pd3_report.py`. The generator uses the retained template
+and captured evidence under `docs/pd3/`; it saves the PDF and editable DOCX
+under `docs/pd3/final/`. The older report at the root of `docs/` is retained.
+Use
+`--docx-only` for Word export without LibreOffice, or `--soffice /path/to/soffice`
+to select the PDF exporter. Check the evidence before regenerating; the script
+does not run acceptance checks or update hosted systems. These optional tools
+are not needed to run the app or its tests.

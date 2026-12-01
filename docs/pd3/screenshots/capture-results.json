@@ -1,0 +1,41 @@
+{
+  "captured_on": "2026-12-01",
+  "browser": "Installed Brave, headless mode",
+  "version": "158.0.8127.92",
+  "method": "Playwright with a separate temporary profile; original rendered pages and plaintext log, without image editing or simulated terminal chrome.",
+  "screenshots": [
+    {
+      "filename": "01-validation-error.png",
+      "scope": "Local app",
+      "url": "http://127.0.0.1:8000/vault/upload/",
+      "status": 200,
+      "account": "pd3member",
+      "observation": "Server rejects an empty upload and displays a field error.",
+      "sha256": "8a36d94ce4fcad18cfda8d57e3929ff278c62cf5effa38d203d6e4636fced678"
+    },
+    {
+      "filename": "02-blocked-access.png",
+      "scope": "Local app",
+      "url": "http://127.0.0.1:8000/accounts/dashboard/admin/",
+      "status": 403,
+      "account": "pd3member",
+      "observation": "An authenticated Member is denied the Admin dashboard.",
+      "sha256": "5cd8dfee0f0b6ab5dd40107471e0873e359261ff04c22b9e6f038a7752c4e3e8"
+    },
+    {
+      "filename": "03-custom-404.png",
+      "scope": "Hosted app, unauthenticated GET only",
+      "url": "https://we-files.onrender.com/pd3-nonexistent-page/",
+      "status": 404,
+      "observation": "The real hosted URL returns the branded custom 404 without debug details.",
+      "sha256": "009c62d171dbf733c3ba478b520dca4618895dd0adbdd49821439e6d38cca939"
+    },
+    {
+      "filename": "04-test-output.png",
+      "scope": "Browser view of unedited captured command output",
+      "source": "docs/pd3/checklist-test-results.txt",
+      "observation": "Full real python manage.py test output: 182 tests, OK. This is a browser screenshot of the log, not a terminal screenshot.",
+      "sha256": "20b059aeb28d158dd4d52eecb02532cec57d280865805d1fa5d8c0f8e6116c46"
+    }
+  ]
+}

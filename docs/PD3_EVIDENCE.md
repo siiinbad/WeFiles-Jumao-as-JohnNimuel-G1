@@ -1,5 +1,100 @@
 # PD3 hardening evidence
 
+## Student details and current PR reference
+
+The current named report identifies **Jumao-as, John Nimuel A.**, section **G1**,
+with submission and declaration dates **December 1, 2026**. Its filename is
+`WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf`. Every PR label is accompanied by its
+full clickable GitHub URL. The final row reads **PR #18(Current)** as requested.
+GitHub returned 404 for that author-designated URL during read-only checking;
+its creation/merge status is pending verification. Earlier verified merged
+PRs retain their recorded status. Deployment is explicitly recorded as complete;
+hosted upload/persistence checks remain separate and unverified.
+
+Render deploys from **`main`**. The report distinguishes this deployment branch
+from `develop`, which integrates work branches before a release PR into `main`.
+
+## Completed report with embedded screenshots
+
+The latest [PDF](pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf) and
+[Word copy](pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx) now embed all
+four verified Brave captures: the full test-output image in section 3 and the
+validation, blocked-access and live custom-404 screens in section 5. All nine
+template sections and all 18 checklist items remain. The report no longer
+lists missing screenshots as an outstanding task. Hosted account/storage
+acceptance and the other documented limitations remain open.
+
+The completed files are under `docs/pd3/final/` with the required filename.
+Older root report copies are retained as historical artifacts. The generator
+verifies image hashes before embedding and uses the completed-copy folder by
+default. Student details and the submission date are filled as supplied.
+
+## Genuine screenshot follow-up on 2026-12-01
+
+The four requested [screenshots](pd3/screenshots/README.md) are now available:
+local server-side empty-upload validation, a signed-in Member denied the Admin
+dashboard (403), the live Render custom 404, and a browser view of the complete
+unedited 182-test command log. The output capture is explicitly a browser view
+of actual saved stdout, not a terminal screenshot.
+
+After explicit authorization for an alternative to the unavailable browser
+bridge, the installed Brave executable captured these pages headlessly with
+a separate temporary profile. Every image was visually checked; HTTP outcomes,
+browser version and image hashes are recorded in
+[capture-results.json](pd3/screenshots/capture-results.json). No app functionality
+or hosted records changed. The original capture commit supplied separate images;
+the subsequent completed report above embeds them and replaces pending captions.
+
+## Latest checklist acceptance on 2026-12-01
+
+The supplied Downloads template is byte-identical to the retained DOCX
+(SHA-256 `fd95a19d55f59c52aa4fca8b661aa99a544599dd33203105001dcc008a1b431d`).
+The refreshed PDF and editable DOCX retain all nine sections. Identity and
+declaration fields remain blank by request.
+
+- The exact **`python manage.py test`** command passes **182 tests, no skips**, with
+  the saved `.env`; [full output](pd3/checklist-test-results.txt). This includes
+  95 vault, 62 account and 25 workspace tests. No process-specific database
+  override was used for this acceptance run.
+- The obsolete ignored `TEST_DATABASE_URL` was repaired to the native local
+  test connection. The application connection and its records were preserved.
+  Secrets and the private local backup remain ignored.
+- `SafeErrorPagesMiddleware` returns custom 404/500 pages even in local debug
+  mode. Three regressions verify hidden exception/route details, rendering
+  without database access, and preservation of headers/cookies. Exceptions
+  remain in server logs. Render still requires `DJANGO_DEBUG=False`.
+- System checks pass; migration checking reports no changes; `pip check`
+  reports no broken requirements. Existing valid/invalid input, CSRF, role,
+  private/shared access, atomic saves, rollback, quotas and standard-feature
+  tests remain green.
+- [Read-only GitHub evidence](pd3/github-evidence.json) verifies the Public repo,
+  merged work PRs #5-8/#11/#15/#16 into `develop`, and release PRs #9/#17 into
+  `main`. PRs #10/#12 targeted `main` directly; #13 closed without merging and
+  #14 reconciled branches. The report records these actual deviations.
+- [Public hosted checks](pd3/hosted-readonly-results.json) against
+  https://we-files.onrender.com pass: home/login/register 200; health 200 with
+  `status=ok`; vault/profile/Admin dashboard redirect to login; GET logout 405;
+  custom missing-page 404 without debug details. HTTPS responses carry HSTS,
+  nosniff, DENY and same-origin referrer headers. Private routes use no-store.
+- [Local demo account checks](pd3/local-account-results.json) verify approved
+  `pd3admin`, `pd3member` and `pd3other` in the retained native evidence instance.
+  They have no Django staff/superuser access and are not hosted accounts.
+
+The new `fix/pd3-checklist` branch starts from the current remote `develop`.
+The agent has not pushed or merged anything. Publish this follow-up through a
+work PR and a release PR while retaining its separate commits.
+
+Still open: genuine browser/terminal screenshots (the browser access host is
+unavailable), authenticated hosted storage/persistence checks, and an optional
+original-system legacy import. Every unresolved PD2 issue has its reason in
+section 1; section 7 records the current limitations. The test-log image is
+explicitly a rendering of actual captured output, not a terminal screenshot.
+
+## Historical PD3 baseline and follow-ups
+
+The entries below describe their dated verification runs; their old test
+counts and pending remote status do not supersede the latest evidence above.
+
 The existing private vault and the four standard account features are hardened
 and verified locally. The SDD account approval follow-up is documented below.
 Student identity fields remain blank by request. GitHub access is read-only: no branches were
