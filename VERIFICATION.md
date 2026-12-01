@@ -1,4 +1,21 @@
-# Verification record - Increment 2, in progress
+# Verification record
+
+## Current PD3 checklist verification on 2026-12-01
+
+The exact `python manage.py test` command passes 182 tests with the saved local
+environment. System checks, migration drift checking and dependency checks pass.
+The hardening follow-up adds safe custom errors in local debug mode and repairs
+the ignored local test connection. No new product features were introduced.
+
+Read-only checks verify merged work/release PRs and public HTTPS, database health,
+login redirects, POST-only logout and custom 404 behavior at
+https://we-files.onrender.com. Authenticated hosted storage acceptance remains
+open; the required browser screenshots are now embedded.
+See [PD3 evidence](docs/PD3_EVIDENCE.md),
+the [current log](docs/pd3/checklist-test-results.txt), and the refreshed
+[report](docs/pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf).
+
+## Historical Increment 2 verification
 
 Verified on 2026-11-18. Supabase and Render remain unconfigured.
 

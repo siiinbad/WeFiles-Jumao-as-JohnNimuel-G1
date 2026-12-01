@@ -1,0 +1,151 @@
+{
+  "checked_on": "2026-12-01",
+  "url": "https://we-files.onrender.com",
+  "scope": "Unauthenticated GET requests only; no accounts, deployment or records changed.",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "location": null,
+      "title": "Welcome &middot; WeFiles",
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": null,
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/health/",
+      "status": 200,
+      "location": null,
+      "title": null,
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": true,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": null,
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/accounts/login/",
+      "status": 200,
+      "location": null,
+      "title": "Sign in &middot; WeFiles",
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/accounts/register/",
+      "status": 200,
+      "location": null,
+      "title": "Create account &middot; WeFiles",
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/vault/",
+      "status": 302,
+      "location": "/accounts/login/?next=/vault/",
+      "title": null,
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/accounts/profile/",
+      "status": 302,
+      "location": "/accounts/login/?next=/accounts/profile/",
+      "title": null,
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/accounts/dashboard/admin/",
+      "status": 302,
+      "location": "/accounts/login/?next=/accounts/dashboard/admin/",
+      "title": null,
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/accounts/logout/",
+      "status": 405,
+      "location": null,
+      "title": null,
+      "custom_404": false,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "same-origin"
+      }
+    },
+    {
+      "path": "/pd3-nonexistent-page/",
+      "status": 404,
+      "location": null,
+      "title": "404 &middot; WeFiles",
+      "custom_404": true,
+      "debug_details": false,
+      "health_ok": false,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Cache-Control": null,
+        "Referrer-Policy": "same-origin"
+      }
+    }
+  ]
+}

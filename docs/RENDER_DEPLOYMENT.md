@@ -2,6 +2,8 @@
 
 Follow this order: **GitHub -> Supabase -> Render -> verification**.
 Supabase provides the database and private file storage. Render runs Django.
+Render's deployment branch is **`main`**. `develop` integrates work branches;
+merge a release PR from `develop` into `main` before deploying the latest commit.
 Supabase must be ready before Render's first build because the app validates
 its database and storage settings during startup.
 

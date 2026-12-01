@@ -1,0 +1,27 @@
+{
+  "checked_on": "2026-12-01",
+  "scope": "Local native evidence database only; no hosted accounts modified.",
+  "accounts": [
+    {
+      "username": "pd3admin",
+      "role": "admin",
+      "approved": true,
+      "authentication": "pass",
+      "maintenance_privileges": false
+    },
+    {
+      "username": "pd3member",
+      "role": "member",
+      "approved": true,
+      "authentication": "pass",
+      "maintenance_privileges": false
+    },
+    {
+      "username": "pd3other",
+      "role": "member",
+      "approved": true,
+      "authentication": "pass",
+      "maintenance_privileges": false
+    }
+  ]
+}
