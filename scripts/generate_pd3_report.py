@@ -6,19 +6,20 @@ The source template is never modified; screenshots are not fabricated.
 from copy import deepcopy
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import re
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory, gettempdir
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.opc.constants import RELATIONSHIP_TYPE
-from docx.shared import Inches, RGBColor
-from PIL import Image, ImageDraw, ImageFont
+from docx.shared import Inches, Pt, RGBColor
+from docx.text.paragraph import Paragraph
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -50,22 +51,25 @@ def fill_table(table, rows):
         header.append(OxmlElement("w:tblHeader"))
 
 
-def test_log_image(log, path):
-    # A rendering of captured output, explicitly not a browser/terminal screenshot.
-    font_path = next((p for p in (
-        Path("/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
-        Path("C:/Windows/Fonts/consola.ttf"),
-        Path("/System/Library/Fonts/Menlo.ttc"),
-    ) if p.exists()), None)
-    font = ImageFont.truetype(str(font_path), 19) if font_path else ImageFont.load_default(size=19)
-    lines = ["$ python manage.py test", *log.strip().splitlines()]
-    widths = [font.getlength(line) for line in lines]
-    image = Image.new("RGB", (max(900, int(max(widths)) + 48), 48 + 29 * len(lines)), "white")
-    draw = ImageDraw.Draw(image)
-    for index, line in enumerate(lines):
-        draw.text((24, 22 + index * 29), line, font=font, fill="black")
-    image.save(path)
+def insert_screenshot(paragraph, specification):
+    replace_paragraph(paragraph, specification["caption"])
+    paragraph.paragraph_format.keep_with_next = True
+    if specification.get("new_page"):
+        paragraph.paragraph_format.page_break_before = True
+    element = OxmlElement("w:p")
+    paragraph._p.addnext(element)
+    figure = Paragraph(element, paragraph._parent)
+    figure.paragraph_format.space_after = Pt(8)
+    shape = figure.add_run().add_picture(str(DOCS / specification["file"]), width=Inches(6.4))
+    if crop := specification.get("crop"):
+        # Native Word cropping removes only empty browser whitespace; the
+        # original PNG remains embedded unchanged and verified by its hash.
+        rectangle = OxmlElement("a:srcRect")
+        for side, value in crop.items():
+            rectangle.set(side, str(value))
+        shape._inline.graphic.graphicData.pic.blipFill.insert(1, rectangle)
+    properties = shape._inline.docPr
+    properties.set("descr", specification["caption"])
 
 
 def hyperlink(cell, label, url):
@@ -90,6 +94,12 @@ def build(destination):
         raise ValueError("The captured complete test run must pass with no skipped tests.")
     count, seconds = result.groups()
     data = json.loads((DOCS / "pd3/report-data.json").read_text())
+    captures = json.loads((DOCS / "pd3/screenshots/capture-results.json").read_text())
+    captured = {item["filename"]: item for item in captures["screenshots"]}
+    for specification in data["screenshots"].values():
+        path = DOCS / specification["file"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != captured[path.name]["sha256"]:
+            raise ValueError("Report screenshots must match the verified original captures.")
     github = json.loads((DOCS / "pd3/github-evidence.json").read_text())
     prs = {item["number"]: item for item in github["pull_requests"]}
     for number in (5, 6, 7, 8, 9, 15, 16, 17):
@@ -124,8 +134,11 @@ def build(destination):
         hyperlink(document.tables[1].rows[row_index].cells[4], f"PR #{number}", prs[number]["url"])
     for paragraph in document.paragraphs:
         text = paragraph.text
+        capture = next((value for key, value in data["screenshots"].items() if text.startswith(key)), None)
         replacement = next((value for key, value in data["paragraphs"].items() if text.startswith(key)), None)
-        if replacement is not None:
+        if capture is not None:
+            insert_screenshot(paragraph, capture)
+        elif replacement is not None:
             replacement = replacement.format(count=count, seconds=seconds)
             if text.startswith(("Test file location:", "Test run result:")):
                 label, _, details = replacement.partition(": ")
@@ -135,12 +148,6 @@ def build(destination):
                 run.font.color.rgb = RGBColor(0, 0, 0)
             else:
                 replace_paragraph(paragraph, replacement)
-        elif text == "[Screenshot – test output]":
-            replace_paragraph(paragraph, "Captured full command output, rendered from the real log. This is not a terminal screenshot; a genuine terminal capture remains to be added.")
-            image_path = destination.parent / "test-log.png"
-            test_log_image(log, image_path)
-            paragraph.add_run().add_break()
-            paragraph.add_run().add_picture(str(image_path), width=Inches(6.4))
         elif text.startswith("Name:") or text.startswith("Date:"):
             replace_paragraph(paragraph, "Name: " if text.startswith("Name:") else "Date: ")
         elif text.startswith(("Copy every", "For each item", "List your Django", "Paste a screenshot", "List every branch", "Paste labeled", "Work still needed", "Known bugs", "One working account")):
@@ -153,6 +160,8 @@ def build(destination):
     for paragraph in document.paragraphs:
         if re.match(r"^\d+(?:\.\d+)?[. ]", paragraph.text):
             paragraph.paragraph_format.keep_with_next = True
+        if paragraph.text == "5. Evidence Screenshots":
+            paragraph.paragraph_format.page_break_before = True
     document.save(destination)
     # Restore every preserve-only package part byte-for-byte after python-docx.
     editable = {"word/document.xml", "word/_rels/document.xml.rels", "[Content_Types].xml", "docProps/core.xml"}
@@ -174,7 +183,7 @@ def build(destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=DOCS)
+    parser.add_argument("--output-dir", type=Path, default=DOCS / "pd3/final")
     parser.add_argument("--docx-only", action="store_true")
     parser.add_argument("--soffice", help="Explicit LibreOffice executable for PDF export.")
     arguments = parser.parse_args()

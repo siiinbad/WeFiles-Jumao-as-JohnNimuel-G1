@@ -18,6 +18,10 @@ folder in the demo account; the rejected empty upload created no file. The
 hosted page was accessed with an unauthenticated GET only. No hosted accounts,
 deployment settings or records changed.
 
-These files supply the evidence images separately. Insert them into the
-editable PD3 report at the locations above and replace its earlier pending
-screenshot captions before exporting the final submission PDF.
+All four images are embedded at the locations above in the completed
+[PD3 PDF](../final/WeFiles-Lastname-Firstname-Section-PD3.pdf) and
+[editable Word copy](../final/WeFiles-Lastname-Firstname-Section-PD3.docx).
+The PNG bytes embedded in Word match their original capture hashes. The Word
+layout removes only empty whitespace around the test-output image so its full
+log is readable; the source PNG remains unchanged. Older report copies at the
+root of `docs/` are retained separately.

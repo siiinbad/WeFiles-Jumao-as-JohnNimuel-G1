@@ -55,7 +55,7 @@
       [
         "ISS-03",
         "Final hosted screenshots and identity/test-account information pending.",
-        "Working local demo accounts documented. Identity stays blank by request. Browser host is unavailable; genuine screenshots and hosted demo credentials must be added by the owner.",
+        "Working local demo accounts and genuine screenshots are included. Local validation and blocked access, the live custom 404, and the full captured test log were captured in Brave. Identity stays blank by request. Hosted demo accounts still require owner verification.",
         "Open",
         ""
       ],
@@ -142,27 +142,20 @@
       ],
       [
         "1",
-        "Evidence screenshots",
-        "Capture genuine validation, blocked-access, custom-404 and terminal-output screenshots. Browser access host is unavailable here.",
-        "High",
-        "Before PD3 submission"
-      ],
-      [
-        "2",
         "Hosted write acceptance",
         "Owner verifies approved Admin/Member accounts, upload/download, private/shared isolation, storage persistence and retries on Render/Supabase.",
         "High",
         "Before hosted acceptance"
       ],
       [
-        "3",
+        "2",
         "Publish follow-up",
         "Owner pushes fix/pd3-checklist, merges into develop, then releases develop into main. Retain branches and separate commits.",
         "High",
         "Before final release"
       ],
       [
-        "4",
+        "3",
         "Original-system import",
         "Only if old data is needed: obtain its schema/data and review a dedicated import migration. Fresh Django migrations are supported.",
         "Medium",
@@ -183,13 +176,6 @@
         "Read-only checks cannot prove upload/restart persistence or private storage policy.",
         "Major",
         "Open; owner performs hosted account/storage acceptance."
-      ],
-      [
-        "PD3-02",
-        "Genuine browser/terminal screenshots unavailable.",
-        "Browser inventory reports unavailable access host and no surfaces.",
-        "Major",
-        "Open; add manual captures to section 5 and test-output slot."
       ],
       [
         "PD3-03",
@@ -310,12 +296,32 @@
     ]
   ],
   "paragraphs": {
-    "How to use this template:": "Reviewed 2026-12-01. All {count} tests pass with python manage.py test using the saved local configuration. Done means verified source/local behavior. Live HTTPS, health and public access guards also pass. Hosted storage and genuine screenshots remain open. Identity fields stay blank by request.",
+    "How to use this template:": "Reviewed 2026-12-01. All {count} tests pass with python manage.py test using the saved local configuration. Done means verified source/local behavior. Required validation, denied-access and custom-404 screenshots plus the full test-output capture are included. Authenticated hosted storage checks remain open. Identity fields stay blank by request.",
     "Test file location:": "Test file location: vault/tests*.py; accounts/tests/; workspace/tests*.py. Standard-feature journey tests confirm registration, login/POST logout, role dashboards and own-profile editing. New registrations require Admin approval.",
-    "Test run result:": "Test run result: Ran {count} tests in {seconds}s - OK, no skips. Command: python manage.py test. Python 3.14.10, Django 5.2.19, native PostgreSQL 18.6. Log: docs/pd3/checklist-test-results.txt. No system issues, migration changes or broken dependencies.",
-    "[Screenshot 1": "Screenshot 1 - validation error: manual browser capture pending. Sign in, open Upload file, and submit an empty file or omit its folder to capture the server-side error. Automated evidence: vault/tests_database.py and tests_folders_required.py.",
-    "[Screenshot 2": "Screenshot 2 - blocked access: manual browser capture pending. As pd3member, request another member's private file ID or /accounts/dashboard/admin/ and capture the denial. Evidence: tests_database.py and accounts/tests/test_roles.py.",
-    "[Screenshot 3": "Screenshot 3 - custom 404: manual browser capture pending. Open https://we-files.onrender.com/pd3-nonexistent-page/. Live HTTP returns the branded 404 without debug details. Evidence: docs/pd3/hosted-readonly-results.json; local custom 500 tests also pass."
+    "Test run result:": "Test run result: Ran {count} tests in {seconds}s - OK, no skips. Command: python manage.py test. Python 3.14.10, Django 5.2.19, native PostgreSQL 18.6. Log: docs/pd3/checklist-test-results.txt. No system issues, migration changes or broken dependencies."
   },
-  "closing_note": "Local demo accounts above were verified against the retained native PostgreSQL evidence instance, not the hosted service. No hosted account credentials are disclosed. The declaration remains unsigned. All nine template sections are retained; GitHub, Render and Supabase changes remain owner-operated."
+  "closing_note": "Local demo accounts above were verified against the retained native PostgreSQL evidence instance, not the hosted service. No hosted account credentials are disclosed. The declaration remains unsigned. All nine template sections are retained; GitHub, Render and Supabase changes remain owner-operated.",
+  "screenshots": {
+    "[Screenshot 1": {
+      "file": "pd3/screenshots/01-validation-error.png",
+      "caption": "Screenshot 1 - server-side validation. Local approved Member pd3member submits an empty file. HTTP 200 returns the file-field error: The submitted file is empty."
+    },
+    "[Screenshot 2": {
+      "file": "pd3/screenshots/02-blocked-access.png",
+      "caption": "Screenshot 2 - blocked role access. Signed-in pd3member requests the Admin dashboard directly. HTTP 403 denies access inside the view."
+    },
+    "[Screenshot 3": {
+      "file": "pd3/screenshots/03-custom-404.png",
+      "caption": "Screenshot 3 - live custom 404. https://we-files.onrender.com/pd3-nonexistent-page/ returns HTTP 404 with the branded error page and no Django debug details.",
+      "new_page": true
+    },
+    "[Screenshot \u2013 test output]": {
+      "file": "pd3/screenshots/04-test-output.png",
+      "caption": "Screenshot 4 - complete python manage.py test output: 182 tests, OK. Brave displays the unedited captured log. This is a browser screenshot of actual command output, not a terminal window.",
+      "crop": {
+        "r": 50000,
+        "b": 50000
+      }
+    }
+  }
 }

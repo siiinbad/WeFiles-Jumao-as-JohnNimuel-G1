@@ -9,10 +9,11 @@ the ignored local test connection. No new product features were introduced.
 
 Read-only checks verify merged work/release PRs and public HTTPS, database health,
 login redirects, POST-only logout and custom 404 behavior at
-https://we-files.onrender.com. Authenticated hosted storage acceptance and genuine
-browser/terminal screenshots remain open. See [PD3 evidence](docs/PD3_EVIDENCE.md),
+https://we-files.onrender.com. Authenticated hosted storage acceptance remains
+open; the required browser screenshots are now embedded.
+See [PD3 evidence](docs/PD3_EVIDENCE.md),
 the [current log](docs/pd3/checklist-test-results.txt), and the refreshed
-[report](docs/WeFiles-Lastname-Firstname-Section-PD3.pdf).
+[report](docs/pd3/final/WeFiles-Lastname-Firstname-Section-PD3.pdf).
 
 ## Historical Increment 2 verification
 

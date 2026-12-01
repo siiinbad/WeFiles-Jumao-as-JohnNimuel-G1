@@ -397,19 +397,22 @@ when the remaining setup is ready. No Render service was created here.
 See [setup and deployment](docs/SETUP.md),
 [requirements status](docs/REQUIREMENTS.md),
 [branch/PR workflow](docs/GITHUB_WORKFLOW.md), and [verification](VERIFICATION.md).
-The [PD3 hardening report](docs/WeFiles-Lastname-Firstname-Section-PD3.pdf)
+The [PD3 hardening report](docs/pd3/final/WeFiles-Lastname-Firstname-Section-PD3.pdf)
 retains all nine sections of the supplied template. Its 2026-12-01 update records
 **182 passing tests**, verified merged PRs, and public HTTPS/health/access checks
 at [the Render site](https://we-files.onrender.com). Identity fields stay blank
-as requested, and the declaration is unsigned. Genuine screenshots and
-authenticated hosted storage acceptance remain open. The filename retains
+as requested, and the declaration is unsigned. The required validation,
+blocked-access and custom-404 screenshots plus the real test-output capture
+are embedded. Authenticated hosted storage acceptance remains open. The filename retains
 identity placeholders. See [PD3 evidence](docs/PD3_EVIDENCE.md) and the captured
 [current test results](docs/pd3/checklist-test-results.txt).
 
 The historical PD2 report and template are retained for comparison. To regenerate
 the PD3 PDF, install `requirements-docs.txt` and LibreOffice, then run
 `python scripts/generate_pd3_report.py`. The generator uses the retained template
-and captured evidence under `docs/pd3/`; it also retains an editable DOCX. Use
+and captured evidence under `docs/pd3/`; it saves the PDF and editable DOCX
+under `docs/pd3/final/`. The older report at the root of `docs/` is retained.
+Use
 `--docx-only` for Word export without LibreOffice, or `--soffice /path/to/soffice`
 to select the PDF exporter. Check the evidence before regenerating; the script
 does not run acceptance checks or update hosted systems. These optional tools

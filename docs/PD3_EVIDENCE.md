@@ -1,5 +1,20 @@
 # PD3 hardening evidence
 
+## Completed report with embedded screenshots
+
+The latest [PDF](pd3/final/WeFiles-Lastname-Firstname-Section-PD3.pdf) and
+[Word copy](pd3/final/WeFiles-Lastname-Firstname-Section-PD3.docx) now embed all
+four verified Brave captures: the full test-output image in section 3 and the
+validation, blocked-access and live custom-404 screens in section 5. All nine
+template sections and all 18 checklist items remain. The report no longer
+lists missing screenshots as an outstanding task. Hosted account/storage
+acceptance and the other documented limitations remain open.
+
+The completed files are under `docs/pd3/final/` with the required filename.
+Older root report copies are retained because the editable copy is open in the
+user's editor. The generator now verifies image hashes before embedding and
+uses the completed-copy folder by default. Identity fields remain blank.
+
 ## Genuine screenshot follow-up on 2026-12-01
 
 The four requested [screenshots](pd3/screenshots/README.md) are now available:
@@ -13,9 +28,8 @@ bridge, the installed Brave executable captured these pages headlessly with
 a separate temporary profile. Every image was visually checked; HTTP outcomes,
 browser version and image hashes are recorded in
 [capture-results.json](pd3/screenshots/capture-results.json). No app functionality
-or hosted records changed. These separate images can replace the earlier
-pending screenshot slots in the editable report; the report files were not
-rewritten in this follow-up.
+or hosted records changed. The original capture commit supplied separate images;
+the subsequent completed report above embeds them and replaces pending captions.
 
 ## Latest checklist acceptance on 2026-12-01
 

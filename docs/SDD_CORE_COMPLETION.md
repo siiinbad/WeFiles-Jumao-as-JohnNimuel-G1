@@ -119,12 +119,13 @@ real migrations with legacy data, private/shared authorization, invalid inputs,
 CSRF, read-only GET behavior, duplicate submissions, stale sessions, storage
 failures and concurrent quota changes/uploads.
 
-The browser access host is unavailable. Current desktop/mobile rendering, live
-JavaScript behavior and keyboard interaction still need a genuine browser review;
-HTTP/template tests do not replace it. The updated PD3 report records verified
-merged GitHub PRs and public Render HTTPS/health/access checks. Authenticated
-hosted Supabase storage acceptance and genuine screenshots remain open. The
-report now includes this follow-up and the latest checklist evidence.
+The browser bridge remains unavailable. An authorized headless Brave session
+captured real desktop validation, Member/Admin access denial and the hosted
+custom 404; these images and the full test-output browser capture are embedded
+in the completed PD3 report. Comprehensive mobile, live chat and keyboard review
+remain separate from these scoped checks. The report records verified merged
+GitHub PRs and public Render HTTPS/health/access checks. Authenticated hosted
+Supabase storage acceptance remains open.
 No section of the supplied report template has been removed.
 
 ## Separate implementation commits
