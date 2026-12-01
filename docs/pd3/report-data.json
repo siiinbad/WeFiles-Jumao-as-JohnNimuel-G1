@@ -1,0 +1,321 @@
+{
+  "tables": {
+    "0": [
+      [
+        "System Name",
+        "WeFiles"
+      ],
+      [
+        "Student Name",
+        ""
+      ],
+      [
+        "Section",
+        ""
+      ],
+      [
+        "Increment",
+        "Project Development 3 - Hardening of Core Features"
+      ],
+      [
+        "Core Feature Hardened",
+        "File vault, approved shared folders and standard account features"
+      ],
+      [
+        "GitHub Repository",
+        "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1"
+      ],
+      [
+        "Date Submitted",
+        ""
+      ]
+    ],
+    "1": [
+      [
+        "PD2 Issue ID",
+        "Description",
+        "Fix Applied",
+        "Status (Fixed / Open)",
+        "PR Link"
+      ],
+      [
+        "ISS-01",
+        "Supabase environment not set up; hosted persistence and storage unverified.",
+        "Live HTTPS and database health pass. Local storage failure/retry, rollback and permission tests pass. Hosted uploads and persistence across restart still require owner acceptance; no hosted credentials were provided.",
+        "Open",
+        ""
+      ],
+      [
+        "ISS-02",
+        "Public repository name, merged PR evidence and Render URL unavailable.",
+        "Public repository verified. PRs #5-8 merged into develop; release PRs #9/#17 merged into main. Live URL: https://we-files.onrender.com. Startup fix merged via #10, which targeted main directly (workflow deviation).",
+        "Fixed",
+        ""
+      ],
+      [
+        "ISS-03",
+        "Final hosted screenshots and identity/test-account information pending.",
+        "Working local demo accounts documented. Identity stays blank by request. Browser host is unavailable; genuine screenshots and hosted demo credentials must be added by the owner.",
+        "Open",
+        ""
+      ],
+      [
+        "ISS-04",
+        "Legacy source database and Supabase SQL cannot be reused directly.",
+        "Use fresh tracked Django migrations. Current-version migration tests preserve legacy root-file IDs, owners and storage keys. Importing the original separate system needs its schema/data and a dedicated migration, outside this increment.",
+        "Open",
+        "Documented limitation"
+      ]
+    ],
+    "5": [
+      [
+        "No.",
+        "Test Name",
+        "What it checks",
+        "Expected Result",
+        "Pass/Fail"
+      ],
+      [
+        "1",
+        "test_member_can_complete_file_crud_and_download",
+        "Valid input and file lifecycle",
+        "Save, redirect, matching download",
+        "Pass"
+      ],
+      [
+        "2",
+        "test_blank_and_oversized_uploads_show_errors_without_creating_records",
+        "Invalid upload input",
+        "Errors; no bad record",
+        "Pass"
+      ],
+      [
+        "3",
+        "test_every_vault_endpoint_requires_login",
+        "Login required",
+        "302 to login",
+        "Pass"
+      ],
+      [
+        "4",
+        "test_other_member_cannot_list_read_download_edit_or_delete",
+        "Other member's private IDs",
+        "Access blocked; row unchanged",
+        "Pass"
+      ],
+      [
+        "5",
+        "test_authenticated_posts_without_csrf_are_blocked",
+        "Forged authenticated POST",
+        "403; record preserved",
+        "Pass"
+      ],
+      [
+        "6",
+        "test_get_requests_never_update_or_delete_records",
+        "Unexpected GET actions",
+        "Records unchanged",
+        "Pass"
+      ],
+      [
+        "7",
+        "test_debug_500_hides_tracebacks_without_database_access",
+        "Unexpected error in debug mode",
+        "Custom 500; no details",
+        "Pass"
+      ],
+      [
+        "8",
+        "test_simultaneous_uploads_cannot_overrun_the_workspace_quota",
+        "Concurrent upload integrity",
+        "One accepted, one blocked",
+        "Pass"
+      ]
+    ],
+    "7": [
+      [
+        "No.",
+        "Task",
+        "Description",
+        "Priority",
+        "Target Increment"
+      ],
+      [
+        "1",
+        "Evidence screenshots",
+        "Capture genuine validation, blocked-access, custom-404 and terminal-output screenshots. Browser access host is unavailable here.",
+        "High",
+        "Before PD3 submission"
+      ],
+      [
+        "2",
+        "Hosted write acceptance",
+        "Owner verifies approved Admin/Member accounts, upload/download, private/shared isolation, storage persistence and retries on Render/Supabase.",
+        "High",
+        "Before hosted acceptance"
+      ],
+      [
+        "3",
+        "Publish follow-up",
+        "Owner pushes fix/pd3-checklist, merges into develop, then releases develop into main. Retain branches and separate commits.",
+        "High",
+        "Before final release"
+      ],
+      [
+        "4",
+        "Original-system import",
+        "Only if old data is needed: obtain its schema/data and review a dedicated import migration. Fresh Django migrations are supported.",
+        "Medium",
+        "Before legacy import"
+      ]
+    ],
+    "8": [
+      [
+        "Issue ID",
+        "Description",
+        "Steps to Reproduce",
+        "Severity",
+        "Status / Workaround"
+      ],
+      [
+        "PD3-01",
+        "Authenticated hosted storage not yet verified.",
+        "Read-only checks cannot prove upload/restart persistence or private storage policy.",
+        "Major",
+        "Open; owner performs hosted account/storage acceptance."
+      ],
+      [
+        "PD3-02",
+        "Genuine browser/terminal screenshots unavailable.",
+        "Browser inventory reports unavailable access host and no surfaces.",
+        "Major",
+        "Open; add manual captures to section 5 and test-output slot."
+      ],
+      [
+        "PD3-03",
+        "Original-system legacy import unsupported.",
+        "Reuse unrelated legacy SQL/schema without a migration.",
+        "Minor",
+        "Use fresh migrations; do not import old data directly."
+      ],
+      [
+        "PD3-04",
+        "This follow-up is not published yet.",
+        "New local fix/report commits are beyond merged PR #17.",
+        "Minor",
+        "Owner publishes and releases the retained work branch."
+      ]
+    ],
+    "9": [
+      [
+        "Role",
+        "Username / Email",
+        "Password"
+      ],
+      [
+        "Admin (local only)",
+        "pd3admin / pd3admin@example.test",
+        "PD3-local-demo-only!374"
+      ],
+      [
+        "Member (local only)",
+        "pd3member / pd3member@example.test",
+        "PD3-local-demo-only!374"
+      ],
+      [
+        "Member B (local only)",
+        "pd3other / pd3other@example.test",
+        "PD3-local-demo-only!374"
+      ]
+    ]
+  },
+  "checklist": {
+    "2": [
+      "vault/forms.py; accounts/forms.py; workspace/forms.py. Required fields, formats, lengths and invalid choices are tested server-side.",
+      "vault/services.py: upload limits, required folders, ownership, uniqueness and cycle/depth rules. workspace/services.py: quota, chat limits and stale forms.",
+      "vault/views.py; accounts/views.py; workspace/views.py: field errors, action feedback and success redirects. Storage failure and stale-action tests pass.",
+      "config/urls.py; accounts/middleware.py; accounts/tests/test_error_pages.py. Safe 404/500 pages also hide debug details locally. Live custom 404 verified.",
+      "UUID/int URL converters, resolve_uuid and scoped get_object_or_404. tests_requests.py covers malformed/missing IDs and bad destinations."
+    ],
+    "3": [
+      "login_required on public vault/workspace views. tests_deployment.py and tests_chat.py verify rejection; live vault redirects to login.",
+      "accounts/permissions.py; role_required on views. Services recheck approved status, role and session version after locking.",
+      "vault/selectors.py and services.py isolate private records. Shared folders deliberately allow approved-member reading; edit/delete remain uploader/Admin only.",
+      "All POST templates use csrf_token; CSRF middleware enabled. Core, profile, approval, chat and settings rejection tests pass.",
+      "POST branches perform edits/deletes; GET only renders forms/confirmation. PUT/PATCH/DELETE are rejected. Live GET logout returns 405.",
+      "Core paths use ORM; no user-input safe filter. Escaping tests cover metadata/chat. health.py uses only the constant SELECT 1 probe.",
+      "config/settings.py loads ignored .env and validates DJANGO_DEBUG. Render rejects DEBUG=True. Only dummy/demo credentials appear in tracked evidence."
+    ],
+    "4": [
+      "accounts/models.py; vault/models.py; workspace/models.py. Identity uniqueness, positive sizes, folder scope, chat and quota constraints are tested.",
+      "Owners CASCADE; folder parents and chat senders PROTECT; activity actors SET_NULL with snapshots. File folder uses RESTRICT to protect occupied folders and allow owner cascades.",
+      "vault/services.py; accounts/services.py; workspace/services.py. Atomic saves, ordered row locks, rollback and concurrent quota tests pass.",
+      "Successful writes redirect after POST. Chat uses unique submission IDs; account/settings versions reject replays. Arbitrary upload POST replay is not guaranteed idempotent.",
+      "vault/selectors.py uses select_related(owner, folder/parent). List query-count regression stays bounded; file/account/activity lists are paginated.",
+      "vault/confirm_delete.html and confirm=yes POST check. Tests reject GET deletion and unconfirmed POST; occupied folders cannot be deleted."
+    ]
+  },
+  "branches": [
+    [
+      5,
+      "Test runner and native setup"
+    ],
+    [
+      6,
+      "Permissions, validation and transactions"
+    ],
+    [
+      7,
+      "Durable private-byte cleanup"
+    ],
+    [
+      8,
+      "Regression tests and PD3 baseline"
+    ],
+    [
+      10,
+      "Render --limit fix; direct-main exception"
+    ],
+    [
+      11,
+      "Account approval and Admin access"
+    ],
+    [
+      12,
+      "Approval release; direct-main exception"
+    ],
+    [
+      13,
+      "Closed without merge; replaced by #14"
+    ],
+    [
+      14,
+      "Reconcile main into develop"
+    ],
+    [
+      15,
+      "Supplied SVG branding"
+    ],
+    [
+      16,
+      "SDD core features, separate commits"
+    ],
+    [
+      9,
+      "PD3 baseline release"
+    ],
+    [
+      17,
+      "Branded core-feature release"
+    ]
+  ],
+  "paragraphs": {
+    "How to use this template:": "Reviewed 2026-12-01. All {count} tests pass with python manage.py test using the saved local configuration. Done means verified source/local behavior. Live HTTPS, health and public access guards also pass. Hosted storage and genuine screenshots remain open. Identity fields stay blank by request.",
+    "Test file location:": "Test file location: vault/tests*.py; accounts/tests/; workspace/tests*.py. Standard-feature journey tests confirm registration, login/POST logout, role dashboards and own-profile editing. New registrations require Admin approval.",
+    "Test run result:": "Test run result: Ran {count} tests in {seconds}s - OK, no skips. Command: python manage.py test. Python 3.14.10, Django 5.2.19, native PostgreSQL 18.6. Log: docs/pd3/checklist-test-results.txt. No system issues, migration changes or broken dependencies.",
+    "[Screenshot 1": "Screenshot 1 - validation error: manual browser capture pending. Sign in, open Upload file, and submit an empty file or omit its folder to capture the server-side error. Automated evidence: vault/tests_database.py and tests_folders_required.py.",
+    "[Screenshot 2": "Screenshot 2 - blocked access: manual browser capture pending. As pd3member, request another member's private file ID or /accounts/dashboard/admin/ and capture the denial. Evidence: tests_database.py and accounts/tests/test_roles.py.",
+    "[Screenshot 3": "Screenshot 3 - custom 404: manual browser capture pending. Open https://we-files.onrender.com/pd3-nonexistent-page/. Live HTTP returns the branded 404 without debug details. Evidence: docs/pd3/hosted-readonly-results.json; local custom 500 tests also pass."
+  },
+  "closing_note": "Local demo accounts above were verified against the retained native PostgreSQL evidence instance, not the hosted service. No hosted account credentials are disclosed. The declaration remains unsigned. All nine template sections are retained; GitHub, Render and Supabase changes remain owner-operated."
+}
