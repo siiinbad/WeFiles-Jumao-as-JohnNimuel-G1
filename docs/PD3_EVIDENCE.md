@@ -1,5 +1,22 @@
 # PD3 hardening evidence
 
+## Genuine screenshot follow-up on 2026-12-01
+
+The four requested [screenshots](pd3/screenshots/README.md) are now available:
+local server-side empty-upload validation, a signed-in Member denied the Admin
+dashboard (403), the live Render custom 404, and a browser view of the complete
+unedited 182-test command log. The output capture is explicitly a browser view
+of actual saved stdout, not a terminal screenshot.
+
+After explicit authorization for an alternative to the unavailable browser
+bridge, the installed Brave executable captured these pages headlessly with
+a separate temporary profile. Every image was visually checked; HTTP outcomes,
+browser version and image hashes are recorded in
+[capture-results.json](pd3/screenshots/capture-results.json). No app functionality
+or hosted records changed. These separate images can replace the earlier
+pending screenshot slots in the editable report; the report files were not
+rewritten in this follow-up.
+
 ## Latest checklist acceptance on 2026-12-01
 
 The supplied Downloads template is byte-identical to the retained DOCX
