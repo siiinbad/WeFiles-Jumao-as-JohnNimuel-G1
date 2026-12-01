@@ -1,7 +1,9 @@
 # Setup and deployment preparation
 
-Status: in progress. Supabase is not configured. No Render deployment or final
-submission is represented by these files. Run commands from `wefiles-increment/`.
+The website is deployed at https://we-files.onrender.com from **`main`**.
+`develop` is the integration branch; release its approved changes into `main`
+before deploying them. Hosted upload and persistence acceptance remains open.
+Run commands from the project folder containing `manage.py`.
 
 ## PostgreSQL and Supabase
 
@@ -86,11 +88,11 @@ Tests store temporary file bytes locally; a passing PostgreSQL suite does not
 prove Supabase S3 connectivity. Perform the manual upload/download/delete
 acceptance flow against the configured private bucket before release.
 
-## Render - prepare now, deploy later
+## Render deployment from main
 
 For the complete owner-operated dashboard walkthrough, follow
-[Render deployment](RENDER_DEPLOYMENT.md). Local hardening is ready; deployment
-and GitHub writes remain with the owner.
+[Render deployment](RENDER_DEPLOYMENT.md). Render uses `main`, as specified in
+`render.yaml`. Deployment and GitHub writes remain with the owner.
 
 Keep the same GitHub repository, named `WeFiles-Lastname-Firstname-Section`, public
 for submission. This folder is its Django app root; if it remains in a monorepo,

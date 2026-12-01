@@ -154,7 +154,7 @@
       [
         "2",
         "Publish follow-up",
-        "Owner publishes the current follow-up as PR #18(Current) into develop, verifies its checks, then releases develop into main. Retain branches and separate commits.",
+        "Owner merges PR #18(Current) into develop, then a separate release PR into main. Render deploys main. Retain branches and separate commits.",
         "High",
         "Before final release"
       ],
@@ -193,7 +193,7 @@
         "Current follow-up publication and merge status unverified.",
         "Author-designated PR #18(Current) returned 404 during the read-only check.",
         "Minor",
-        "Open; verify the current PR link and complete the develop/main release."
+        "Open; verify the PR, integrate into develop, release to main and deploy main."
       ]
     ],
     "9": [
@@ -300,7 +300,8 @@
     ]
   ],
   "paragraphs": {
-    "How to use this template:": "Reviewed December 1, 2026. WeFiles is deployed on Render. All {count} tests pass locally and the required screenshots are included. Done means verified source/local behavior; authenticated hosted storage and persistence checks remain open.",
+    "How to use this template:": "Reviewed December 1, 2026. WeFiles is deployed on Render from main. All {count} tests pass locally and the required screenshots are included. Done means verified source/local behavior; authenticated hosted storage and persistence checks remain open.",
+    "List every branch": "Deployment source: main. develop integrates work branches; a separate release PR merges develop into main before Render deployment.",
     "Test file location:": "Test file location: vault/tests*.py; accounts/tests/; workspace/tests*.py. Standard-feature journey tests confirm registration, login/POST logout, role dashboards and own-profile editing. New registrations require Admin approval.",
     "Test run result:": "Test run result: Ran {count} tests in {seconds}s - OK, no skips. Command: python manage.py test. Python 3.14.10, Django 5.2.19, native PostgreSQL 18.6. Log: docs/pd3/checklist-test-results.txt. No system issues, migration changes or broken dependencies."
   },

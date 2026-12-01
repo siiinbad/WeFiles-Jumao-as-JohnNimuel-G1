@@ -383,6 +383,9 @@ HTTPS and other security settings.
 
 ## Render deployment
 
+Render deploys from **`main`**. Work branches merge into `develop` for integration,
+then a release PR merges `develop` into `main` before deployment.
+
 Follow the [numbered deployment walkthrough](docs/RENDER_DEPLOYMENT.md):
 **GitHub -> Supabase -> Render -> live verification**. It includes the exact
 Git push commands, PR order, private bucket setup, production variables,

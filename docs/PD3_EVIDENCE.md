@@ -11,6 +11,9 @@ its creation/merge status is pending verification. Earlier verified merged
 PRs retain their recorded status. Deployment is explicitly recorded as complete;
 hosted upload/persistence checks remain separate and unverified.
 
+Render deploys from **`main`**. The report distinguishes this deployment branch
+from `develop`, which integrates work branches before a release PR into `main`.
+
 ## Completed report with embedded screenshots
 
 The latest [PDF](pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf) and

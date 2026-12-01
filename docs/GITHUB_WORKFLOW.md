@@ -5,6 +5,9 @@ on 2026-12-01 in the Public repository
 [siiinbad/WeFiles-Jumao-as-JohnNimuel-G1](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1).
 The owner performed these pushes and merges; the agent did not change GitHub.
 
+Render deploys the **`main`** branch. `develop` is the integration branch;
+approved changes reach deployment through a release PR from `develop` into `main`.
+
 ## Verified branch and PR evidence
 
 | Work or release branch | Target | PR | Observed state |
@@ -52,7 +55,7 @@ git push -u origin fix/pd3-checklist
 2. Wait for checks, review, and choose **Create a merge commit** to preserve the
    separate feature/fix/documentation commits. Keep merged branches.
 3. Open a separate PR with base `main`, compare `develop`; review checks and
-   merge the release. The owner handles Render deployment.
+   merge the release. The owner then deploys the latest `main` commit on Render.
 4. Record these new PR URLs in the final evidence when available. The already
    merged PRs above do not publish this new follow-up automatically.
 
