@@ -8,7 +8,8 @@ class ExistingAccountMigrationTests(TransactionTestCase):
     new = [("accounts", "0003_account_approval")]
 
     def restore_schema(self):
-        MigrationExecutor(connection).migrate(self.new)
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
 
     def test_existing_active_and_inactive_users_keep_access_state(self):
         self.addCleanup(self.restore_schema)
