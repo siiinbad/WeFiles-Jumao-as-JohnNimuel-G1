@@ -14,5 +14,6 @@ urlpatterns = [
     path("maintenance/", admin.site.urls),
 ]
 handler403 = "accounts.views.forbidden"
+handler400 = "accounts.views.bad_request"
 handler404 = "accounts.views.not_found"
 handler500 = "accounts.views.server_error"
