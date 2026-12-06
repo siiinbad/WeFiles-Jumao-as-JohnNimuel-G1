@@ -39,7 +39,7 @@ small { font-size: 12px; }
 .sidebar a:focus-visible, .sidebar button:focus-visible { outline-color: var(--signal); }
 .notification-count { background: var(--signal); color: #15210a; font-size: 10px; display: inline-flex; justify-content: center; align-items: center; border-radius: 3px; padding: 0 5px; min-width: 18px; font-weight: 750; }
 .sidebar-bottom { margin-top: auto; padding-top: 26px; }
-.profile-link { display: flex; align-items: center; gap: 10px; color: #f2f6ee; text-decoration: none; border-top: 1px solid var(--sidebar-line); padding: 17px 10px 4px; margin-top: 12px; }
+.profile-link { display: flex; align-items: center; gap: 10px; color: var(--sidebar-ink); text-decoration: none; border-top: 1px solid var(--sidebar-line); padding: 17px 10px 4px; margin-top: 12px; }
 .profile-link > span:nth-child(2) { min-width: 0; flex: 1; }
 .profile-link strong { font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile-link small { font-size: 10px; display: block; color: var(--sidebar-muted); }
@@ -49,7 +49,7 @@ small { font-size: 12px; }
 .avatar-small { width: 32px; height: 32px; font-size: 10px; }
 .large-avatar { width: 64px; height: 64px; font-size: 20px; border-radius: 8px; }
 .logout-button { border: 0; background: none; color: var(--sidebar-muted); font-size: 11px; display: flex; gap: 7px; align-items: center; padding: 10px; min-height: 36px; }
-.logout-button:hover { color: #fff; }
+.logout-button:hover { color: var(--sidebar-ink); }
 .logout-button .icon { width: 14px; height: 14px; }
 
 /* Workspace frame and typography. */
