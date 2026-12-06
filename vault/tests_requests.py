@@ -167,7 +167,7 @@ class VaultRequestHardeningTests(TestCase):
         with CaptureQueriesContext(connection) as baseline:
             self.assertEqual(self.client.get(reverse("vault:list")).status_code, 200)
         for number in range(15):
-            VaultFile.objects.create(owner=self.owner, folder=self.folder, name=f"file-{number}.txt", blob="objects/test", size_bytes=1)
+            VaultFile.objects.create(owner=self.owner, folder=self.folder, name=f"file-{number}.txt", blob=f"objects/test-{number}", size_bytes=1)
         with CaptureQueriesContext(connection) as expanded:
             response = self.client.get(reverse("vault:list"))
             self.assertContains(response, "file-14.txt")

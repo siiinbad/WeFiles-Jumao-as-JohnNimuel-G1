@@ -106,6 +106,8 @@ class VaultFile(models.Model):
         ordering = ["-created_at", "-pk"]
         indexes = [models.Index(fields=["owner", "created_at"])]
         constraints = [
+            models.UniqueConstraint(fields=["blob"], name="vault_storage_key_unique"),
+            models.CheckConstraint(condition=~models.Q(blob=""), name="vault_storage_key_nonempty"),
             models.CheckConstraint(
                 condition=models.Q(size_bytes__gt=0), name="vault_file_positive_size"
             ),
