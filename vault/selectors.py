@@ -45,6 +45,7 @@ def upload_folders(user):
 
 
 def overview_for(user):
+    from workspace.models import ChatMessage
     files = visible_files(user)
     stats = files.aggregate(total=Count("pk"), storage=Sum("size_bytes", default=0))
     return {
@@ -52,6 +53,9 @@ def overview_for(user):
         "storage_bytes": stats["storage"],
         "folder_count": visible_folders(user).count(),
         "recent_files": files[:5],
+        "recent_messages": ChatMessage.objects.select_related('sender').order_by('-pk')[:3],
+        "approved_member_count": User.objects.filter(account_status='APPROVED', is_active=True).filter(Q(email_verification_required=False) | Q(email_verified_at__isnull=False)).count(),
+        "saved_count": files.filter(is_saved=True).count(),
     }
 
 
