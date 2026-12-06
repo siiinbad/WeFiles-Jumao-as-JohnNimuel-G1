@@ -1,5 +1,14 @@
 # Verification record
 
+## Original-feature restoration on 2026-12-06
+
+The full native PostgreSQL suite passes **218 tests** without skips. Eight
+JavaScript theme regressions pass. An isolated headless Brave session verified
+nine desktop/mobile journeys with no JavaScript errors. See the
+[feature mapping and captured evidence](docs/ORIGINAL_FEATURE_PARITY.md).
+These changes are local; production email delivery and hosted acceptance
+remain owner-operated. Earlier sections retain their dated snapshots.
+
 ## Current PD3 checklist verification on 2026-12-01
 
 The exact `python manage.py test` command passes 182 tests with the saved local

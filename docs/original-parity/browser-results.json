@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "Theme changes on first click and persists after reload",
+    "Logo-green light navigation and neutral charcoal dark navigation",
+    "Thirty selectable portraits, persisted display name and live system-theme selection",
+    "Save file, saved list and filtered CSV download",
+    "Private folder creation, actual upload and byte-matching protected download",
+    "Recipient notification screen and mark-all-read",
+    "Both role dashboards, member filters and live cross-session chat updates",
+    "Direct role denial and custom 404",
+    "Mobile navigation, Escape/focus behavior, no page overflow and theme switching"
+  ],
+  "javascriptErrors": []
+}
