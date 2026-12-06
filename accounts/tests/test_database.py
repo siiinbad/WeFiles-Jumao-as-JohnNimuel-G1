@@ -6,10 +6,11 @@ PASSWORD = "A-long-test-password!374"
 
 class RegistrationJourney(TestCase):
     def test_registration_persists_and_rejects_duplicate_email(self):
-        data = {"username": "alice", "email": "Alice@Example.test", "password1": PASSWORD, "password2": PASSWORD}
+        data = {"username": "alice", "email": "Alice@Example.test", "display_name": "Alice Crew", "password1": PASSWORD, "password2": PASSWORD}
         response = self.client.post("/accounts/register/", data)
         self.assertRedirects(response, "/accounts/registered/")
         user = User.objects.get(username="alice")
+        self.assertEqual(user.display_name, 'Alice Crew')
         self.assertTrue(user.check_password(PASSWORD))
         data.update(username="bob", email="ALICE@example.test")
         response = self.client.post("/accounts/register/", data)

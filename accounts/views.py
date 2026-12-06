@@ -209,6 +209,14 @@ def forbidden(request, exception=None):
     return render(request, "errors/error.html", {"code": 403, "reason": "You do not have permission to open this page."}, status=403)
 
 
+def bad_request(request, exception=None):
+    return render(None, 'errors/error.html', {'code': 400, 'reason': 'We could not understand that request. Return to the page and try again.'}, status=400)
+
+
+def csrf_failure(request, reason=''):
+    return render(None, 'errors/error.html', {'code': 403, 'reason': 'Your secure form session could not be verified. Refresh the page and submit again.'}, status=403)
+
+
 def not_found(request, exception=None):
     return render(request, "errors/error.html", {"code": 404, "reason": "This page could not be found."}, status=404)
 
