@@ -6,8 +6,9 @@ including the SDD's approval, file sharing, chat, activity and configuration wor
 GitHub changes remain owner-operated. The website is deployed at
 https://we-files.onrender.com, and the required merged PRs are verified. The
 December 6 original-feature restoration and SDD compatibility fixes are merged.
-The current navigation/layout follow-up is on `fix/navigation-layout`, for an
-owner-operated PR into `develop`, followed by a release PR into `main`.
+The current UI work is on `fix/navigation-layout`, followed by
+`fix/desktop-chat-window`. Merge their owner-operated PRs into `develop` in that
+order, then create the release PR into `main`.
 
 ## Original WeFiles feature restoration
 
@@ -25,10 +26,15 @@ switches navigation to an icon rail and **Expand sidebar** restores the labels.
 The preference is saved in your browser; mobile navigation keeps its drawer.
 Existing private files remain private.
 
+On desktop, **Group chat** opens a floating window while you browse the workspace.
+**Minimize chat** retains an unsent draft on the current page and pauses updates;
+**Open full chat** opens the existing conversation history. Mobile keeps the
+full chat page. The window uses the same conversation and account permissions.
+
 See the [feature mapping, verification and PR order](docs/ORIGINAL_FEATURE_PARITY.md).
 The December 6 suite passes **218 Django tests** plus **8 JavaScript theme tests**.
 The dated PD3 report below retains its original verification snapshot.
-The December 7 UI follow-up passes **228 Django tests** and **16 JavaScript
+The December 7 UI follow-ups pass **238 Django tests** and **16 JavaScript
 tests**, with desktop/mobile browser verification recorded in
 [VERIFICATION.md](VERIFICATION.md).
 
