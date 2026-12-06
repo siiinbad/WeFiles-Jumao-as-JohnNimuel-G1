@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm as DjangoAuthenticationForm, UserCreationForm
 from .models import User
+from .avatars import AVATAR_CHOICES
 
 
 class AuthenticationForm(DjangoAuthenticationForm):
@@ -54,17 +55,29 @@ class AccountAccessForm(forms.Form):
     confirm = forms.BooleanField(label="I confirm this account access change.")
 
 
+class AvatarPicker(forms.RadioSelect):
+    template_name = 'accounts/widgets/avatar_picker.html'
+
+
 class ProfileForm(forms.ModelForm):
     """Only these contact fields may change; never accept user IDs or roles."""
     class Meta:
         model = User
-        fields = ("first_name", "last_name", "email")
+        fields = ("avatar_icon", "display_name", "first_name", "last_name", "email")
         labels = {"first_name": "First name", "last_name": "Last name"}
         widgets = {
+            "avatar_icon": AvatarPicker(),
             "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
             "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['avatar_icon'].required = False
+
+    def clean_avatar_icon(self):
+        return self.cleaned_data.get('avatar_icon') or self.instance.avatar_icon
 
     def clean_email(self):
         value = self.cleaned_data["email"].strip().lower()

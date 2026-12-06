@@ -27,7 +27,7 @@ if "*" in ALLOWED_HOSTS:
 DATABASES = {"default": database_config(os.getenv("DATABASE_URL", ""))}
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
-    "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
+    "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles", "django.forms",
     "accounts", "vault", "workspace",
 ]
 MIDDLEWARE = [
@@ -53,6 +53,7 @@ TEMPLATES = [{
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["accounts.backends.ApprovedAccountBackend"]
 AUTH_PASSWORD_VALIDATORS = [
