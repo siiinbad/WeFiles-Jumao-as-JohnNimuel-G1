@@ -463,5 +463,5 @@ form.is-busy button[type="submit"] { opacity: .65; cursor: progress; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Navigation follows the logo green in light mode and charcoal in dark mode. */
+/* Headers are white in light mode and charcoal in dark mode. */
 .topbar, .public-header { background: var(--navigation-surface); }
