@@ -2,8 +2,24 @@
 {% block title %}Manage accounts{% endblock %}{% block location %}Manage accounts{% endblock %}
 {% block content %}
 <div class="page-heading"><div><h1>Manage accounts</h1><p>Review registrations and manage workspace access.</p></div><a class="btn btn-outline-secondary" href="{% url 'accounts:admin_dashboard' %}">Back to overview</a></div>
-<section class="panel padded"><form method="get">{% for field in filter_form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% input_field field %}{% endfor %}<button class="btn btn-primary" type="submit">Filter members</button><a href="{% url 'accounts:account_list' %}">Clear</a>{{ filter_form.errors }}</form></section><section class="panel" aria-label="Workspace accounts">
-  <div class="section-heading"><h2>Accounts <span class="count-pill">{{ page_obj.paginator.count }}</span></h2><p>Only Approved accounts can sign in.</p></div>
+<section class="panel padded member-filter-panel" aria-label="Member filters">
+  {% if filter_form.non_field_errors %}<div class="notice notice-error" role="alert">{{ filter_form.non_field_errors }}</div>{% endif %}
+  <form class="member-filters" method="get">
+    {% for field in filter_form %}
+    <div class="field{% if field.name == 'q' %} member-search{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% input_field field %}
+      {% if field.errors %}<div class="field-errors" id="{{ field.auto_id }}_errors" role="alert">{{ field.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="member-filter-actions">
+      <button class="btn btn-primary" type="submit">Filter members</button>
+      <a class="btn btn-outline-secondary" href="{% url 'accounts:account_list' %}">Clear</a>
+    </div>
+  </form>
+</section>
+<section class="panel" aria-label="Workspace accounts">
+  <div class="section-heading"><h2>Accounts <span class="count-pill">{{ page_obj.paginator.count }}</span></h2></div>
   <div class="file-table-wrap"><table class="file-table account-table">
     <thead><tr><th scope="col">Account</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Access</th></tr></thead>
     <tbody>{% for account in page_obj %}<tr>

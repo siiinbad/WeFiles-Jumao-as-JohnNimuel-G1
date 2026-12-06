@@ -463,5 +463,24 @@ form.is-busy button[type="submit"] { opacity: .65; cursor: progress; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Navigation follows the logo green in light mode and charcoal in dark mode. */
+/* Headers are white in light mode and charcoal in dark mode. */
 .topbar, .public-header { background: var(--navigation-surface); }
+
+.sidebar-toggle .icon { transform: rotate(180deg); }
+@media (min-width: 1024px) {
+  html.sidebar-collapsed { --sidebar-width: 88px; }
+  .sidebar { transition: width .16s ease; }
+  .workspace .app-body { transition: margin-left .16s ease; }
+  .sidebar-collapsed .sidebar { padding-inline: 12px; }
+  .sidebar-collapsed .sidebar .brand { justify-content: center; padding-inline: 0; }
+  .sidebar-collapsed .brand-mark { width: 48px; height: 36px; }
+  .sidebar-collapsed .sidebar .brand-wordmark,
+  .sidebar-collapsed .profile-copy,
+  .sidebar-collapsed .profile-link > .icon { display: none; }
+  .sidebar-collapsed .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sidebar-collapsed .nav-item { width: 44px; justify-content: center; margin-inline: auto; padding: 12px; }
+  .sidebar-collapsed .nav-item.active::before { left: -12px; }
+  .sidebar-collapsed .profile-link { justify-content: center; padding: 16px 0 4px; }
+  .sidebar-collapsed .logout-button { width: 44px; min-height: 44px; justify-content: center; margin-inline: auto; padding: 0; }
+  .sidebar-collapsed .sidebar-toggle .icon { transform: none; }
+}

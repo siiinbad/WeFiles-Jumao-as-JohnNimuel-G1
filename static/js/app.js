@@ -8,11 +8,43 @@
   });
   const menu = document.getElementById('menu-toggle');
   const sidebar = document.getElementById('navigation');
+  const sidebarToggle = document.getElementById('sidebar-toggle');
   const mobileLayout = matchMedia('(max-width:1023px)');
-  function syncNavigation() { if (sidebar) sidebar.inert = mobileLayout.matches && !sidebar.classList.contains('is-open'); }
+  const sidebarPreference = 'wefiles-sidebar-collapsed';
+  function setSidebarCollapsed(collapsed) {
+    if (!sidebar || !sidebarToggle) return;
+    document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
+    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+    const label = collapsed ? 'Expand sidebar' : 'Minimize sidebar';
+    sidebarToggle.setAttribute('aria-label', label);
+    sidebarToggle.title = label;
+    sidebar.querySelectorAll('.nav-item, .logout-button, .profile-link').forEach(item => {
+      const name = item.querySelector('.nav-label')?.textContent.trim() || item.getAttribute('aria-label');
+      if (collapsed && name) item.title = name;
+      else item.removeAttribute('title');
+    });
+  }
+  let savedSidebar = false;
+  try { savedSidebar = localStorage.getItem(sidebarPreference) === 'true'; } catch {}
+  setSidebarCollapsed(savedSidebar);
+  sidebarToggle?.addEventListener('click', () => {
+    const collapsed = !document.documentElement.classList.contains('sidebar-collapsed');
+    setSidebarCollapsed(collapsed);
+    try { localStorage.setItem(sidebarPreference, String(collapsed)); } catch {}
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === sidebarPreference || event.key === null) setSidebarCollapsed(event.newValue === 'true');
+  });
+  function syncNavigation() {
+    if (sidebar) sidebar.inert = mobileLayout.matches && !sidebar.classList.contains('is-open');
+    if (sidebarToggle) sidebarToggle.hidden = mobileLayout.matches;
+  }
   function closeMenu() { sidebar?.classList.remove('is-open'); menu?.setAttribute('aria-expanded', 'false'); syncNavigation(); }
   syncNavigation();
-  mobileLayout.addEventListener('change', syncNavigation);
+  mobileLayout.addEventListener('change', () => {
+    closeMenu();
+    if (mobileLayout.matches && sidebar?.contains(document.activeElement)) menu?.focus();
+  });
   menu?.addEventListener('click', () => {
     const open = sidebar.classList.toggle('is-open');
     menu.setAttribute('aria-expanded', String(open));

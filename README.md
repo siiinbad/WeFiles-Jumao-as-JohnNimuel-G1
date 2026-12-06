@@ -5,8 +5,9 @@ It adds regression coverage and safer access, validation, and deletion handling,
 including the SDD's approval, file sharing, chat, activity and configuration workflows.
 GitHub changes remain owner-operated. The website is deployed at
 https://we-files.onrender.com, and the required merged PRs are verified. The
-December 6 original-feature restoration is prepared on local work branches and
-still needs owner-operated GitHub PRs and deployment from `main`.
+December 6 original-feature restoration and SDD compatibility fixes are merged.
+The current navigation/layout follow-up is on `fix/navigation-layout`, for an
+owner-operated PR into `develop`, followed by a release PR into `main`.
 
 ## Original WeFiles feature restoration
 
@@ -18,12 +19,18 @@ dashboard chat previews, local demo seeding, authentication throttles, history
 retention, privacy information, and separate liveness/readiness endpoints.
 
 The theme button changes light/dark on every click. Account settings also offer
-the device theme. Light navigation uses a pale logo-green tint; dark mode stays
-charcoal. Existing private files remain private.
+the device theme. The light header is white and the sidebar uses a pale
+logo-green tint; dark mode stays charcoal. On desktop, **Minimize sidebar**
+switches navigation to an icon rail and **Expand sidebar** restores the labels.
+The preference is saved in your browser; mobile navigation keeps its drawer.
+Existing private files remain private.
 
 See the [feature mapping, verification and PR order](docs/ORIGINAL_FEATURE_PARITY.md).
 The December 6 suite passes **218 Django tests** plus **8 JavaScript theme tests**.
 The dated PD3 report below retains its original verification snapshot.
+The December 7 UI follow-up passes **228 Django tests** and **16 JavaScript
+tests**, with desktop/mobile browser verification recorded in
+[VERIFICATION.md](VERIFICATION.md).
 
 ## Core features
 
@@ -394,6 +401,16 @@ python manage.py check --settings=config.test_settings
 
 For verbose test names use `python manage.py test --verbosity 2`. CI uses the
 same full-suite command against an isolated PostgreSQL service.
+
+Optional JavaScript regression checks use Node.js without additional packages:
+
+```bash
+node scripts/test_theme.cjs
+node scripts/test_navigation.cjs
+```
+
+These cover theme changes and sidebar preferences, including blocked browser
+storage, cross-tab updates, keyboard labels, mobile navigation and resizing.
 
 If the plain command reports password authentication failure, check the saved
 `TEST_DATABASE_URL` first. An old value takes precedence over the local app

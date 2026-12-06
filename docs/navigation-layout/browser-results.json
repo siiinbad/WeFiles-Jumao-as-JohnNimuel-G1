@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "Public header is white in light mode and charcoal in dark mode",
+    "Desktop member filters align, submit correctly and Clear resets the list",
+    "Keyboard minimize, compact icon links and saved preference across navigation/reload",
+    "Dark colors and keyboard expansion stay intact",
+    "390px filters reflow without page overflow; mobile drawer retains labels and Escape focus",
+    "320px through 1440px layouts and cross-tab sidebar preference",
+    "Sidebar still works with blocked storage; no-JavaScript navigation remains available"
+  ],
+  "errors": []
+}
