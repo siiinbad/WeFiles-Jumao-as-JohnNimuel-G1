@@ -1,9 +1,11 @@
 from django.contrib import admin
 from django.urls import include, path
 from accounts import views
-from .health import health
+from .health import health, live
 
 urlpatterns = [
+    path('health/live/', live, name='live'),
+    path('health/ready/', health, name='ready'),
     path("health/", health, name="health"),
     path("", views.home, name="home"),
     path("accounts/", include("accounts.urls")),
