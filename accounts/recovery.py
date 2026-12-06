@@ -49,3 +49,13 @@ class PasswordResetCompleteView(views.PasswordResetCompleteView):
     extra_context = {"title": "Password reset", "intro": "Your password was changed. Sign in with your new password."}
 
 
+@method_decorator([login_required, role_required(User.Role.ADMIN, User.Role.MEMBER)], name="dispatch")
+class PasswordChangeView(views.PasswordChangeView):
+    template_name = "accounts/auth_form.html"
+    success_url = reverse_lazy("accounts:password_change_done")
+    extra_context = {"title": "Change password", "submit_label": "Change password"}
+
+
+class PasswordChangeDoneView(views.PasswordChangeDoneView):
+    template_name = "accounts/auth_done.html"
+    extra_context = {"title": "Password changed", "intro": "Your new password is saved. You remain signed in on this device."}

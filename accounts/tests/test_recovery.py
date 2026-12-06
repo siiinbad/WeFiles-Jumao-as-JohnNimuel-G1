@@ -27,3 +27,11 @@ class RecoveryTests(TestCase):
         with patch('django.core.mail.EmailMultiAlternatives.send', side_effect=OSError):
             self.assertEqual(self.client.post('/accounts/password/reset/', {'email': self.user.email}).url, expected)
 
+    def test_change_password_requires_login_and_current_password(self):
+        self.assertEqual(self.client.get('/accounts/password/change/').status_code, 302)
+        self.client.force_login(self.user)
+        bad = self.client.post('/accounts/password/change/', {'old_password': 'wrong', 'new_password1': 'New-long-pass!374', 'new_password2': 'New-long-pass!374'})
+        self.assertEqual(bad.status_code, 200)
+        self.assertEqual(self.client.post('/accounts/password/change/', {'old_password': 'Original-pass!374', 'new_password1': 'New-long-pass!374', 'new_password2': 'New-long-pass!374'}).status_code, 302)
+        self.assertEqual(self.client.get('/accounts/profile/').status_code, 200)
+
