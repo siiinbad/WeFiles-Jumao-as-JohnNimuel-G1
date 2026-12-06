@@ -9,10 +9,12 @@ from django.utils.decorators import method_decorator
 
 from .models import User
 from .permissions import role_required
+from workspace.throttling import rate_limit
 
 logger = logging.getLogger(__name__)
 
 
+@method_decorator(rate_limit('password-reset'), name='dispatch')
 class PasswordResetView(views.PasswordResetView):
     template_name = "accounts/auth_form.html"
     email_template_name = "accounts/password_reset_email.txt"
@@ -50,6 +52,7 @@ class PasswordResetCompleteView(views.PasswordResetCompleteView):
 
 
 @method_decorator([login_required, role_required(User.Role.ADMIN, User.Role.MEMBER)], name="dispatch")
+@method_decorator(rate_limit('password-change', limit=10), name='dispatch')
 class PasswordChangeView(views.PasswordChangeView):
     template_name = "accounts/auth_form.html"
     success_url = reverse_lazy("accounts:password_change_done")

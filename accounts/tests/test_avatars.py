@@ -18,11 +18,13 @@ class AvatarTests(TestCase):
         self.assertContains(self.client.get('/accounts/profile/'), 'data-portrait="portrait-30"')
 
     def test_invalid_avatar_rejected_and_missing_value_preserved(self):
+        self.user.display_name = 'Existing display name'
         self.assertIn(self.user.avatar_icon, AVATAR_KEYS)
         self.assertFalse(ProfileForm({'email': self.user.email, 'avatar_icon': 'https://attacker.test/track'}, instance=self.user).is_valid())
         form = ProfileForm({'email': self.user.email}, instance=self.user)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['avatar_icon'], self.user.avatar_icon)
+        self.assertEqual(form.cleaned_data['display_name'], 'Existing display name')
 
     def test_username_edit_is_unique_and_does_not_change_privileges(self):
         User.objects.create_user('taken', 'taken@example.test', 'Portrait-pass!374')

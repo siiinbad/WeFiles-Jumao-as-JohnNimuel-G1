@@ -6,6 +6,13 @@ from accounts.models import User
 
 
 class SessionChecks(SimpleTestCase):
+    def setUp(self):
+        # These presentation/unit checks mock authentication; persistent limits
+        # are exercised against PostgreSQL in workspace.tests_throttling.
+        limiter = patch('workspace.throttling.consume_limit', return_value=True)
+        limiter.start()
+        self.addCleanup(limiter.stop)
+
     def test_dashboard_requires_login(self):
         response = self.client.get("/accounts/dashboard/")
         self.assertRedirects(response, "/accounts/login/?next=/accounts/dashboard/", fetch_redirect_response=False)

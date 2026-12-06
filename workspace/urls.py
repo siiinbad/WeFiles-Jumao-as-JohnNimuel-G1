@@ -4,6 +4,7 @@ from . import notifications
 
 app_name = "workspace"
 urlpatterns = [
+    path('privacy/', views.privacy, name='privacy'),
     path('notifications/', notifications.notification_list, name='notifications'),
     path('notifications/unread/', notifications.unread, name='notifications_unread'),
     path('notifications/read-all/', notifications.read_all, name='notifications_read_all'),
