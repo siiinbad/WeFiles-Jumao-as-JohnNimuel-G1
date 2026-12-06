@@ -102,17 +102,21 @@ def file_list(request, folder_id=None, saved_only=False):
     if not valid_filters:
         files, folders = files.none(), folders.none()
     page = Paginator(files, 25).get_page(request.GET.get("page"))
+    folder_page = Paginator(folders, 12).get_page(request.GET.get('folder_page'))
     params = filters.data.copy()
     params.pop("page", None)
     if folder:
         params["folder"] = str(folder.pk)
+    folder_params = params.copy()
+    folder_params.pop('folder_page', None)
     breadcrumbs = []
     ancestor = folder
     while ancestor:
         breadcrumbs.insert(0, ancestor)
         ancestor = ancestor.parent
     return render(request, "vault/list.html", {
-        "files": page.object_list, "folders": folders, "folder": folder,
+        "files": page.object_list, "folders": folder_page.object_list, "folder": folder,
+        "folder_page": folder_page, "folder_filters": folder_params.urlencode(),
         "page_obj": page, "file_count": page.paginator.count, "filter_form": filters, "filters": params.urlencode(),
         "query": query, "breadcrumbs": breadcrumbs,
         "saved_only": saved_only,
