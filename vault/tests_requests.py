@@ -151,7 +151,7 @@ class VaultRequestHardeningTests(TestCase):
     def test_unexpected_failure_uses_custom_500_without_exception_message(self):
         client = Client(raise_request_exception=False)
         client.force_login(self.owner)
-        with patch("vault.views.visible_files", side_effect=RuntimeError("DO_NOT_DISCLOSE")):
+        with patch("vault.views.filtered_files", side_effect=RuntimeError("DO_NOT_DISCLOSE")):
             with self.assertLogs("django.request", level="ERROR"):
                 response = client.get(reverse("vault:list"))
         self.assertContains(response, "We could not complete that request.", status_code=500)
