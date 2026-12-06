@@ -19,7 +19,7 @@ class RegistrationForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ("username", "email", "password1", "password2")
+        fields = ("username", "email", "display_name", "password1", "password2")
 
     def clean_username(self):
         value = self.cleaned_data["username"].strip()
