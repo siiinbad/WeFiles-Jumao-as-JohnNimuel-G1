@@ -71,6 +71,10 @@ neutral charcoal dark mode, responsive sidebar and branded cards. See [UI refere
 and [SDD completion details](docs/SDD_CORE_COMPLETION.md) for feature mapping,
 limits, migration behavior and verification evidence.
 
+The [December 7 SDD compatibility review](docs/SDD_COMPATIBILITY_REVIEW.md)
+maps all 15 core features and 22 business rules to code/tests, including chat
+history protection, storage-key constraints and the owner-operated PR order.
+
 ## Local setup (Windows, Linux, or macOS)
 
 Run this checkout with Python and a native PostgreSQL installation. The steps
