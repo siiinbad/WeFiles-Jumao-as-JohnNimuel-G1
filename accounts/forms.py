@@ -10,7 +10,7 @@ class AuthenticationForm(DjangoAuthenticationForm):
         # Give a recovery hint without revealing whether a username exists.
         return forms.ValidationError([
             *super().get_invalid_login_error().messages,
-            "Your account must also be approved and active to sign in. Contact a workspace Admin if needed.",
+            "Your account must also be approved and active to sign in. New accounts must verify their email. Contact a workspace Admin if needed.",
         ], code="invalid_login")
 
 

@@ -16,6 +16,7 @@ from django.views.decorators.http import require_http_methods
 
 from .models import User
 from .tokens import verification_token
+from workspace.throttling import rate_limit
 
 logger = logging.getLogger(__name__)
 
@@ -41,14 +42,15 @@ def token_user(uidb64):
 
 
 @require_http_methods(['GET', 'POST'])
+@rate_limit('verification', limit=10)
 def verify(request, uidb64, token):
     user = token_user(uidb64)
     valid = bool(user and verification_token.check_token(user, token))
     if request.method == 'POST' and valid:
         try:
             with transaction.atomic():
-                user = User.objects.select_for_update().get(pk=user.pk)
-                if not verification_token.check_token(user, token):
+                user = User.objects.select_for_update().filter(pk=user.pk).first()
+                if user is None or not verification_token.check_token(user, token):
                     raise ValidationError('This verification link has already been used.')
                 if user.pending_email:
                     if User.objects.filter(email__iexact=user.pending_email).exclude(pk=user.pk).exists():
@@ -70,6 +72,7 @@ class ResendForm(forms.Form):
 
 
 @require_http_methods(['GET', 'POST'])
+@rate_limit('resend')
 def resend(request):
     form = ResendForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST' and form.is_valid():
