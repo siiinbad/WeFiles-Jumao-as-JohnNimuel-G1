@@ -21,7 +21,7 @@ from workspace.services import record_activity
 from .forms import FileFilterForm, FileForm, FolderForm, UploadForm
 from .models import Folder, VaultFile
 from .previews import image_mime, preview_kind, text_preview
-from .selectors import file_type_filter, managed_files, managed_folders, upload_folders, visible_files, visible_folders
+from .selectors import filtered_files, file_type_filter, managed_files, managed_folders, upload_folders, visible_files, visible_folders
 from .services import delete_file, delete_folder, save_folder, update_file, upload_file
 
 logger = logging.getLogger(__name__)
@@ -84,36 +84,28 @@ def file_list(request, folder_id=None, saved_only=False):
     valid_filters = filters.is_valid()
     values = filters.cleaned_data if valid_filters else {}
     query = values.get("q", "")
-    files = visible_files(request.user)
-    if values.get('saved') == 'on':
-        files = files.filter(is_saved=True)
+    files, filters = filtered_files(request.user, params, folder)
     folders = visible_folders(request.user)
     if saved_only:
         folders = folders.none()
-    if folder:
-        files = files.filter(folder=folder)
     if folder or not query:
         folders = folders.filter(parent=folder)
     if query:
-        files = files.filter(Q(name__icontains=query) | Q(original_name__icontains=query) | Q(description__icontains=query))
         folders = folders.filter(name__icontains=query)
-    if kind := values.get("file_type"):
-        files = files.filter(file_type_filter(kind))
     if owner := values.get("owner"):
-        files = files.filter(owner=owner)
         folders = folders.filter(owner=owner)
     access = values.get("access")
     if access == "mine":
-        files, folders = files.filter(owner=request.user), folders.filter(owner=request.user)
+        folders = folders.filter(owner=request.user)
     elif access in ("private", "shared"):
-        files, folders = files.filter(folder__visibility=access), folders.filter(visibility=access)
-    orderings = {"newest": ("-created_at", "-pk"), "oldest": ("created_at", "pk"), "name": (Lower("name"), "pk"), "size": ("-size_bytes", "-pk")}
-    files = files.order_by(*orderings[values.get("sort") or "newest"])
+        folders = folders.filter(visibility=access)
     if not valid_filters:
         files, folders = files.none(), folders.none()
     page = Paginator(files, 25).get_page(request.GET.get("page"))
-    params = request.GET.copy()
+    params = filters.data.copy()
     params.pop("page", None)
+    if folder:
+        params["folder"] = str(folder.pk)
     breadcrumbs = []
     ancestor = folder
     while ancestor:
