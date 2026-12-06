@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Export unavailable{% endblock %}{% block content %}<section class="panel padded"><h1>Check your export filters</h1><p>Correct the filters before exporting.</p>{{ form.errors }}<a href="{% url 'vault:list' %}">Return to files</a></section>{% endblock %}
