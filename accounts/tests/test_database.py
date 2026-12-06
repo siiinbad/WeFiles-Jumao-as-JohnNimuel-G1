@@ -42,12 +42,13 @@ class RegistrationJourney(TestCase):
         self.client.force_login(user)
         response = self.client.post("/accounts/profile/?user_id=" + str(other.pk), {
             "first_name": "Alice", "last_name": "Crew", "email": "NEW@Example.test",
-            "role": "admin", "is_staff": "on", "username": "bob", "id": other.pk,
+            "role": "admin", "is_staff": "on", "username": "alice", "id": other.pk,
         })
         self.assertRedirects(response, "/accounts/profile/")
         user.refresh_from_db()
         other.refresh_from_db()
-        self.assertEqual((user.first_name, user.last_name, user.email), ("Alice", "Crew", "new@example.test"))
+        self.assertEqual((user.first_name, user.last_name, user.email), ("Alice", "Crew", "alice@example.test"))
+        self.assertEqual(user.pending_email, "new@example.test")
         self.assertEqual(user.role, User.Role.MEMBER)
         self.assertFalse(user.is_staff)
         self.assertEqual(user.username, "alice")

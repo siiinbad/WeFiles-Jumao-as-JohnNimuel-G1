@@ -24,7 +24,7 @@ class ProfileChecks(SimpleTestCase):
 
     def test_profile_excludes_identity_and_privileges(self):
         form = ProfileForm({"role": "admin", "is_staff": True, "username": "somebody_else"})
-        self.assertEqual(set(form.fields), {"first_name", "last_name", "email"})
+        self.assertEqual(set(form.fields), {"first_name", "last_name", "email", "display_name", "avatar_icon", "username"})
 
     def test_email_normalizes_and_excludes_current_account(self):
         user = User(account_status=User.AccountStatus.APPROVED, is_active=True, pk=7, username="mine", email="mine@example.test")

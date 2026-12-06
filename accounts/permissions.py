@@ -10,7 +10,7 @@ def role_required(*roles):
         def wrapped(request, *args, **kwargs):
             if (not request.user.is_active or
                     request.user.account_status != User.AccountStatus.APPROVED or
-                    request.user.role not in roles):
+                    request.user.role not in roles or not request.user.email_confirmed):
                 raise PermissionDenied
             return view(request, *args, **kwargs)
         return wrapped
