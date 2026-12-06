@@ -1,5 +1,38 @@
 # Verification record
 
+## Sign-out confirmation on 2026-12-07
+
+Sign out opens a native confirmation dialog styled for both themes, with Cancel
+focused first. Cancel and Escape close the dialog, preserve the current page
+and in-page chat draft, and restore focus to the sign-out control. Mobile keeps
+the navigation drawer open behind the dialog so cancelling returns correctly.
+Without JavaScript or native dialog support, an unconfirmed POST displays a
+confirmation page; its Cancel link returns to the dashboard.
+
+The logout endpoint remains POST-only and protected by CSRF. It now requires
+`confirm=yes` in the POST body to end the session; missing/invalid confirmation
+renders the fallback without signing out or logging a false logout event.
+GET/query parameters cannot confirm logout. Existing session/activity tests
+were updated to confirm their intentional sign-out actions.
+
+- **241 Django tests passed without skips**, including three new confirmation,
+  session-preservation and CSRF regression tests.
+  [Output](docs/signout-confirmation/django-tests.txt).
+- **16 JavaScript theme/navigation tests passed**.
+  [Output](docs/signout-confirmation/javascript-tests.txt).
+- Authorized local headless Brave passed four desktop/mobile/no-JavaScript
+  journeys with zero JavaScript errors. It checked cancellation, Escape, focus,
+  draft preservation, dark mode, minimized navigation, mobile layout and actual
+  confirmed session termination. Screenshots were visually reviewed.
+  [Results](docs/signout-confirmation/browser-results.json).
+- JavaScript syntax, static collection and `git diff --check` pass.
+
+`fix/signout-confirmation` was created from `origin/develop` after PR #36.
+The feature and documentation have separate commits. No direct commits were
+made on develop/main, and no GitHub write or hosted deployment was performed.
+Owner workflow: push the work branch, PR into develop, then release develop into
+main. The temporary local preview and PostgreSQL instance are stopped after checks.
+
 ## Floating desktop chat on 2026-12-07
 
 Approved Admins and Members can open the same shared group conversation in a
