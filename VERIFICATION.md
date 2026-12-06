@@ -1,5 +1,33 @@
 # Verification record
 
+## Navigation and layout follow-up on 2026-12-07
+
+The member filter form now has responsive field groups, spaced actions and
+field-level validation feedback. Light headers are white; the sidebar remains
+pale logo green, and dark headers/sidebar remain charcoal. Repetitive approval
+captions and decorative role badges were removed from workspace headings.
+Desktop navigation can minimize to an 88-pixel icon rail, with keyboard control,
+accessible link names, tooltips and a saved browser preference. Mobile retains
+its full drawer and Escape/focus behavior. Backend permissions are unchanged.
+
+- **228 Django tests passed without skips** on isolated native PostgreSQL.
+  [Captured output](docs/navigation-layout/django-tests.txt).
+- **16 JavaScript tests passed**, eight for themes and eight for navigation.
+  [Captured output](docs/navigation-layout/javascript-tests.txt).
+- Authorized headless Brave checked seven desktop/mobile journeys with **zero
+  JavaScript errors**, from 320 through 1440 pixels: white/charcoal headers,
+  filter submit/reset/validation, minimized navigation and persistence, keyboard
+  expansion, mobile drawer/Escape, cross-tab updates, blocked storage and
+  navigation without JavaScript. Actual screenshots were visually reviewed.
+  [Results](docs/navigation-layout/browser-results.json).
+- `node --check static/js/app.js` and `git diff --check` pass.
+
+The branch was created from `origin/develop` after PR #33. All changes have
+separate commits on `fix/navigation-layout`; no direct commits were made to
+develop/main. GitHub pushes, PRs and Render deployment remain owner-operated.
+The preview used fictional local accounts and private local storage, and the
+temporary preview/database processes were stopped after verification.
+
 ## SDD compatibility review on 2026-12-07
 
 The original SDD was checked against the restored workflows. Account erasure now
