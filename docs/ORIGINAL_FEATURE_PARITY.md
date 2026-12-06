@@ -6,6 +6,10 @@ notification, activity and operational workflows. The submission retains its
 current Django models, integer account IDs, PostgreSQL/Supabase setup, supplied
 branding and explicitly chosen private/shared folder permissions.
 
+The [December 7 SDD review](SDD_COMPATIBILITY_REVIEW.md) supersedes the account
+erasure policy below and adds database storage-key constraints. Its complete
+suite passes 228 tests; the December 6 captures remain a historical snapshot.
+
 ## Feature mapping
 
 | Original behavior | Submission implementation |
@@ -14,7 +18,7 @@ branding and explicitly chosen private/shared folder permissions.
 | Email sign-in | `accounts/backends.py`; username sign-in also continues to work. |
 | Password recovery and change | `accounts/recovery.py`; Django expiring, single-use tokens and current-password checks. |
 | Profile names and 30 selectable portraits | `accounts/forms.py`, `accounts/avatars.py`, shared avatar component; original portrait sheet preserved. |
-| Account erasure | `accounts/erasure.py`; password and confirmation required; last Admin protected; personal uploads/messages removed and other members' shared uploads preserved. |
+| Account erasure | `accounts/erasure.py`; password and confirmation required; last Admin protected; personal uploads removed and other members' shared uploads preserved. Accounts with chat history require Admin deactivation to retain SDD sender attribution. |
 | Admin member search, status and role filters | `AccountFilterForm` and `/accounts/manage/`. |
 | Admin self-role changes | `change_account_access`; another approved Admin must remain, self-deactivation is blocked, maintenance privileges remain operator-managed. |
 | Saved files and saved filter | `Favorite`, POST-only idempotent save/remove, `/vault/saved/`; revoked access also hides saved records. |
@@ -135,6 +139,9 @@ work PRs before later ones so their diffs contain only the remaining work.
 | 7 | `fix/navigation-profile-contrast` | `develop` |
 | 8 | `fix/original-parity-followups` | `develop` |
 | 9 | `test/original-feature-parity` | `develop` |
+| 10 | `fix/sdd-chat-retention` | `develop` |
+| 11 | `hardening/sdd-storage-keys` | `develop` |
+| 12 | `test/sdd-compatibility` | `develop` |
 
 Publish the work branches only; do not push local integration commits directly
 to `develop`. Update local `develop` from `origin/develop` after its GitHub PRs

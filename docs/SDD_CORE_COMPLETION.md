@@ -1,5 +1,12 @@
 # SDD core feature completion
 
+**Current review: December 7, 2026.** See the
+[SDD compatibility review](SDD_COMPATIBILITY_REVIEW.md) for all 15 features,
+22 business rules, schema mappings, 228 passing Django tests and PR precedence.
+The original completion/verification history below is retained as a dated
+baseline. Account erasure preserves protected chat senders, and private storage
+keys now have unique/nonempty database constraints.
+
 This follow-up implements the missing core workflows from the supplied WeFiles
 SDD, using the supplied green/yellow SVG branding. It is prepared on the local
 `fix/sdd-core-completion` branch. Features, fixes and UI/documentation updates
@@ -12,7 +19,7 @@ owner-operated.
 | --- | --- | --- |
 | F-01 Authentication | Registration, password login and POST logout; protected resources require an approved, active account. | `accounts/tests/test_database.py`, `test_sessions.py`, `test_approval.py` |
 | F-02 Approval | New registrations are Pending Members. Admins approve, reject, deactivate and reactivate accounts. | `accounts/tests/test_approval.py` |
-| F-03 Roles | Admin/Member checks in views and services; access changes revoke existing sessions. Self access changes and maintenance-account edits are guarded. | `accounts/tests/test_approval.py`, `test_approval_concurrency.py` |
+| F-03 Roles | Admin/Member checks in views and services; access changes revoke existing sessions. Self-demotion requires another approved Admin; self-deactivation and maintenance-account edits are blocked. | `accounts/tests/test_approval.py`, `test_self_role.py`, `test_approval_concurrency.py` |
 | F-04 Profile | A user edits only their own permitted profile fields. Role and account status are read-only. | `accounts/tests/test_profiles.py`, `test_database.py` |
 | F-05 Upload | Every file requires a folder. Uploader, original filename, stored key, MIME metadata and size are retained. | `vault/tests_folders_required.py`, `tests_metadata.py`, `tests_database.py` |
 | F-06 Download | Authenticated attachment downloads, scoped to private ownership or explicit shared access. | `vault/tests_database.py`, `tests_sharing.py` |
@@ -56,6 +63,10 @@ for legacy records. An original filename lost to a rename before this update
 cannot be reconstructed; future renames preserve it.
 `vault.0004_folder_visibility_and_more` defaults existing folders to Private.
 Workspace migrations add activity, chat and typed system settings.
+
+`vault.0006_storage_key_integrity` adds unique/nonempty storage keys without
+renaming objects. It stops before changing data when legacy blank/duplicate
+keys require operator review; see the current review's upgrade guidance.
 
 New registrations still need approval. Bootstrap the first workspace Admin with
 `python manage.py promote_workspace_admin USERNAME`, then use **Manage accounts**.

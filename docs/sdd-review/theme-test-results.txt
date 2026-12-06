@@ -1,0 +1,16 @@
+✔ first click changes system light (6.318947ms)
+✔ first click changes system dark (0.723292ms)
+✔ saved preference survives navigation (5.06866ms)
+✔ storage failure still permits switching (0.712934ms)
+✔ invalid preferences follow device setting (0.627195ms)
+✔ device changes affect only system preference (0.661702ms)
+✔ other tabs synchronize controls and label (0.764659ms)
+✔ head script binds after DOM is ready (0.781289ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.737829
