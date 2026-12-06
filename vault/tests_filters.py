@@ -15,8 +15,8 @@ class FileFilteringTests(TestCase):
         cls.shared = Folder.objects.create(owner=cls.other, name="Team", visibility="shared")
         cls.secret_folder = Folder.objects.create(owner=cls.hidden, name="Secret")
         cls.text = VaultFile.objects.create(owner=cls.owner, folder=cls.own, name="Z notes", original_name="original-notes.txt", blob="objects/test", size_bytes=20)
-        cls.image = VaultFile.objects.create(owner=cls.other, folder=cls.shared, name="A photo", original_name="photo.png", blob="objects/test", size_bytes=30)
-        cls.secret = VaultFile.objects.create(owner=cls.hidden, folder=cls.secret_folder, name="secret.pdf", blob="objects/test", size_bytes=10)
+        cls.image = VaultFile.objects.create(owner=cls.other, folder=cls.shared, name="A photo", original_name="photo.png", blob="objects/test-image", size_bytes=30)
+        cls.secret = VaultFile.objects.create(owner=cls.hidden, folder=cls.secret_folder, name="secret.pdf", blob="objects/test-secret", size_bytes=10)
 
     def setUp(self):
         self.client.force_login(self.owner)
@@ -51,7 +51,7 @@ class FileFilteringTests(TestCase):
 
     def test_file_lists_are_paginated_with_filters_preserved(self):
         for number in range(30):
-            VaultFile.objects.create(owner=self.owner, folder=self.own, name=f"extra-{number}.txt", blob="objects/test", size_bytes=1)
+            VaultFile.objects.create(owner=self.owner, folder=self.own, name=f"extra-{number}.txt", blob=f"objects/test-extra-{number}", size_bytes=1)
         response = self.client.get(reverse("vault:list"), {"file_type": "text", "page": 1})
         self.assertEqual(len(response.context["files"]), 25)
         self.assertContains(response, "file_type=text")
