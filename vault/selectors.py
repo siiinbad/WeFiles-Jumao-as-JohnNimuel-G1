@@ -1,7 +1,7 @@
 """Role-scoped reads shared by the vault and dashboard presentation."""
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Exists, OuterRef, Q, Sum
 from accounts.models import User
-from .models import Folder, VaultFile
+from .models import Favorite, Folder, VaultFile
 
 FILE_TYPES = {
     "image": (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".tif", ".tiff", ".avif"),
@@ -20,7 +20,7 @@ def file_type_filter(kind):
 
 
 def visible_files(user):
-    files = VaultFile.objects.select_related("owner", "folder")
+    files = VaultFile.objects.select_related("owner", "folder").annotate(is_saved=Exists(Favorite.objects.filter(user=user, file=OuterRef('pk'))))
     return files if user.role == User.Role.ADMIN else files.filter(Q(owner=user) | Q(folder__visibility=Folder.Visibility.SHARED))
 
 

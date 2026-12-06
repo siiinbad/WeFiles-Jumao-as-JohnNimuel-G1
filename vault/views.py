@@ -10,7 +10,8 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from accounts.models import User
 from accounts.permissions import role_required
@@ -72,16 +73,23 @@ def resolve_uuid(value):
 @login_required
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "HEAD"])
-def file_list(request, folder_id=None):
+def file_list(request, folder_id=None, saved_only=False):
     folder = None
     if folder_id:
         folder = get_object_or_404(visible_folders(request.user), pk=resolve_uuid(folder_id))
-    filters = FileFilterForm(request.GET, user=request.user)
+    params = request.GET.copy()
+    if saved_only:
+        params['saved'] = 'on'
+    filters = FileFilterForm(params, user=request.user)
     valid_filters = filters.is_valid()
     values = filters.cleaned_data if valid_filters else {}
     query = values.get("q", "")
     files = visible_files(request.user)
+    if values.get('saved') == 'on':
+        files = files.filter(is_saved=True)
     folders = visible_folders(request.user)
+    if saved_only:
+        folders = folders.none()
     if folder:
         files = files.filter(folder=folder)
     if folder or not query:
@@ -115,6 +123,7 @@ def file_list(request, folder_id=None):
         "files": page.object_list, "folders": folders, "folder": folder,
         "page_obj": page, "file_count": page.paginator.count, "filter_form": filters, "filters": params.urlencode(),
         "query": query, "breadcrumbs": breadcrumbs,
+        "saved_only": saved_only,
         "can_manage_folder": folder is not None and (request.user.role == User.Role.ADMIN or folder.owner_id == request.user.pk),
         "can_upload": folder is None or folder.owner_id == request.user.pk or folder.visibility == Folder.Visibility.SHARED,
     })
@@ -292,3 +301,28 @@ def download(request, pk):
     response["X-Content-Type-Options"] = "nosniff"
     record_activity(request.user, ActivityLog.Action.DOWNLOAD, "file", file.pk, file.name)
     return response
+
+
+@login_required
+@role_required(User.Role.ADMIN, User.Role.MEMBER)
+@require_POST
+def favorite(request, pk):
+    from django.db import transaction
+    from workspace.services import locked_actor
+    from .models import Favorite
+    with transaction.atomic():
+        actor = locked_actor(request.user)
+        file = get_object_or_404(visible_files(actor), pk=resolve_uuid(pk))
+        desired = request.POST.get('is_saved')
+        if desired not in {'0', '1'}:
+            messages.error(request, 'Choose whether to save or remove this file.')
+        elif desired == '1':
+            Favorite.objects.get_or_create(user=actor, file=file)
+            messages.success(request, 'File saved.')
+        else:
+            Favorite.objects.filter(user=actor, file=file).delete()
+            messages.success(request, 'File removed from saved.')
+    next_url = request.POST.get('next', '')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(next_url)
+    return redirect('vault:detail', pk=pk)

@@ -96,6 +96,7 @@ class FileForm(forms.ModelForm):
 
 
 class FileFilterForm(forms.Form):
+    saved = forms.ChoiceField(label='Saved files', required=False, choices=[('', 'All files'), ('on', 'Saved only')])
     q = forms.CharField(label="Search files", required=False, max_length=100)
     file_type = forms.ChoiceField(label="File type", required=False, choices=[("", "All file types"), ("image", "Images"), ("text", "Text"), ("document", "Documents"), ("archive", "Archives"), ("other", "Other files")])
     owner = forms.ModelChoiceField(label="Uploaded by", required=False, queryset=User.objects.none(), empty_label="All uploaders")
@@ -106,5 +107,5 @@ class FileFilterForm(forms.Form):
         super().__init__(*args, **kwargs)
         from .selectors import visible_files
         self.fields["owner"].queryset = User.objects.filter(pk__in=visible_files(user).order_by().values("owner_id")).order_by("username")
-        for name in ("file_type", "owner", "access", "sort"):
+        for name in ("file_type", "owner", "access", "sort", "saved"):
             self.fields[name].widget.attrs["class"] = "form-select"

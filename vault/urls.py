@@ -4,6 +4,8 @@ from . import views
 
 app_name = "vault"
 urlpatterns = [
+    path("saved/", views.file_list, {"saved_only": True}, name="saved"),
+    path("files/<uuid:pk>/save/", views.favorite, name="favorite"),
     path("", views.file_list, name="list"),
     path("upload/", views.upload, name="upload"),
     path("folders/new/", views.folder_create, name="folder_create"),
