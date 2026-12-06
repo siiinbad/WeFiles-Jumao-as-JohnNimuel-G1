@@ -141,3 +141,12 @@ class StorageDeletionJob(models.Model):
     next_attempt_at = models.DateTimeField(default=timezone.now, db_index=True)
     last_error_code = models.CharField(max_length=80, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_files')
+    file = models.ForeignKey(VaultFile, on_delete=models.CASCADE, related_name='favorites')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'file'], name='vault_favorite_unique')]

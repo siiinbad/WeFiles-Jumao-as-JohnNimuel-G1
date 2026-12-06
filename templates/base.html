@@ -20,7 +20,8 @@
   {% include 'components/brand.html' %}
   <nav aria-label="Main navigation">
     <a class="nav-item {% if request.resolver_match.url_name == 'member_dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'accounts:dashboard' %}" {% if request.resolver_match.url_name == 'member_dashboard' or request.resolver_match.url_name == 'admin_dashboard' %}aria-current="page"{% endif %}>{% icon 'grid' %}Overview</a>
-    <a class="nav-item {% if request.resolver_match.namespace == 'vault' and request.resolver_match.url_name != 'upload' and request.resolver_match.url_name != 'folder_create' %}active{% endif %}" href="{% url 'vault:list' %}">{% icon 'folder' %}{% if user.role == 'admin' %}All files{% else %}Files{% endif %}</a>
+    <a class="nav-item {% if request.resolver_match.namespace == 'vault' and request.resolver_match.url_name != 'saved' and request.resolver_match.url_name != 'upload' and request.resolver_match.url_name != 'folder_create' %}active{% endif %}" href="{% url 'vault:list' %}">{% icon 'folder' %}{% if user.role == 'admin' %}All files{% else %}Files{% endif %}</a>
+    <a class="nav-item {% if request.resolver_match.url_name == 'saved' %}active{% endif %}" href="{% url 'vault:saved' %}">{% icon 'file' %}Saved files</a>
     <a class="nav-item {% if request.resolver_match.url_name == 'upload' %}active{% endif %}" href="{% url 'vault:upload' %}">{% icon 'upload' %}Upload file</a>
     <a class="nav-item {% if request.resolver_match.url_name == 'folder_create' %}active{% endif %}" href="{% url 'vault:folder_create' %}">{% icon 'folder-plus' %}New folder</a>
     <a class="nav-item {% if request.resolver_match.url_name == 'chat' %}active{% endif %}" href="{% url 'workspace:chat' %}" {% if request.resolver_match.url_name == 'chat' %}aria-current="page"{% endif %}>{% icon 'users' %}Group chat</a>
