@@ -42,4 +42,7 @@ def change_account_access(actor, account_id, *, role, account_status, version):
     account.save(update_fields=["role", "account_status", "is_active", "session_version"])
     record_activity(current_actor, ActivityLog.Action.ACCOUNT, "user", account.pk,
                     f"{account.username}: {account.get_role_display()}, {account.get_account_status_display()}.")
+    from workspace.notifications import notify
+    from django.urls import reverse
+    notify(account, 'membership', f'Your access is now {account.get_role_display()}, {account.get_account_status_display()}.', reverse('accounts:status'))
     return account

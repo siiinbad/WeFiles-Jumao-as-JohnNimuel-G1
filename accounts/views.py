@@ -34,6 +34,8 @@ def register(request):
             with transaction.atomic():
                 account = form.save()
                 record_activity(account, ActivityLog.Action.REGISTER, "user", account.pk)
+                from workspace.notifications import notify_registration
+                notify_registration(account)
         except IntegrityError:
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:

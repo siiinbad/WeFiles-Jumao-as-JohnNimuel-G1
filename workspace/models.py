@@ -70,3 +70,17 @@ class WorkspaceSettings(models.Model):
             models.CheckConstraint(condition=models.Q(max_upload_mib__gte=1, max_upload_mib__lte=50), name="workspace_upload_limit_valid"),
             models.CheckConstraint(condition=models.Q(storage_limit_mib__isnull=True) | models.Q(storage_limit_mib__gte=1), name="workspace_storage_limit_valid"),
         ]
+
+
+class Notification(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
+    kind = models.CharField(max_length=30)
+    text = models.CharField(max_length=255)
+    destination = models.CharField(max_length=255, blank=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        indexes = [models.Index(fields=['recipient', 'read_at', 'created_at'])]
