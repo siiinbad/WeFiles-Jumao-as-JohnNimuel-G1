@@ -9,7 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
-from .forms import AccountAccessForm, AuthenticationForm, ProfileForm, RegistrationForm
+from .forms import AccountAccessForm, AccountFilterForm, AuthenticationForm, ProfileForm, RegistrationForm
 from .models import User
 from .permissions import role_required
 from .services import change_account_access
@@ -156,9 +156,21 @@ def profile(request):
 @role_required(User.Role.ADMIN)
 @require_http_methods(["GET", "HEAD"])
 def account_list(request):
+    form = AccountFilterForm(request.GET)
     accounts = User.objects.order_by("-date_joined", "-pk")
+    if form.is_valid():
+        if query := form.cleaned_data['q']:
+            accounts = accounts.filter(Q(username__icontains=query) | Q(email__icontains=query) | Q(display_name__icontains=query))
+        if status := form.cleaned_data['status']:
+            accounts = accounts.filter(account_status=status)
+        if role := form.cleaned_data['role']:
+            accounts = accounts.filter(role=role)
+    else:
+        accounts = accounts.none()
     page = Paginator(accounts, 25).get_page(request.GET.get("page"))
-    return render(request, "accounts/account_list.html", {"page_obj": page})
+    params = request.GET.copy()
+    params.pop('page', None)
+    return render(request, "accounts/account_list.html", {"page_obj": page, 'filter_form': form, 'filters': params.urlencode()})
 
 
 @login_required

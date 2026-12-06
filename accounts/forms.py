@@ -55,6 +55,12 @@ class AccountAccessForm(forms.Form):
     confirm = forms.BooleanField(label="I confirm this account access change.")
 
 
+class AccountFilterForm(forms.Form):
+    q = forms.CharField(label='Search members', max_length=100, required=False)
+    status = forms.ChoiceField(required=False, choices=[('', 'All statuses'), *User.AccountStatus.choices])
+    role = forms.ChoiceField(required=False, choices=[('', 'All roles'), *User.Role.choices])
+
+
 class AvatarPicker(forms.RadioSelect):
     template_name = 'accounts/widgets/avatar_picker.html'
 
