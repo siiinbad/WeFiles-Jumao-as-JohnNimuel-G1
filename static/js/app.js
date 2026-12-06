@@ -1,23 +1,4 @@
 (() => {
-  const root = document.documentElement;
-  const media = matchMedia('(prefers-color-scheme: dark)');
-  function applyTheme(preference) {
-    root.dataset.themePreference = preference;
-    root.dataset.bsTheme = preference === 'dark' || (preference === 'system' && media.matches) ? 'dark' : 'light';
-    document.querySelectorAll('.theme-toggle').forEach(button => {
-      button.title = `Theme: ${preference}. Click to change.`;
-      button.setAttribute('aria-label', button.title);
-    });
-  }
-  applyTheme(root.dataset.themePreference || 'system');
-  media.addEventListener('change', () => applyTheme(root.dataset.themePreference));
-  document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
-    const choices = ['system', 'light', 'dark'];
-    const next = choices[(choices.indexOf(root.dataset.themePreference) + 1) % choices.length];
-    try { localStorage.setItem('wefiles-theme', next); } catch (_) { /* Optional preference. */ }
-    applyTheme(next);
-    document.getElementById('action-status').textContent = `Color theme: ${next}.`;
-  }));
   const menu = document.getElementById('menu-toggle');
   const sidebar = document.getElementById('navigation');
   const mobileLayout = matchMedia('(max-width:1023px)');
