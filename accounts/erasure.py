@@ -35,7 +35,7 @@ def erase_account(user):
     users = list(User.objects.select_for_update().filter(
         Q(pk=user.pk) | Q(role='admin', account_status='APPROVED', is_active=True)).order_by('pk'))
     actor = next((item for item in users if item.pk == user.pk), None)
-    if actor is None or not actor.is_active or actor.session_version != user.session_version:
+    if actor is None or not actor.is_active or not actor.email_confirmed or actor.session_version != user.session_version:
         raise PermissionDenied
     admins = [item for item in users if item.role == 'admin' and item.is_active and item.email_confirmed and item.pk != actor.pk]
     if actor.role == 'admin' and not admins:
