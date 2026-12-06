@@ -8,6 +8,13 @@ The owner performed these pushes and merges; the agent did not change GitHub.
 Render deploys the **`main`** branch. `develop` is the integration branch;
 approved changes reach deployment through a release PR from `develop` into `main`.
 
+## Current original-feature restoration
+
+The December 6 work is prepared on nine local work branches, with separate
+feature/fix/styling commits. Follow the [current PR order](ORIGINAL_FEATURE_PARITY.md#branches-and-owner-operated-pr-order)
+before releasing `develop` into `main`. The older checklist-follow-up instructions
+below describe the previous increment.
+
 ## Verified branch and PR evidence
 
 | Work or release branch | Target | PR | Observed state |

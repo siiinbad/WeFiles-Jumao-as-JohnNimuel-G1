@@ -5,7 +5,25 @@ It adds regression coverage and safer access, validation, and deletion handling,
 including the SDD's approval, file sharing, chat, activity and configuration workflows.
 GitHub changes remain owner-operated. The website is deployed at
 https://we-files.onrender.com, and the required merged PRs are verified. The
-latest local checklist/report follow-up still requires publication and verification.
+December 6 original-feature restoration is prepared on local work branches and
+still needs owner-operated GitHub PRs and deployment from `main`.
+
+## Original WeFiles feature restoration
+
+The submission now includes email verification/resend, password recovery/change,
+email or username sign-in, display names, 30 portrait avatars, editable usernames,
+confirmed account deletion, member search/filters, safe Admin self-role changes,
+saved files, filtered CSV export, folder pagination, notifications/unread counts,
+dashboard chat previews, local demo seeding, authentication throttles, history
+retention, privacy information, and separate liveness/readiness endpoints.
+
+The theme button changes light/dark on every click. Account settings also offer
+the device theme. Light navigation uses a pale logo-green tint; dark mode stays
+charcoal. Existing private files remain private.
+
+See the [feature mapping, verification and PR order](docs/ORIGINAL_FEATURE_PARITY.md).
+The December 6 suite passes **218 Django tests** plus **8 JavaScript theme tests**.
+The dated PD3 report below retains its original verification snapshot.
 
 ## Core features
 
@@ -40,8 +58,11 @@ Django applies sharing permissions without public links. Local filesystem storag
 is allowed only in debug mode. There is no SQLite fallback.
 
 Registration, login/POST logout, Admin/Member dashboards and own profile editing
-remain included. New registrations are **Pending** Members until an Admin approves
-them through **Manage accounts** (`/accounts/manage/`). Role/status changes revoke
+remain included. New registrations must verify their email and are **Pending**
+Members until an Admin approves them through **Manage accounts**
+(`/accounts/manage/`). Local verification links appear in the Django terminal.
+Production verification and password recovery require configured email delivery.
+Role/status changes revoke
 sessions and retain files. Members cannot change access fields. Workspace Admin
 roles remain separate from Django maintenance staff permissions.
 
