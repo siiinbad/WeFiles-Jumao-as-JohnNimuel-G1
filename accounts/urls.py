@@ -1,8 +1,13 @@
 from django.urls import path
 from . import views
+from . import recovery
 
 app_name = "accounts"
 urlpatterns = [
+    path("password/reset/", recovery.PasswordResetView.as_view(), name="password_reset"),
+    path("password/reset/sent/", recovery.PasswordResetDoneView.as_view(), name="password_reset_done"),
+    path("password/reset/<uidb64>/<token>/", recovery.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
+    path("password/reset/complete/", recovery.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
     path("login/", views.login, name="login"),
     path("logout/", views.logout, name="logout"),
     path("dashboard/", views.dashboard, name="dashboard"),
