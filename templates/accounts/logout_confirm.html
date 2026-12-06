@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Confirm sign out{% endblock %}
+{% block location %}Sign out{% endblock %}
+{% block content %}
+<section class="panel padded narrow-panel">
+  <h1>Sign out of WeFiles?</h1>
+  <form action="{% url 'accounts:logout' %}" method="post" data-busy>
+    {% csrf_token %}<input type="hidden" name="confirm" value="yes">
+    <div class="form-actions">
+      <a class="btn btn-outline-secondary" href="{% url 'accounts:dashboard' %}">Cancel</a>
+      <button class="btn btn-primary" type="submit">Sign out</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

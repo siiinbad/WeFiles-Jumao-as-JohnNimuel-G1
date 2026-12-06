@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "Cancel and Escape preserve the session, current page and chat draft; Cancel gets initial focus",
+    "Dark dialog works with a minimized sidebar; confirming sends one POST and ends the session",
+    "Mobile dialog fits the screen; Cancel/Escape return focus without closing the drawer",
+    "Without JavaScript, sign out shows a confirmation page; Cancel preserves access and confirmation ends it"
+  ],
+  "errors": []
+}
