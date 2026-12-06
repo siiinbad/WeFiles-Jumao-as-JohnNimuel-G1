@@ -26,6 +26,15 @@ class AvatarTests(TestCase):
         self.assertEqual(form.cleaned_data['avatar_icon'], self.user.avatar_icon)
         self.assertEqual(form.cleaned_data['display_name'], 'Existing display name')
 
+    def test_invalid_avatar_opens_the_picker_and_preserves_the_saved_choice(self):
+        self.client.force_login(self.user)
+        original = self.user.avatar_icon
+        response = self.client.post('/accounts/profile/', {'email': self.user.email, 'avatar_icon': 'not-an-avatar'})
+        self.assertTrue(response.context['form']['avatar_icon'].errors)
+        self.assertContains(response, '<details class="avatar-picker-disclosure" open>')
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.avatar_icon, original)
+
     def test_username_edit_is_unique_and_does_not_change_privileges(self):
         User.objects.create_user('taken', 'taken@example.test', 'Portrait-pass!374')
         self.client.force_login(self.user)

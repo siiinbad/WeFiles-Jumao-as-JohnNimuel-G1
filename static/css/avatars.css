@@ -48,3 +48,13 @@
 @media (max-width: 540px) { .avatar-option-body .avatar[data-avatar^="portrait-"] { width: 49px; height: 49px; } }
 /* Keep selection badges outside the photo area, including on narrow screens. */
 .avatar-choice .avatar-selected { top: -5px; right: -5px; box-shadow: 0 0 0 2px var(--surface); }
+
+.avatar-picker-disclosure summary { list-style: none; cursor: pointer; }
+.avatar-picker-disclosure summary::-webkit-details-marker { display: none; }
+.avatar-picker-disclosure summary::marker { content: ''; }
+.avatar-picker-expanded-label { display: none; }
+.avatar-picker-disclosure[open] .avatar-picker-collapsed-label { display: none; }
+.avatar-picker-disclosure[open] .avatar-picker-expanded-label { display: inline; }
+.avatar-picker-disclosure[open] summary .icon { transform: rotate(90deg); }
+.avatar-picker-disclosure .avatar-grid { margin-top: 14px; padding: 6px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+@media (max-width: 380px) { .avatar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

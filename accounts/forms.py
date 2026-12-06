@@ -64,13 +64,18 @@ class AccountFilterForm(forms.Form):
 class AvatarPicker(forms.RadioSelect):
     template_name = 'accounts/widgets/avatar_picker.html'
 
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        context['widget']['invalid'] = context['widget']['attrs'].get('aria-invalid') == 'true'
+        return context
+
 
 class ProfileForm(forms.ModelForm):
     """Only these contact fields may change; never accept user IDs or roles."""
     class Meta:
         model = User
         fields = ("avatar_icon", "display_name", "username", "first_name", "last_name", "email")
-        labels = {"first_name": "First name", "last_name": "Last name"}
+        labels = {"avatar_icon": "Avatar", "first_name": "First name", "last_name": "Last name"}
         widgets = {
             "avatar_icon": AvatarPicker(),
             "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
