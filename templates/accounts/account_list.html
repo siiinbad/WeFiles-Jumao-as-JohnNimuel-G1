@@ -19,7 +19,7 @@
   </form>
 </section>
 <section class="panel" aria-label="Workspace accounts">
-  <div class="section-heading"><h2>Accounts <span class="count-pill">{{ page_obj.paginator.count }}</span></h2><p>Only Approved accounts can sign in.</p></div>
+  <div class="section-heading"><h2>Accounts <span class="count-pill">{{ page_obj.paginator.count }}</span></h2></div>
   <div class="file-table-wrap"><table class="file-table account-table">
     <thead><tr><th scope="col">Account</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Access</th></tr></thead>
     <tbody>{% for account in page_obj %}<tr>

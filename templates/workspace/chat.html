@@ -2,7 +2,7 @@
 {% block title %}Group chat{% endblock %}{% block location %}Group chat{% endblock %}
 {% block extra_head %}<script defer src="{% versioned_static 'js/chat.js' %}"></script>{% endblock %}
 {% block content %}
-<div class="page-heading"><div><h1>Group chat</h1><p>One conversation for your approved members. Messages stay in workspace history.</p></div><span class="status-badge">Approved members only</span></div>
+<div class="page-heading"><div><h1>Group chat</h1></div></div>
 <noscript><p class="notice">Send messages and use Refresh conversation to see new replies. Live updates are available with JavaScript enabled.</p></noscript>
 <section class="panel chat-panel">
 <div class="section-heading"><div><h2>Your group</h2><p id="chat-status" role="status">{% if historical %}Earlier conversation{% else %}Conversation history{% endif %}</p></div><a id="chat-sign-in" href="{% url 'accounts:login' %}" hidden>Sign in again</a></div>
@@ -12,6 +12,6 @@
 {% for message in chat_messages %}<li id="message-{{ message.pk }}" data-message-id="{{ message.pk }}" class="chat-entry{% if message.sender_id == user.pk %} chat-entry-own{% endif %}"><div class="chat-entry-meta"><strong>{{ message.sender_label }}</strong><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:'M j, g:i a' }}</time></div><p>{{ message.body }}</p></li>{% endfor %}
 </ol>{% if not chat_messages %}<div id="chat-empty" class="empty-state compact"><h3>Start the conversation</h3><p>Send your first message to the group.</p></div>{% endif %}</div>
 <button id="chat-new-messages" class="btn btn-outline-secondary chat-new-messages" type="button" hidden>Show new messages</button>
-<div class="chat-compose"><form method="post" action="{% url 'workspace:chat' %}" data-busy>{% csrf_token %}{% include 'components/form.html' %}<div class="form-actions"><button class="btn btn-primary" type="submit">Send message</button><span class="field-help">Visible to every approved member.</span></div><p class="busy-label" role="status">Sending your message...</p></form></div>
+<div class="chat-compose"><form method="post" action="{% url 'workspace:chat' %}" data-busy>{% csrf_token %}{% include 'components/form.html' %}<div class="form-actions"><button class="btn btn-primary" type="submit">Send message</button></div><p class="busy-label" role="status">Sending your message...</p></form></div>
 </section>
 {% endblock %}
