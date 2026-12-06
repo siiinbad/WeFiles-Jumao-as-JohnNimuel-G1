@@ -37,6 +37,8 @@ class RegistrationForm(UserCreationForm):
         user.role = User.Role.MEMBER
         user.account_status = User.AccountStatus.PENDING
         user.is_active = False
+        user.email_verification_required = True
+        user.email_verified_at = None
         if commit:
             user.save()
         return user

@@ -19,4 +19,4 @@ class ApprovedAccountBackend(ModelBackend):
         # ModelBackend also calls this when loading an existing session.
         return (super().user_can_authenticate(user) and
                 user.account_status == User.AccountStatus.APPROVED and
-                user.role in User.Role.values)
+                user.role in User.Role.values and user.email_confirmed)

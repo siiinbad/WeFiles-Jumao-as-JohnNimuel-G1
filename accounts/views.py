@@ -12,6 +12,7 @@ from .forms import AccountAccessForm, AuthenticationForm, ProfileForm, Registrat
 from .models import User
 from .permissions import role_required
 from .services import change_account_access
+from .verification import send_verification
 from vault.selectors import overview_for
 from workspace.models import ActivityLog
 from workspace.services import record_activity, storage_overview
@@ -35,7 +36,10 @@ def register(request):
         except IntegrityError:
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:
-            messages.success(request, "Your account has been created and is pending Admin approval.")
+            if send_verification(account):
+                messages.success(request, "Your account has been created. Verify your email and wait for Admin approval.")
+            else:
+                messages.warning(request, "Account created, but verification email could not be sent. Use Resend verification or contact the workspace operator.")
             return redirect("accounts:registered")
     return render(request, "accounts/register.html", {"form": form})
 
@@ -120,6 +124,7 @@ def admin_dashboard(request):
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "POST"])
 def profile(request):
+    current_email = request.user.email
     form = ProfileForm(
         request.POST if request.method == "POST" else None,
         instance=request.user,
@@ -127,11 +132,20 @@ def profile(request):
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
-                form.save(commit=False).save(update_fields=["first_name", "last_name", "email"])
+                account = form.save(commit=False)
+                email_changed = account.email != current_email
+                if email_changed:
+                    account.pending_email, account.email = account.email, current_email
+                account.save(update_fields=["first_name", "last_name", "email", "pending_email"])
                 record_activity(request.user, ActivityLog.Action.PROFILE, "user", request.user.pk)
         except IntegrityError:
             form.add_error("email", "This email address was just registered. Choose another.")
         else:
+            if email_changed:
+                if send_verification(account):
+                    messages.info(request, "Confirm your new email using the link we sent. Your current email remains active until confirmation.")
+                else:
+                    messages.warning(request, "Your current email is unchanged. Verification delivery failed; try Resend verification.")
             messages.success(request, "Your profile has been updated.")
             return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {"form": form})

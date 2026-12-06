@@ -1,9 +1,13 @@
 from django.urls import path
 from . import views
 from . import recovery
+from . import verification
 
 app_name = "accounts"
 urlpatterns = [
+    path('verify/<uidb64>/<token>/', verification.verify, name='verify'),
+    path('verify/resend/', verification.resend, name='resend'),
+    path('status/', views.registered, name='status'),
     path("password/reset/", recovery.PasswordResetView.as_view(), name="password_reset"),
     path("password/reset/sent/", recovery.PasswordResetDoneView.as_view(), name="password_reset_done"),
     path("password/reset/<uidb64>/<token>/", recovery.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
