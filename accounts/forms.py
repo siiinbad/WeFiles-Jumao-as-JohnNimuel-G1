@@ -92,6 +92,9 @@ class ProfileForm(forms.ModelForm):
     def clean_avatar_icon(self):
         return self.cleaned_data.get('avatar_icon') or self.instance.avatar_icon
 
+    def clean_display_name(self):
+        return self.cleaned_data.get('display_name', '') if 'display_name' in self.data else self.instance.display_name
+
     def clean_email(self):
         value = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=value).exclude(pk=self.instance.pk).exists():
