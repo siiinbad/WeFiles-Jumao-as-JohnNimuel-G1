@@ -111,10 +111,13 @@ Screenshots contain fictional local demo data:
 ## Branches and owner-operated PR order
 
 Each work branch was created from local `develop`. Every feature, hardening
-change, styling change and follow-up fix has its own commit; integration uses
-merge commits and retains all branches. See the [implementation commit list](original-parity/commits.txt).
-No agent commits were made on `main`; GitHub writes and deployment remain with
-the owner.
+change, styling change and follow-up fix has its own commit. See the
+[implementation commit list](original-parity/commits.txt). Integration into
+`develop` must happen through GitHub PRs. Local `develop` has been restored to
+`origin/develop`; the earlier local integration history is preserved on
+`backup/original-feature-integration-20261206`. All implementation commits
+remain on their retained work branches. GitHub writes and deployment remain
+with the owner, and no agent commits were made on `main`.
 
 Publish the branches below and merge their PRs into remote `develop` in this
 order. Use **Create a merge commit**, keeping the separate commits and branches.
@@ -133,8 +136,9 @@ work PRs before later ones so their diffs contain only the remaining work.
 | 8 | `fix/original-parity-followups` | `develop` |
 | 9 | `test/original-feature-parity` | `develop` |
 
-Do not push the already-integrated local `develop` ahead of these work PRs.
-After all work PRs pass checks and merge, create a separate release PR with
+Publish the work branches only; do not push local integration commits directly
+to `develop`. Update local `develop` from `origin/develop` after its GitHub PRs
+merge. After all work PRs pass checks and merge, create a separate release PR with
 **base `main`, compare `develop`**. Render deploys `main` through the existing
 build/start scripts. Startup applies the additive migrations; original records
 are not replaced. Configure and verify hosted email before accepting new
