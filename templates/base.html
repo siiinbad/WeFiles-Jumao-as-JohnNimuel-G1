@@ -48,4 +48,8 @@
     <div id="action-error" class="notice notice-error" role="alert" hidden></div>{% block content %}{% endblock %}
   </main><footer class="app-footer"><span>WeFiles &middot; Your files, in one place.</span><a href="{% url 'workspace:privacy' %}">Privacy and data</a></footer>
 </div><div id="action-status" class="visually-hidden" role="status" aria-live="polite"></div>
+{% if user.is_authenticated and request.resolver_match.url_name != 'chat' %}
+  {% include 'workspace/chat_window.html' %}
+  <script defer src="{% versioned_static 'js/chat-window.js' %}"></script>
+{% endif %}
 </body></html>
