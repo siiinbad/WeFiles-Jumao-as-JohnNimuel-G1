@@ -17,6 +17,7 @@ from .verification import send_verification
 from vault.selectors import overview_for
 from workspace.models import ActivityLog
 from workspace.services import record_activity, storage_overview
+from workspace.throttling import rate_limit
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -25,6 +26,7 @@ def home(request):
 
 
 @require_http_methods(["GET", "POST"])
+@rate_limit('register')
 def register(request):
     if request.user.is_authenticated:
         return redirect("accounts:dashboard")
@@ -52,6 +54,7 @@ def registered(request):
 
 
 @require_http_methods(["GET", "POST"])
+@rate_limit('login', limit=30)
 def login(request):
     if request.user.is_authenticated:
         return redirect("accounts:dashboard")

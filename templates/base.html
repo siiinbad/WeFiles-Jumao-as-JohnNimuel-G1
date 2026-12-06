@@ -45,6 +45,6 @@
   <main id="main" class="main-content" tabindex="-1">
     {% if messages %}<div class="feedback" aria-live="polite">{% for message in messages %}<div class="notice notice-{{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{% icon 'info' %}<span>{{ message }}</span></div>{% endfor %}</div>{% endif %}
     <div id="action-error" class="notice notice-error" role="alert" hidden></div>{% block content %}{% endblock %}
-  </main><footer class="app-footer"><span>WeFiles &middot; Your files, in one place.</span><span>Private file workspace</span></footer>
+  </main><footer class="app-footer"><span>WeFiles &middot; Your files, in one place.</span><a href="{% url 'workspace:privacy' %}">Privacy and data</a></footer>
 </div><div id="action-status" class="visually-hidden" role="status" aria-live="polite"></div>
 </body></html>

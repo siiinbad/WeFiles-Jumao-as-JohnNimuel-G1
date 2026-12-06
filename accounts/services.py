@@ -17,7 +17,7 @@ def change_account_access(actor, account_id, *, role, account_status, version):
     ).order_by("pk")}
     current_actor = accounts.get(actor.pk)
     if (current_actor is None or not actor.is_authenticated or
-            not current_actor.is_active or current_actor.account_status != User.AccountStatus.APPROVED or
+            not current_actor.is_active or not current_actor.email_confirmed or current_actor.account_status != User.AccountStatus.APPROVED or
             current_actor.role != User.Role.ADMIN or
             current_actor.session_version != actor.session_version):
         raise PermissionDenied

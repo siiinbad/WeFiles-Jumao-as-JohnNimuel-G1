@@ -14,6 +14,12 @@ from accounts.models import User
 from accounts.permissions import role_required
 from .forms import ActivityFilterForm, ChatForm, CursorForm, SettingsForm
 from .models import ActivityLog, ChatMessage
+from django.conf import settings
+
+
+@require_http_methods(['GET', 'HEAD'])
+def privacy(request):
+    return render(request, 'workspace/privacy.html', {'privacy_contact': settings.PRIVACY_CONTACT, 'security_days': settings.SECURITY_RETENTION_DAYS, 'activity_days': settings.ACTIVITY_RETENTION_DAYS})
 
 
 @login_required
