@@ -6,9 +6,9 @@ including the SDD's approval, file sharing, chat, activity and configuration wor
 GitHub changes remain owner-operated. The website is deployed at
 https://we-files.onrender.com, and the required merged PRs are verified. The
 December 6 original-feature restoration and SDD compatibility fixes are merged.
-The navigation and desktop chat updates are merged. Sign-out confirmation is
-on `fix/signout-confirmation`, for an owner-operated PR into `develop`, followed
-by the release PR into `main`.
+The navigation, desktop chat and sign-out updates are merged. The compact avatar
+picker is on `fix/compact-avatar-picker`, for an owner-operated PR into `develop`,
+followed by the release PR into `main`.
 
 ## Original WeFiles feature restoration
 
@@ -34,10 +34,14 @@ full chat page. The window uses the same conversation and account permissions.
 **Sign out** asks for confirmation. **Cancel** or Escape keeps you on the
 current page. Browsers without JavaScript use a confirmation page instead.
 
+Account settings show the current avatar. **Change avatar** opens the scrollable
+portrait gallery; **Hide avatars** closes it. Choose a portrait and use
+**Save changes** to apply it. The gallery also works without JavaScript.
+
 See the [feature mapping, verification and PR order](docs/ORIGINAL_FEATURE_PARITY.md).
 The December 6 suite passes **218 Django tests** plus **8 JavaScript theme tests**.
 The dated PD3 report below retains its original verification snapshot.
-The December 7 UI follow-ups pass **241 Django tests** and **16 JavaScript
+The December 7 UI follow-ups pass **242 Django tests** and **16 JavaScript
 tests**, with desktop/mobile browser verification recorded in
 [VERIFICATION.md](VERIFICATION.md).
 
