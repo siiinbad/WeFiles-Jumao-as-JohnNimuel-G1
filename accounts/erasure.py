@@ -15,7 +15,7 @@ from .permissions import role_required
 
 class DeleteAccountForm(forms.Form):
     password = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete': 'current-password'}))
-    confirm = forms.BooleanField(label='Permanently delete my account, uploaded files and chat messages.')
+    confirm = forms.BooleanField(label='Permanently delete my account and personal uploads.')
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
@@ -42,6 +42,13 @@ def erase_account(user):
         raise ValidationError('Appoint another approved Admin before deleting your account.')
     if actor.is_staff or actor.is_superuser:
         raise ValidationError('Maintenance accounts must be removed by the system operator.')
+    # Chat senders are protected by the SDD. Check before changing any files,
+    # folders or activity. Sending a message takes the same account row lock.
+    if ChatMessage.objects.filter(sender=actor).exists():
+        raise ValidationError(
+            'Accounts with group chat history cannot be deleted. '
+            'Ask a workspace Admin to deactivate your account; your messages and sender attribution will be preserved.'
+        )
     shared = Folder.objects.filter(owner=actor, visibility=Folder.Visibility.SHARED)
     if VaultFile.objects.filter(folder__in=shared).exclude(owner=actor).exists() and not admins:
         raise ValidationError('An approved Admin must take responsibility for shared folders before account deletion.')
@@ -51,7 +58,6 @@ def erase_account(user):
             folder.owner = admins[0]
             folder.name = f'{folder.name[:60]} ({folder.pk.hex[:12]})'
             folder.save(update_fields=['owner', 'name'])
-    ChatMessage.objects.filter(sender=actor).delete()
     ActivityLog.objects.filter(actor=actor).update(actor=None, actor_label='Deleted account', description='')
     ActivityLog.objects.filter(entity_type='user', entity_id=str(actor.pk)).update(entity_id='', description='')
     Folder.objects.filter(owner=actor).update(parent=None)
@@ -62,6 +68,8 @@ def erase_account(user):
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(['GET', 'POST'])
 def delete_account(request):
+    from workspace.models import ChatMessage
+
     form = DeleteAccountForm(request.POST if request.method == 'POST' else None, user=request.user)
     if request.method == 'POST' and form.is_valid():
         try:
@@ -74,4 +82,7 @@ def delete_account(request):
             logout(request)
             messages.success(request, 'Your account and personal uploads were deleted. Private storage cleanup will retry automatically if needed.')
             return redirect('accounts:login')
-    return render(request, 'accounts/delete.html', {'form': form})
+    return render(request, 'accounts/delete.html', {
+        'form': form,
+        'has_chat_history': ChatMessage.objects.filter(sender=request.user).exists(),
+    })
