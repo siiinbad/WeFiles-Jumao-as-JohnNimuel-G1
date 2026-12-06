@@ -466,6 +466,11 @@ form.is-busy button[type="submit"] { opacity: .65; cursor: progress; }
 /* Headers are white in light mode and charcoal in dark mode. */
 .topbar, .public-header { background: var(--navigation-surface); }
 
+.logout-confirmation { width: 420px; max-width: calc(100% - 32px); padding: 28px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--surface); box-shadow: 0 16px 48px rgb(0 0 0 / 20%); }
+.logout-confirmation::backdrop { background: rgb(0 0 0 / 45%); }
+.logout-confirmation h2 { font-size: 23px; }
+.logout-confirmation .form-actions { justify-content: flex-end; }
+
 .sidebar-toggle .icon { transform: rotate(180deg); }
 @media (min-width: 1024px) {
   html.sidebar-collapsed { --sidebar-width: 88px; }

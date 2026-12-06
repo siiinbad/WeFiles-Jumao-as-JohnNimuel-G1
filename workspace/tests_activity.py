@@ -29,7 +29,7 @@ class ActivityTests(TestCase):
 
     def test_login_and_logout_are_recorded_without_credentials(self):
         self.client.post(reverse("accounts:login"), {"username": "auditor", "password": "Long-test-password!374"})
-        self.client.post(reverse("accounts:logout"))
+        self.client.post(reverse("accounts:logout"), {"confirm": "yes"})
         self.assertTrue(ActivityLog.objects.filter(actor=self.admin, action="login").exists())
         self.assertTrue(ActivityLog.objects.filter(actor=self.admin, action="logout").exists())
         self.assertFalse(ActivityLog.objects.filter(description__contains="Long-test-password").exists())

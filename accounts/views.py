@@ -74,6 +74,8 @@ def login(request):
 @require_POST
 @login_required
 def logout(request):
+    if request.POST.get("confirm") != "yes":
+        return render(request, "accounts/logout_confirm.html")
     auth_logout(request)
     messages.success(request, "You have been signed out.")
     return redirect("accounts:login")

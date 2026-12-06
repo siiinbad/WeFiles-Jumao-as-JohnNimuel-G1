@@ -9,6 +9,11 @@
   const menu = document.getElementById('menu-toggle');
   const sidebar = document.getElementById('navigation');
   const sidebarToggle = document.getElementById('sidebar-toggle');
+  const logoutDialog = document.getElementById('logout-confirmation');
+  const logoutCancel = document.getElementById('logout-cancel');
+  let logoutTrigger;
+  logoutCancel?.addEventListener('click', () => logoutDialog.close());
+  logoutDialog?.addEventListener('close', () => logoutTrigger?.focus());
   const mobileLayout = matchMedia('(max-width:1023px)');
   const sidebarPreference = 'wefiles-sidebar-collapsed';
   function setSidebarCollapsed(collapsed) {
@@ -52,13 +57,21 @@
     if (open) sidebar.querySelector('a')?.focus();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && sidebar?.classList.contains('is-open')) { closeMenu(); menu.focus(); }
+    if (event.key === 'Escape' && !logoutDialog?.open && sidebar?.classList.contains('is-open')) { closeMenu(); menu.focus(); }
   });
   document.addEventListener('click', event => {
+    if (event.target.closest?.('dialog')) return;
     if (sidebar?.classList.contains('is-open') && !sidebar.contains(event.target) && !menu.contains(event.target)) closeMenu();
   });
   document.addEventListener('submit', event => {
     const form = event.target;
+    if (form.matches('[data-logout-confirm]') && typeof logoutDialog?.showModal === 'function') {
+      event.preventDefault();
+      logoutTrigger = event.submitter || form.querySelector('button');
+      if (!logoutDialog.open) logoutDialog.showModal();
+      logoutCancel?.focus();
+      return;
+    }
     if (form.matches('[data-busy]')) {
       if (form.classList.contains('is-busy')) { event.preventDefault(); return; }
       form.classList.add('is-busy');
