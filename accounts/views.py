@@ -136,7 +136,7 @@ def profile(request):
                 email_changed = account.email != current_email
                 if email_changed:
                     account.pending_email, account.email = account.email, current_email
-                account.save(update_fields=["first_name", "last_name", "email", "pending_email", "avatar_icon", "display_name"])
+                account.save(update_fields=["first_name", "last_name", "email", "pending_email", "avatar_icon", "display_name", "username"])
                 record_activity(request.user, ActivityLog.Action.PROFILE, "user", request.user.pk)
         except IntegrityError:
             form.add_error("email", "This email address was just registered. Choose another.")

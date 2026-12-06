@@ -23,3 +23,14 @@ class AvatarTests(TestCase):
         form = ProfileForm({'email': self.user.email}, instance=self.user)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['avatar_icon'], self.user.avatar_icon)
+
+    def test_username_edit_is_unique_and_does_not_change_privileges(self):
+        User.objects.create_user('taken', 'taken@example.test', 'Portrait-pass!374')
+        self.client.force_login(self.user)
+        data = {'email': self.user.email, 'username': 'TAKEN', 'role': 'admin'}
+        self.assertEqual(self.client.post('/accounts/profile/', data).status_code, 200)
+        data['username'] = 'new-name'
+        self.assertEqual(self.client.post('/accounts/profile/', data).status_code, 302)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, 'new-name')
+        self.assertEqual(self.user.role, 'member')

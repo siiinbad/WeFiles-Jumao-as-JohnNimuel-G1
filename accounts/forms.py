@@ -63,7 +63,7 @@ class ProfileForm(forms.ModelForm):
     """Only these contact fields may change; never accept user IDs or roles."""
     class Meta:
         model = User
-        fields = ("avatar_icon", "display_name", "first_name", "last_name", "email")
+        fields = ("avatar_icon", "display_name", "username", "first_name", "last_name", "email")
         labels = {"first_name": "First name", "last_name": "Last name"}
         widgets = {
             "avatar_icon": AvatarPicker(),
@@ -75,6 +75,13 @@ class ProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['avatar_icon'].required = False
+        self.fields['username'].required = False
+
+    def clean_username(self):
+        value = self.cleaned_data.get('username', '').strip() or self.instance.username
+        if User.objects.filter(username__iexact=value).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('This username is already in use.')
+        return value
 
     def clean_avatar_icon(self):
         return self.cleaned_data.get('avatar_icon') or self.instance.avatar_icon
