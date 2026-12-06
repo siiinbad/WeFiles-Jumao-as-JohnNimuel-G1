@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "Only the current avatar is visible initially; saving other profile fields preserves the closed picker choice",
+    "Keyboard opens the scrollable 30-avatar gallery; selection survives closing and saving",
+    "Gallery works in dark mode and fits 320px/390px mobile layouts without horizontal overflow",
+    "Native disclosure, avatar selection and saving work without JavaScript"
+  ],
+  "errors": []
+}

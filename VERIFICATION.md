@@ -1,5 +1,31 @@
 # Verification record
 
+## Compact avatar picker on 2026-12-07
+
+Account settings keep the current avatar visible and hide the 30-portrait
+gallery until the user opens **Change avatar**. **Hide avatars** closes it;
+selections are retained when closed and applied with Save changes. A bounded,
+scrollable gallery limits page growth, with three columns on very narrow
+screens. Native details/summary controls work with keyboard and without
+JavaScript. Invalid avatar submissions automatically reopen the chooser and
+leave the saved avatar unchanged.
+
+- **242 Django tests passed without skips**, including invalid-avatar
+  preservation and automatic disclosure of the validation error.
+  [Output](docs/compact-avatar/django-tests.txt).
+- Four authorized local Brave journeys passed with zero JavaScript errors:
+  default collapsed state, saving unrelated fields without losing the avatar,
+  keyboard browsing and selection persistence, dark/narrow mobile layouts, and
+  selection/saving without JavaScript. Desktop/mobile screenshots were reviewed.
+  [Results](docs/compact-avatar/browser-results.json).
+- Static collection and `git diff --check` pass. The existing theme/navigation
+  JavaScript and its 16 tests are unchanged; no JavaScript was added for this UI.
+
+`fix/compact-avatar-picker` was created from `origin/develop` after PR #38.
+The UI change and documentation have separate commits. Push/PR into develop,
+then release develop into main; GitHub writes/deployment remain owner-operated.
+The temporary local preview and PostgreSQL instance are stopped after checks.
+
 ## Sign-out confirmation on 2026-12-07
 
 Sign out opens a native confirmation dialog styled for both themes, with Cancel
