@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
@@ -165,7 +166,7 @@ def account_list(request):
 @require_http_methods(["GET", "POST"])
 def account_access(request, pk):
     account = get_object_or_404(User, pk=pk)
-    protected = account.pk == request.user.pk or account.is_staff or account.is_superuser
+    protected = account.is_staff or account.is_superuser
     form = AccountAccessForm(
         request.POST if request.method == "POST" else None,
         initial={"role": account.role, "account_status": account.account_status, "version": account.session_version},
@@ -180,6 +181,9 @@ def account_access(request, pk):
             form.add_error(None, error)
         else:
             messages.success(request, f"Access updated for {account.username}: {account.get_role_display()}, {account.get_account_status_display()}.")
+            if account.pk == request.user.pk:
+                update_session_auth_hash(request, account)
+                return redirect('accounts:dashboard')
             return redirect("accounts:account_list")
     return render(request, "accounts/account_access.html", {"account": account, "form": form, "protected": protected})
 
