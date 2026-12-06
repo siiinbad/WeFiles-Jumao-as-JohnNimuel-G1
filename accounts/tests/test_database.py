@@ -22,7 +22,7 @@ class RegistrationJourney(TestCase):
         response = self.client.post("/accounts/login/", {"username": "alice", "password": PASSWORD})
         self.assertRedirects(response, "/accounts/dashboard/", fetch_redirect_response=False)
         self.assertContains(self.client.get("/accounts/dashboard/member/"), "Hello, alice")
-        self.assertRedirects(self.client.post("/accounts/logout/"), "/accounts/login/")
+        self.assertRedirects(self.client.post("/accounts/logout/", {"confirm": "yes"}), "/accounts/login/")
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertRedirects(self.client.get("/accounts/dashboard/"), "/accounts/login/?next=/accounts/dashboard/", fetch_redirect_response=False)
 

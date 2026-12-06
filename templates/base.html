@@ -32,7 +32,7 @@
   <div class="sidebar-bottom">
     <a class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}">{% icon 'settings' %}<span class="nav-label">Account settings</span></a>
     <a class="profile-link" href="{% url 'accounts:profile' %}" aria-label="Your profile">{% include 'components/avatar.html' with person=user %}<span class="profile-copy"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.get_role_display }}</small></span>{% icon 'chevron' %}</a>
-    <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="logout-button" type="submit">{% icon 'logout' %}<span class="nav-label">Sign out</span></button></form>
+    <form action="{% url 'accounts:logout' %}" method="post" data-logout-confirm>{% csrf_token %}<button class="logout-button" type="submit">{% icon 'logout' %}<span class="nav-label">Sign out</span></button></form>
   </div>
 </aside>{% endif %}
 <div class="app-body">
@@ -48,7 +48,19 @@
     <div id="action-error" class="notice notice-error" role="alert" hidden></div>{% block content %}{% endblock %}
   </main><footer class="app-footer"><span>WeFiles &middot; Your files, in one place.</span><a href="{% url 'workspace:privacy' %}">Privacy and data</a></footer>
 </div><div id="action-status" class="visually-hidden" role="status" aria-live="polite"></div>
-{% if user.is_authenticated and request.resolver_match.url_name != 'chat' %}
+{% if user.is_authenticated %}
+  <dialog id="logout-confirmation" class="logout-confirmation" aria-labelledby="logout-confirmation-title">
+    <h2 id="logout-confirmation-title">Sign out of WeFiles?</h2>
+    <form action="{% url 'accounts:logout' %}" method="post" data-busy>
+      {% csrf_token %}<input type="hidden" name="confirm" value="yes">
+      <div class="form-actions">
+        <button id="logout-cancel" class="btn btn-outline-secondary" type="button" autofocus>Cancel</button>
+        <button class="btn btn-primary" type="submit">Sign out</button>
+      </div>
+    </form>
+  </dialog>
+{% endif %}
+{% if user.is_authenticated and request.resolver_match.url_name != 'chat' and request.resolver_match.url_name != 'logout' %}
   {% include 'workspace/chat_window.html' %}
   <script defer src="{% versioned_static 'js/chat-window.js' %}"></script>
 {% endif %}
