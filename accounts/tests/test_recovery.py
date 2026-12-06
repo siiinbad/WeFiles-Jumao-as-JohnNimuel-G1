@@ -35,3 +35,9 @@ class RecoveryTests(TestCase):
         self.assertEqual(self.client.post('/accounts/password/change/', {'old_password': 'Original-pass!374', 'new_password1': 'New-long-pass!374', 'new_password2': 'New-long-pass!374'}).status_code, 302)
         self.assertEqual(self.client.get('/accounts/profile/').status_code, 200)
 
+    def test_sign_in_accepts_email_without_granting_pending_access(self):
+        self.assertTrue(self.client.login(username=self.user.email.upper(), password='Original-pass!374'))
+        self.client.logout()
+        self.user.account_status, self.user.is_active = 'PENDING', False
+        self.user.save()
+        self.assertFalse(self.client.login(username=self.user.email, password='Original-pass!374'))

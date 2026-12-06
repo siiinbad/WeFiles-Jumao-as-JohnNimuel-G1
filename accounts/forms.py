@@ -4,6 +4,7 @@ from .models import User
 
 
 class AuthenticationForm(DjangoAuthenticationForm):
+    username = forms.CharField(label="Username or email", max_length=254)
     def get_invalid_login_error(self):
         # Give a recovery hint without revealing whether a username exists.
         return forms.ValidationError([
