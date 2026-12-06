@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
@@ -8,13 +9,15 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
-from .forms import AccountAccessForm, AuthenticationForm, ProfileForm, RegistrationForm
+from .forms import AccountAccessForm, AccountFilterForm, AuthenticationForm, ProfileForm, RegistrationForm
 from .models import User
 from .permissions import role_required
 from .services import change_account_access
+from .verification import send_verification
 from vault.selectors import overview_for
 from workspace.models import ActivityLog
 from workspace.services import record_activity, storage_overview
+from workspace.throttling import rate_limit
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -23,6 +26,7 @@ def home(request):
 
 
 @require_http_methods(["GET", "POST"])
+@rate_limit('register')
 def register(request):
     if request.user.is_authenticated:
         return redirect("accounts:dashboard")
@@ -32,10 +36,15 @@ def register(request):
             with transaction.atomic():
                 account = form.save()
                 record_activity(account, ActivityLog.Action.REGISTER, "user", account.pk)
+                from workspace.notifications import notify_registration
+                notify_registration(account)
         except IntegrityError:
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:
-            messages.success(request, "Your account has been created and is pending Admin approval.")
+            if send_verification(account):
+                messages.success(request, "Your account has been created. Verify your email and wait for Admin approval.")
+            else:
+                messages.warning(request, "Account created, but verification email could not be sent. Use Resend verification or contact the workspace operator.")
             return redirect("accounts:registered")
     return render(request, "accounts/register.html", {"form": form})
 
@@ -45,6 +54,7 @@ def registered(request):
 
 
 @require_http_methods(["GET", "POST"])
+@rate_limit('login', limit=30)
 def login(request):
     if request.user.is_authenticated:
         return redirect("accounts:dashboard")
@@ -120,6 +130,7 @@ def admin_dashboard(request):
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "POST"])
 def profile(request):
+    current_email = request.user.email
     form = ProfileForm(
         request.POST if request.method == "POST" else None,
         instance=request.user,
@@ -127,11 +138,20 @@ def profile(request):
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
-                form.save(commit=False).save(update_fields=["first_name", "last_name", "email"])
+                account = form.save(commit=False)
+                email_changed = account.email != current_email
+                if email_changed:
+                    account.pending_email, account.email = account.email, current_email
+                account.save(update_fields=["first_name", "last_name", "email", "pending_email", "avatar_icon", "display_name", "username"])
                 record_activity(request.user, ActivityLog.Action.PROFILE, "user", request.user.pk)
         except IntegrityError:
             form.add_error("email", "This email address was just registered. Choose another.")
         else:
+            if email_changed:
+                if send_verification(account):
+                    messages.info(request, "Confirm your new email using the link we sent. Your current email remains active until confirmation.")
+                else:
+                    messages.warning(request, "Your current email is unchanged. Verification delivery failed; try Resend verification.")
             messages.success(request, "Your profile has been updated.")
             return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {"form": form})
@@ -141,9 +161,21 @@ def profile(request):
 @role_required(User.Role.ADMIN)
 @require_http_methods(["GET", "HEAD"])
 def account_list(request):
+    form = AccountFilterForm(request.GET)
     accounts = User.objects.order_by("-date_joined", "-pk")
+    if form.is_valid():
+        if query := form.cleaned_data['q']:
+            accounts = accounts.filter(Q(username__icontains=query) | Q(email__icontains=query) | Q(display_name__icontains=query))
+        if status := form.cleaned_data['status']:
+            accounts = accounts.filter(account_status=status)
+        if role := form.cleaned_data['role']:
+            accounts = accounts.filter(role=role)
+    else:
+        accounts = accounts.none()
     page = Paginator(accounts, 25).get_page(request.GET.get("page"))
-    return render(request, "accounts/account_list.html", {"page_obj": page})
+    params = request.GET.copy()
+    params.pop('page', None)
+    return render(request, "accounts/account_list.html", {"page_obj": page, 'filter_form': form, 'filters': params.urlencode()})
 
 
 @login_required
@@ -151,7 +183,7 @@ def account_list(request):
 @require_http_methods(["GET", "POST"])
 def account_access(request, pk):
     account = get_object_or_404(User, pk=pk)
-    protected = account.pk == request.user.pk or account.is_staff or account.is_superuser
+    protected = account.is_staff or account.is_superuser
     form = AccountAccessForm(
         request.POST if request.method == "POST" else None,
         initial={"role": account.role, "account_status": account.account_status, "version": account.session_version},
@@ -166,12 +198,23 @@ def account_access(request, pk):
             form.add_error(None, error)
         else:
             messages.success(request, f"Access updated for {account.username}: {account.get_role_display()}, {account.get_account_status_display()}.")
+            if account.pk == request.user.pk:
+                update_session_auth_hash(request, account)
+                return redirect('accounts:dashboard')
             return redirect("accounts:account_list")
     return render(request, "accounts/account_access.html", {"account": account, "form": form, "protected": protected})
 
 
 def forbidden(request, exception=None):
     return render(request, "errors/error.html", {"code": 403, "reason": "You do not have permission to open this page."}, status=403)
+
+
+def bad_request(request, exception=None):
+    return render(None, 'errors/error.html', {'code': 400, 'reason': 'We could not understand that request. Return to the page and try again.'}, status=400)
+
+
+def csrf_failure(request, reason=''):
+    return render(None, 'errors/error.html', {'code': 403, 'reason': 'Your secure form session could not be verified. Refresh the page and submit again.'}, status=403)
 
 
 def not_found(request, exception=None):

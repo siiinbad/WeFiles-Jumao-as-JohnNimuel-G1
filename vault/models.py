@@ -106,6 +106,8 @@ class VaultFile(models.Model):
         ordering = ["-created_at", "-pk"]
         indexes = [models.Index(fields=["owner", "created_at"])]
         constraints = [
+            models.UniqueConstraint(fields=["blob"], name="vault_storage_key_unique"),
+            models.CheckConstraint(condition=~models.Q(blob=""), name="vault_storage_key_nonempty"),
             models.CheckConstraint(
                 condition=models.Q(size_bytes__gt=0), name="vault_file_positive_size"
             ),
@@ -141,3 +143,12 @@ class StorageDeletionJob(models.Model):
     next_attempt_at = models.DateTimeField(default=timezone.now, db_index=True)
     last_error_code = models.CharField(max_length=80, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_files')
+    file = models.ForeignKey(VaultFile, on_delete=models.CASCADE, related_name='favorites')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'file'], name='vault_favorite_unique')]

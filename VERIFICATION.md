@@ -1,5 +1,25 @@
 # Verification record
 
+## SDD compatibility review on 2026-12-07
+
+The original SDD was checked against the restored workflows. Account erasure now
+respects protected chat senders, and private object keys have unique/nonempty
+database constraints with a safe legacy-data preflight. The full local PostgreSQL
+suite passes **228 tests without skips**; **8 theme tests** pass. The new session
+regressions exercise 13 protected endpoints. See the
+[SDD rule mapping, test output and PR order](docs/SDD_COMPATIBILITY_REVIEW.md).
+Changes are committed on work branches. Develop/main and hosted services were
+not modified. Earlier sections retain their dated snapshots.
+
+## Original-feature restoration on 2026-12-06
+
+The full native PostgreSQL suite passes **218 tests** without skips. Eight
+JavaScript theme regressions pass. An isolated headless Brave session verified
+nine desktop/mobile journeys with no JavaScript errors. See the
+[feature mapping and captured evidence](docs/ORIGINAL_FEATURE_PARITY.md).
+These changes are local; production email delivery and hosted acceptance
+remain owner-operated. Earlier sections retain their dated snapshots.
+
 ## Current PD3 checklist verification on 2026-12-01
 
 The exact `python manage.py test` command passes 182 tests with the saved local

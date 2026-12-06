@@ -6,10 +6,11 @@ PASSWORD = "A-long-test-password!374"
 
 class RegistrationJourney(TestCase):
     def test_registration_persists_and_rejects_duplicate_email(self):
-        data = {"username": "alice", "email": "Alice@Example.test", "password1": PASSWORD, "password2": PASSWORD}
+        data = {"username": "alice", "email": "Alice@Example.test", "display_name": "Alice Crew", "password1": PASSWORD, "password2": PASSWORD}
         response = self.client.post("/accounts/register/", data)
         self.assertRedirects(response, "/accounts/registered/")
         user = User.objects.get(username="alice")
+        self.assertEqual(user.display_name, 'Alice Crew')
         self.assertTrue(user.check_password(PASSWORD))
         data.update(username="bob", email="ALICE@example.test")
         response = self.client.post("/accounts/register/", data)
@@ -42,12 +43,13 @@ class RegistrationJourney(TestCase):
         self.client.force_login(user)
         response = self.client.post("/accounts/profile/?user_id=" + str(other.pk), {
             "first_name": "Alice", "last_name": "Crew", "email": "NEW@Example.test",
-            "role": "admin", "is_staff": "on", "username": "bob", "id": other.pk,
+            "role": "admin", "is_staff": "on", "username": "alice", "id": other.pk,
         })
         self.assertRedirects(response, "/accounts/profile/")
         user.refresh_from_db()
         other.refresh_from_db()
-        self.assertEqual((user.first_name, user.last_name, user.email), ("Alice", "Crew", "new@example.test"))
+        self.assertEqual((user.first_name, user.last_name, user.email), ("Alice", "Crew", "alice@example.test"))
+        self.assertEqual(user.pending_email, "new@example.test")
         self.assertEqual(user.role, User.Role.MEMBER)
         self.assertFalse(user.is_staff)
         self.assertEqual(user.username, "alice")

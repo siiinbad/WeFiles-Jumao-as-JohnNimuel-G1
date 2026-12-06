@@ -1,9 +1,13 @@
 from django.urls import path
 
 from . import views
+from .exports import export_csv
 
 app_name = "vault"
 urlpatterns = [
+    path('export.csv', export_csv, name='export'),
+    path("saved/", views.file_list, {"saved_only": True}, name="saved"),
+    path("files/<uuid:pk>/save/", views.favorite, name="favorite"),
     path("", views.file_list, name="list"),
     path("upload/", views.upload, name="upload"),
     path("folders/new/", views.folder_create, name="folder_create"),

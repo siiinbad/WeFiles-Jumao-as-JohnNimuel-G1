@@ -1,14 +1,16 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm as DjangoAuthenticationForm, UserCreationForm
 from .models import User
+from .avatars import AVATAR_CHOICES
 
 
 class AuthenticationForm(DjangoAuthenticationForm):
+    username = forms.CharField(label="Username or email", max_length=254)
     def get_invalid_login_error(self):
         # Give a recovery hint without revealing whether a username exists.
         return forms.ValidationError([
             *super().get_invalid_login_error().messages,
-            "Your account must also be approved and active to sign in. Contact a workspace Admin if needed.",
+            "Your account must also be approved and active to sign in. New accounts must verify their email. Contact a workspace Admin if needed.",
         ], code="invalid_login")
 
 
@@ -17,7 +19,7 @@ class RegistrationForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ("username", "email", "password1", "password2")
+        fields = ("username", "email", "display_name", "password1", "password2")
 
     def clean_username(self):
         value = self.cleaned_data["username"].strip()
@@ -36,6 +38,8 @@ class RegistrationForm(UserCreationForm):
         user.role = User.Role.MEMBER
         user.account_status = User.AccountStatus.PENDING
         user.is_active = False
+        user.email_verification_required = True
+        user.email_verified_at = None
         if commit:
             user.save()
         return user
@@ -51,17 +55,45 @@ class AccountAccessForm(forms.Form):
     confirm = forms.BooleanField(label="I confirm this account access change.")
 
 
+class AccountFilterForm(forms.Form):
+    q = forms.CharField(label='Search members', max_length=100, required=False)
+    status = forms.ChoiceField(required=False, choices=[('', 'All statuses'), *User.AccountStatus.choices])
+    role = forms.ChoiceField(required=False, choices=[('', 'All roles'), *User.Role.choices])
+
+
+class AvatarPicker(forms.RadioSelect):
+    template_name = 'accounts/widgets/avatar_picker.html'
+
+
 class ProfileForm(forms.ModelForm):
     """Only these contact fields may change; never accept user IDs or roles."""
     class Meta:
         model = User
-        fields = ("first_name", "last_name", "email")
+        fields = ("avatar_icon", "display_name", "username", "first_name", "last_name", "email")
         labels = {"first_name": "First name", "last_name": "Last name"}
         widgets = {
+            "avatar_icon": AvatarPicker(),
             "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
             "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['avatar_icon'].required = False
+        self.fields['username'].required = False
+
+    def clean_username(self):
+        value = self.cleaned_data.get('username', '').strip() or self.instance.username
+        if User.objects.filter(username__iexact=value).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('This username is already in use.')
+        return value
+
+    def clean_avatar_icon(self):
+        return self.cleaned_data.get('avatar_icon') or self.instance.avatar_icon
+
+    def clean_display_name(self):
+        return self.cleaned_data.get('display_name', '') if 'display_name' in self.data else self.instance.display_name
 
     def clean_email(self):
         value = self.cleaned_data["email"].strip().lower()

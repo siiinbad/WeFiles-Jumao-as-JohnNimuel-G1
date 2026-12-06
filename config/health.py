@@ -4,6 +4,11 @@ from django.views.decorators.http import require_safe
 
 
 @require_safe
+def live(request):
+    return JsonResponse({'status': 'ok', 'service': 'wefiles'})
+
+
+@require_safe
 def health(request):
     try:
         with connection.cursor() as cursor:

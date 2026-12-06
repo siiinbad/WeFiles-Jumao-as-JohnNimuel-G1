@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<section class="panel padded">
+  <h1>Delete your account</h1>
+  {% if has_chat_history %}
+    <p role="status">Accounts with group chat history cannot be deleted. Ask a workspace Admin to deactivate your account; your messages and sender attribution will be preserved.</p>
+    <a href="{% url 'accounts:profile' %}">Back to Account settings</a>
+  {% else %}
+    <p>This permanently removes your account and personal uploads. Other members' uploads remain in shared folders, transferred to another approved Admin. This cannot be undone.</p>
+    <p>Accounts that have sent group chat messages must be deactivated by an Admin instead, to preserve conversation history.</p>
+    <form method="post" data-busy>
+      {% csrf_token %}
+      {% include 'components/form.html' %}
+      <button class="btn btn-outline-danger" type="submit">Permanently delete my account</button>
+      <a href="{% url 'accounts:profile' %}">Cancel</a>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

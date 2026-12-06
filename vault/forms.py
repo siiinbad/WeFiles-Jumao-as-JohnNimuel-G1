@@ -61,6 +61,7 @@ class UploadForm(forms.Form):
         self.fields["file"].help_text = (
             f"One file at a time, up to {upload_limit_bytes() // 1024 // 1024} MiB."
         )
+        self.fields['file'].widget.attrs['data-max-bytes'] = upload_limit_bytes()
         self.order_fields(["folder", "file", "description"])
 
     def clean_file(self):
@@ -96,6 +97,8 @@ class FileForm(forms.ModelForm):
 
 
 class FileFilterForm(forms.Form):
+    folder = forms.ModelChoiceField(label='Folder', required=False, queryset=Folder.objects.none(), empty_label='All folders')
+    saved = forms.ChoiceField(label='Saved files', required=False, choices=[('', 'All files'), ('on', 'Saved only')])
     q = forms.CharField(label="Search files", required=False, max_length=100)
     file_type = forms.ChoiceField(label="File type", required=False, choices=[("", "All file types"), ("image", "Images"), ("text", "Text"), ("document", "Documents"), ("archive", "Archives"), ("other", "Other files")])
     owner = forms.ModelChoiceField(label="Uploaded by", required=False, queryset=User.objects.none(), empty_label="All uploaders")
@@ -105,6 +108,8 @@ class FileFilterForm(forms.Form):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         from .selectors import visible_files
+        from .selectors import visible_folders
+        self.fields['folder'].queryset = visible_folders(user)
         self.fields["owner"].queryset = User.objects.filter(pk__in=visible_files(user).order_by().values("owner_id")).order_by("username")
-        for name in ("file_type", "owner", "access", "sort"):
+        for name in ("file_type", "owner", "access", "sort", "saved", "folder"):
             self.fields[name].widget.attrs["class"] = "form-select"
