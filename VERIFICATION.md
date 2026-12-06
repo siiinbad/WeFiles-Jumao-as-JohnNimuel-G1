@@ -1,5 +1,64 @@
 # Verification record
 
+## Floating desktop chat on 2026-12-07
+
+Approved Admins and Members can open the same shared group conversation in a
+desktop window while using other workspace pages. It supports sending, live
+updates, minimizing with a retained in-page draft, and a link to the full chat
+history. The open preference follows navigation in the current tab, scoped to
+the signed-in account. Hidden/minimized windows pause polling; mobile retains
+the full chat page. No private/direct conversations, new database models,
+packages or external messaging services were added.
+
+- **238 Django tests passed, no skips**, including ten new window tests for
+  authentication, approval/verification, CSRF, validation, sender ownership,
+  replay protection, revoked sessions, private responses and supported methods.
+  [Captured output](docs/chat-window/django-tests.txt).
+- The existing **16 theme/navigation JavaScript tests** still pass.
+- Authorized local headless Brave verified live messages between separate
+  fictional Admin/Member sessions, safe markup display, minimize/draft/polling
+  behavior, Escape focus, navigation persistence, both themes, short desktop
+  windows, mobile hiding and access-denial feedback. A simulated lost response
+  after a real local save was retried and produced exactly one database message.
+  Six journeys passed with zero JavaScript errors; screenshots were reviewed.
+  [Results](docs/chat-window/browser-results.json).
+- Static collection, migration drift checks, JavaScript syntax checks and
+  `git diff --check` pass. No new environment variables or migrations are needed.
+
+`fix/desktop-chat-window` was created from `origin/develop` and advanced to the
+completed navigation work before making its own feature commit. PR precedence:
+**fix/navigation-layout → develop**, then **fix/desktop-chat-window → develop**,
+then **develop → main** for Render. Keep the separate commits and branches.
+GitHub writes and hosted deployment remain with the owner.
+
+## Navigation and layout follow-up on 2026-12-07
+
+The member filter form now has responsive field groups, spaced actions and
+field-level validation feedback. Light headers are white; the sidebar remains
+pale logo green, and dark headers/sidebar remain charcoal. Repetitive approval
+captions and decorative role badges were removed from workspace headings.
+Desktop navigation can minimize to an 88-pixel icon rail, with keyboard control,
+accessible link names, tooltips and a saved browser preference. Mobile retains
+its full drawer and Escape/focus behavior. Backend permissions are unchanged.
+
+- **228 Django tests passed without skips** on isolated native PostgreSQL.
+  [Captured output](docs/navigation-layout/django-tests.txt).
+- **16 JavaScript tests passed**, eight for themes and eight for navigation.
+  [Captured output](docs/navigation-layout/javascript-tests.txt).
+- Authorized headless Brave checked seven desktop/mobile journeys with **zero
+  JavaScript errors**, from 320 through 1440 pixels: white/charcoal headers,
+  filter submit/reset/validation, minimized navigation and persistence, keyboard
+  expansion, mobile drawer/Escape, cross-tab updates, blocked storage and
+  navigation without JavaScript. Actual screenshots were visually reviewed.
+  [Results](docs/navigation-layout/browser-results.json).
+- `node --check static/js/app.js` and `git diff --check` pass.
+
+The branch was created from `origin/develop` after PR #33. All changes have
+separate commits on `fix/navigation-layout`; no direct commits were made to
+develop/main. GitHub pushes, PRs and Render deployment remain owner-operated.
+The preview used fictional local accounts and private local storage, and the
+temporary preview/database processes were stopped after verification.
+
 ## SDD compatibility review on 2026-12-07
 
 The original SDD was checked against the restored workflows. Account erasure now

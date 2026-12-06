@@ -1,0 +1,23 @@
+{% load ui %}
+<div id="floating-chat" class="floating-chat" data-window-url="{% url 'workspace:chat_window' %}" data-updates-url="{% url 'workspace:chat_updates' %}" data-user="{{ user.username }}" data-user-id="{{ user.pk }}" hidden>
+  <section id="chat-window" class="chat-window" aria-labelledby="chat-window-title" hidden>
+    <header class="chat-window-heading">
+      <h2 id="chat-window-title">Group chat</h2>
+      <a class="text-link" href="{% url 'workspace:chat' %}">Open full chat</a>
+      <button id="chat-window-minimize" class="icon-button" type="button" aria-label="Minimize chat" title="Minimize chat">{% icon 'chevron' %}</button>
+    </header>
+    <div class="chat-window-status"><span id="chat-window-status" role="status">Loading conversation...</span><button id="chat-window-retry" class="text-link" type="button" hidden>Try again</button><a id="chat-window-sign-in" href="{% url 'accounts:login' %}" hidden>Sign in again</a></div>
+    <div id="chat-window-history" class="chat-window-history" role="log" aria-live="polite" aria-relevant="additions" aria-label="Recent group messages">
+      <ol id="chat-window-feed" class="chat-window-feed"></ol>
+      <p id="chat-window-empty" class="field-help" hidden>No messages yet. Start the conversation.</p>
+    </div>
+    <button id="chat-window-latest" class="chat-window-latest text-link" type="button" hidden>Show new messages</button>
+    <form id="chat-window-form" class="chat-window-compose" method="post" action="{% url 'workspace:chat_window' %}">
+      {% csrf_token %}
+      <label class="visually-hidden" for="chat-window-body">Message your group</label>
+      <textarea id="chat-window-body" class="form-control" name="body" rows="2" maxlength="4000" required placeholder="Write a message..." aria-describedby="chat-window-status"></textarea>
+      <button id="chat-window-send" class="btn btn-primary" type="submit" disabled>{% icon 'send' %}Send</button>
+    </form>
+  </section>
+  <button id="chat-window-toggle" class="btn btn-primary chat-window-toggle" type="button" aria-controls="chat-window" aria-expanded="false">{% icon 'chat' %}Group chat</button>
+</div>
