@@ -143,6 +143,9 @@ small { font-size: 12px; }
 [data-bs-theme="dark"] .auth-card::before { background: var(--line); height: 1px; }
 .auth-card h1, .auth-card h2 { font-size: 26px; margin-bottom: 10px; line-height: 1.25; letter-spacing: -.8px; }
 .auth-card > p { font-size: 13px; margin-bottom: 26px; }
+.auth-help { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; font-size: 12px; }
+.auth-help a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; }
+.auth-help a:hover { text-decoration: underline; }
 .field { margin-bottom: 20px; }
 .field label, .field-label { font-size: 12px; font-weight: 650; color: var(--ink); display: block; margin-bottom: 8px; }
 .required-mark { color: var(--muted); font-weight: 400; }
