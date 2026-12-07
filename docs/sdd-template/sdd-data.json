@@ -1,0 +1,791 @@
+{
+  "template": {
+    "source": "Jumao-as-John_Nimuel-SDD 1.pdf",
+    "sha256": "e132a3ba350b24d5ddd1cd90f78e68432553dcf35c52cd867daabbe35d09ce41"
+  },
+  "date": "December 8, 2026",
+  "baseline": "d71aad1",
+  "features": [
+    [
+      "F-01",
+      "Authentication",
+      "Public registration creates a Pending Member and requests email verification. Username/email login requires approved active access and applicable verification. Password recovery/change and confirmed POST logout are supported.",
+      "Member, Admin",
+      "users; sessions; rate_limits; activity_logs"
+    ],
+    [
+      "F-02",
+      "Account approval",
+      "Admin approves, rejects, deactivates or reactivates accounts. Approval and email verification are independent prerequisites for new public registrations.",
+      "Admin",
+      "users; notifications; activity_logs"
+    ],
+    [
+      "F-03",
+      "Role management",
+      "Admin and Member are checked on the server. Members cannot alter privilege fields. Self-deactivation and loss of the last approved Admin are blocked; allowed role changes revoke old sessions.",
+      "Admin",
+      "users; sessions (payload/auth hash); activity_logs"
+    ],
+    [
+      "F-04",
+      "User profile",
+      "Users edit allowlisted own profile fields, choose from 30 built-in portraits and request a verified email change. Current email stays active until confirmation. Privileged fields are excluded.",
+      "Member, Admin",
+      "users; activity_logs; rate_limits"
+    ],
+    [
+      "F-05",
+      "File upload",
+      "An approved user uploads into an owned or shared folder. Server validation checks name, positive size, configured maximum and workspace quota. The uploader is fixed; an opaque unique blob key is generated.",
+      "Member, Admin",
+      "users; folders; files; system_settings; activity_logs; storage_deletions (failed cleanup)"
+    ],
+    [
+      "F-06",
+      "File download",
+      "Uploader or Admin can access private content. Approved users can access explicitly shared content. Django streams the authorized private object; it does not generate a public storage URL.",
+      "Member, Admin",
+      "files; folders; users; activity_logs"
+    ],
+    [
+      "F-07",
+      "File deletion",
+      "Uploader or Admin confirms a CSRF-protected POST. SQL deletion and a durable private-object cleanup job are recorded together. Retry handles storage failures.",
+      "Member, Admin",
+      "files; favorites; storage_deletions; activity_logs"
+    ],
+    [
+      "F-08",
+      "File preview",
+      "Authorized text is escaped and bounded; supported images are validated by content and size. Unsupported formats remain downloadable. Preview uses the download visibility rules.",
+      "Member, Admin",
+      "files; folders; activity_logs"
+    ],
+    [
+      "F-09",
+      "Folder management",
+      "Owner or Admin creates, renames and moves nested folders; validation prevents cycles and excessive depth. Nonempty folders cannot be deleted. Existing folders remain private; shared readers cannot manage another owner's folder.",
+      "Member, Admin",
+      "folders; files; users; activity_logs"
+    ],
+    [
+      "F-10",
+      "Search and filters",
+      "Visibility-scoped search covers filename, original name and description. Type/uploader/access/folder/saved filters, sorting, file/folder pagination, saved files and a filtered CSV inventory are available.",
+      "Member, Admin",
+      "files; folders; favorites; users"
+    ],
+    [
+      "F-11",
+      "Group chat",
+      "Approved users send plain text to one shared conversation, with earlier history and three-second polling. Sender/submission UUID prevents duplicate sends. Desktop floating chat shares the same service; mobile uses the full page.",
+      "Member, Admin",
+      "chat_messages; users; activity_logs"
+    ],
+    [
+      "F-12",
+      "Admin dashboard",
+      "Admins inspect account/approval counts, file totals, tracked storage/quota and recent activity. Member dashboards remain separately role-scoped.",
+      "Admin",
+      "users; files; folders; system_settings; activity_logs; chat_messages"
+    ],
+    [
+      "F-13",
+      "Activity logging",
+      "Account, file, folder, chat and configuration actions retain actor attribution and timestamps. The searchable/filterable paginated activity view is Admin-only.",
+      "Admin",
+      "activity_logs; users"
+    ],
+    [
+      "F-14",
+      "Session management",
+      "Django database sessions carry the authenticated user reference and expiring session data. Password/session-version HMAC validation invalidates revoked sessions, including after later reactivation.",
+      "Member, Admin",
+      "sessions; users"
+    ],
+    [
+      "F-15",
+      "System configuration",
+      "Admin confirms validated changes to the maximum upload size and optional total workspace quota. A version detects stale forms and a locked singleton coordinates quota-sensitive uploads.",
+      "Admin",
+      "system_settings; users; activity_logs; files (usage)"
+    ]
+  ],
+  "rules": [
+    [
+      "BR-01",
+      "Usernames and email addresses must be unique, case-insensitively.",
+      "users",
+      "Form validation; unique fields plus Lower(username)/Lower(email) DB constraints."
+    ],
+    [
+      "BR-02",
+      "Application roles are Admin and Member, stored as admin and member.",
+      "users",
+      "User choices and accounts_role_valid DB check; view/service role checks."
+    ],
+    [
+      "BR-03",
+      "Public registration creates a PENDING, inactive Member; approval cannot be self-assigned.",
+      "users",
+      "Registration allowlist/defaults; status/is_active DB consistency check."
+    ],
+    [
+      "BR-04",
+      "Only an authorized Admin may approve, reject, activate, deactivate or change another user's role.",
+      "users, activity_logs",
+      "Admin view and locked service authorization; changes audited and sessions revoked."
+    ],
+    [
+      "BR-05",
+      "Protected content requires APPROVED and active access; new public accounts must also verify email.",
+      "users, sessions",
+      "Authentication, approval/verification middleware/decorators and mutation rechecks."
+    ],
+    [
+      "BR-06",
+      "Members cannot submit their own role or approval status through profile editing.",
+      "users",
+      "Allowlisted profile fields; privileged account service is Admin-only."
+    ],
+    [
+      "BR-07",
+      "Every uploaded file has exactly one uploader.",
+      "files, users",
+      "Non-null owner_id FK to accounts_user; service assigns the authenticated actor."
+    ],
+    [
+      "BR-08",
+      "Every file belongs to exactly one folder; nonempty folders cannot be removed.",
+      "files, folders",
+      "Non-null folder_id FK with Django RESTRICT; upload destination and deletion checks."
+    ],
+    [
+      "BR-09",
+      "Members manage/delete only their uploads; Admins may manage any. Shared readers have no edit/delete grant.",
+      "files, users",
+      "Owner/Admin service checks and scoped object lookup; confirmed CSRF-protected POST."
+    ],
+    [
+      "BR-10",
+      "Each upload records original/display name, unique storage key, MIME metadata and size.",
+      "files",
+      "Validated fields; blob stores the generated filename/location; DB key uniqueness/nonempty checks."
+    ],
+    [
+      "BR-11",
+      "Size must be positive and within the maximum upload and optional workspace quota.",
+      "files, system_settings",
+      "DB size_bytes > 0; server limits; settings row lock serializes quota-sensitive saves."
+    ],
+    [
+      "BR-12",
+      "A folder has zero or more files/children and zero or one parent.",
+      "folders, files",
+      "Nullable self parent_id; required file.folder_id; FK relationships."
+    ],
+    [
+      "BR-13",
+      "Folders cannot parent themselves, form a cycle or exceed 12 parent levels.",
+      "folders",
+      "DB not-self constraint; ancestry/subtree validation, same owner and visibility."
+    ],
+    [
+      "BR-14",
+      "Only approved, active and applicable email-verified users may send group messages.",
+      "chat_messages, users",
+      "Login/role view guard; locked fresh account/session-version check in chat service."
+    ],
+    [
+      "BR-15",
+      "Each message has one retained sender, nonblank text and at most 4,000 characters.",
+      "chat_messages",
+      "Non-null sender FK with PROTECT; form and DB body checks; sender/submission UUID uniqueness."
+    ],
+    [
+      "BR-16",
+      "All messages form one group conversation, independent of folders/files; no direct messages.",
+      "chat_messages",
+      "No folder, file, conversation or recipient FK on ChatMessage."
+    ],
+    [
+      "BR-17",
+      "Important account, file, folder, chat and Admin actions are logged.",
+      "activity_logs",
+      "Structured activity service within applicable SQL mutation transactions."
+    ],
+    [
+      "BR-18",
+      "Activities reference their authenticated actor where applicable.",
+      "activity_logs, users",
+      "Nullable actor_id FK with SET_NULL plus actor_label snapshot; controlled erasure scrubs attribution."
+    ],
+    [
+      "BR-19",
+      "Only Admins may update upload/quota configuration.",
+      "system_settings",
+      "Guarded view/service, explicit confirmation, validation, atomic save and version check."
+    ],
+    [
+      "BR-20",
+      "Every authenticated session has a unique key and an expiration time.",
+      "sessions",
+      "Django session_key primary key and expire_date; middleware-managed session payload."
+    ],
+    [
+      "BR-21",
+      "Expired/revoked sessions cannot access protected resources.",
+      "sessions, users",
+      "Django auth/session middleware; session_version in auth HMAC; approval checks."
+    ],
+    [
+      "BR-22",
+      "Anonymous requests cannot access file detail, previews or downloads.",
+      "files, users, sessions",
+      "Login and visibility checks; private S3 bucket; no public blob URL."
+    ]
+  ],
+  "tables": [
+    {
+      "table": "accounts_user",
+      "alias": "users",
+      "fields": [
+        [
+          "id",
+          "BIGINT",
+          "PK; NOT NULL; auto-generated",
+          "PK; BigAutoField."
+        ],
+        [
+          "password",
+          "VARCHAR(128)",
+          "NOT NULL",
+          "Django encoded password hash; never plaintext."
+        ],
+        [
+          "last_login",
+          "TIMESTAMPTZ",
+          "NULL",
+          "Framework login timestamp."
+        ],
+        [
+          "is_superuser",
+          "BOOLEAN",
+          "NOT NULL; model default: False",
+          "Operator-managed Django superuser privilege."
+        ],
+        [
+          "username",
+          "VARCHAR(150)",
+          "NOT NULL; UNIQUE",
+          "Unique login name; additional case-insensitive uniqueness."
+        ],
+        [
+          "first_name",
+          "VARCHAR(150)",
+          "NOT NULL; blank allowed",
+          "Account first name."
+        ],
+        [
+          "last_name",
+          "VARCHAR(150)",
+          "NOT NULL; blank allowed",
+          "Account last name."
+        ],
+        [
+          "is_staff",
+          "BOOLEAN",
+          "NOT NULL; model default: False",
+          "Operator-managed Django admin-site privilege."
+        ],
+        [
+          "date_joined",
+          "TIMESTAMPTZ",
+          "NOT NULL; model default: now",
+          "Inherited account creation time; default now."
+        ],
+        [
+          "email",
+          "VARCHAR(254)",
+          "NOT NULL; UNIQUE",
+          "Unique email; additional case-insensitive uniqueness."
+        ],
+        [
+          "role",
+          "VARCHAR(10)",
+          "NOT NULL; choices: admin, member; model default: member",
+          "admin/member; default member; DB choice check."
+        ],
+        [
+          "account_status",
+          "VARCHAR(10)",
+          "NOT NULL; choices: PENDING, APPROVED, REJECTED, INACTIVE; model default: PENDING",
+          "PENDING/APPROVED/REJECTED/INACTIVE; default PENDING; DB check."
+        ],
+        [
+          "is_active",
+          "BOOLEAN",
+          "NOT NULL; model default: False",
+          "Default false; DB check requires true exactly when APPROVED."
+        ],
+        [
+          "session_version",
+          "INTEGER",
+          "NOT NULL; >= 0; model default: 0",
+          "Nonnegative; default 0; revocation input to session auth hash."
+        ],
+        [
+          "email_verification_required",
+          "BOOLEAN",
+          "NOT NULL; model default: False",
+          "Default false for trusted legacy accounts; public registration sets true."
+        ],
+        [
+          "email_verified_at",
+          "TIMESTAMPTZ",
+          "NULL",
+          "Successful verification time."
+        ],
+        [
+          "pending_email",
+          "VARCHAR(254)",
+          "NOT NULL; blank allowed",
+          "Blank allowed; proposed email awaiting confirmation."
+        ],
+        [
+          "display_name",
+          "VARCHAR(80)",
+          "NOT NULL; blank allowed",
+          "Blank allowed; preferred display name."
+        ],
+        [
+          "avatar_icon",
+          "VARCHAR(32)",
+          "NOT NULL; 30 valid portrait keys; model default: random_portrait",
+          "One of 30 portrait keys; randomized model default; DB choice check."
+        ]
+      ]
+    },
+    {
+      "table": "django_session",
+      "alias": "sessions",
+      "fields": [
+        [
+          "session_key",
+          "VARCHAR(40)",
+          "PK; NOT NULL",
+          "PK; unique session identifier."
+        ],
+        [
+          "session_data",
+          "TEXT",
+          "NOT NULL",
+          "Encoded/signed session payload with user ID and auth hash."
+        ],
+        [
+          "expire_date",
+          "TIMESTAMPTZ",
+          "NOT NULL",
+          "Indexed expiration timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "vault_folder",
+      "alias": "folders",
+      "fields": [
+        [
+          "id",
+          "UUID",
+          "PK; NOT NULL; model default: uuid4",
+          "PK; generated UUID4."
+        ],
+        [
+          "owner_id",
+          "BIGINT",
+          "NOT NULL; FK -> accounts_user.id; Django CASCADE",
+          "FK accounts_user; CASCADE; owner assigned by service."
+        ],
+        [
+          "parent_id",
+          "UUID",
+          "NULL; FK -> vault_folder.id; Django PROTECT",
+          "FK vault_folder; PROTECT; NULL for root."
+        ],
+        [
+          "name",
+          "VARCHAR(80)",
+          "NOT NULL",
+          "Trimmed; nonblank; no slashes, control characters, '.' or '..'."
+        ],
+        [
+          "visibility",
+          "VARCHAR(7)",
+          "NOT NULL; choices: private, shared; model default: private",
+          "private/shared; default private; DB choice check."
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on creation",
+          "Record creation timestamp."
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on update",
+          "Record last-update timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "vault_vaultfile",
+      "alias": "files",
+      "fields": [
+        [
+          "id",
+          "UUID",
+          "PK; NOT NULL; model default: uuid4",
+          "PK; generated UUID4."
+        ],
+        [
+          "owner_id",
+          "BIGINT",
+          "NOT NULL; FK -> accounts_user.id; Django CASCADE",
+          "FK accounts_user; CASCADE; original uploader."
+        ],
+        [
+          "folder_id",
+          "UUID",
+          "NOT NULL; FK -> vault_folder.id; Django RESTRICT",
+          "Required FK vault_folder; RESTRICT."
+        ],
+        [
+          "blob",
+          "VARCHAR(100)",
+          "NOT NULL; UNIQUE; nonempty",
+          "Unique nonempty private key, objects/{random UUID hex}; FileField."
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          "Validated editable display filename."
+        ],
+        [
+          "original_name",
+          "VARCHAR(255)",
+          "NOT NULL; nonempty",
+          "Nonempty original uploaded name; not changed by metadata edits."
+        ],
+        [
+          "description",
+          "VARCHAR(1000)",
+          "NOT NULL; blank allowed",
+          "Blank allowed; searchable metadata."
+        ],
+        [
+          "size_bytes",
+          "BIGINT",
+          "NOT NULL; > 0",
+          "Strictly positive; DB check plus server maximum/quota."
+        ],
+        [
+          "content_type",
+          "VARCHAR(150)",
+          "NOT NULL; model default: application/octet-stream",
+          "Nonempty MIME metadata; default application/octet-stream."
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on creation",
+          "Record creation timestamp."
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on update",
+          "Record last-update timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "workspace_chatmessage",
+      "alias": "chat_messages",
+      "fields": [
+        [
+          "id",
+          "BIGINT",
+          "PK; NOT NULL; auto-generated",
+          "PK; BigAutoField."
+        ],
+        [
+          "sender_id",
+          "BIGINT",
+          "NOT NULL; FK -> accounts_user.id; Django PROTECT",
+          "Required FK accounts_user; PROTECT."
+        ],
+        [
+          "sender_label",
+          "VARCHAR(150)",
+          "NOT NULL",
+          "Sender display snapshot set by the service."
+        ],
+        [
+          "body",
+          "TEXT",
+          "NOT NULL; nonblank; length <= 4000",
+          "Contains non-whitespace; <=4,000 characters; form and DB check."
+        ],
+        [
+          "submission_id",
+          "UUID",
+          "NOT NULL; model default: uuid4",
+          "UUID4; unique with sender_id for duplicate-send protection."
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on creation",
+          "Record creation timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "workspace_activitylog",
+      "alias": "activity_logs",
+      "fields": [
+        [
+          "id",
+          "BIGINT",
+          "PK; NOT NULL; auto-generated",
+          "PK; BigAutoField."
+        ],
+        [
+          "actor_id",
+          "BIGINT",
+          "NULL; FK -> accounts_user.id; Django SET_NULL",
+          "FK accounts_user; SET_NULL."
+        ],
+        [
+          "actor_label",
+          "VARCHAR(150)",
+          "NOT NULL",
+          "Actor label snapshot; controlled erasure may anonymize it."
+        ],
+        [
+          "action",
+          "VARCHAR(24)",
+          "NOT NULL; choices: register, login, logout, profile, account, upload, download, preview, file_update, file_delete, folder_create, folder_update, folder_delete, chat, settings",
+          "15 allowed action values; model choices and DB check."
+        ],
+        [
+          "entity_type",
+          "VARCHAR(30)",
+          "NOT NULL",
+          "Affected entity category."
+        ],
+        [
+          "entity_id",
+          "VARCHAR(64)",
+          "NOT NULL; blank allowed",
+          "Blank allowed; supports UUID or numeric identifiers."
+        ],
+        [
+          "description",
+          "VARCHAR(500)",
+          "NOT NULL; blank allowed",
+          "Blank allowed; bounded event detail."
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on creation",
+          "Record creation timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "workspace_workspacesettings",
+      "alias": "system_settings",
+      "fields": [
+        [
+          "id",
+          "SMALLINT",
+          "PK; id = 1; model default: 1",
+          "PK; model default 1; DB check forces singleton id = 1."
+        ],
+        [
+          "max_upload_mib",
+          "INTEGER",
+          "NOT NULL; 1-50; model default: 50",
+          "Default 50; validator and DB check enforce 1-50 MiB."
+        ],
+        [
+          "storage_limit_mib",
+          "INTEGER",
+          "NULL or >= 1",
+          "NULL means no application-wide quota; otherwise >=1 MiB."
+        ],
+        [
+          "version",
+          "INTEGER",
+          "NOT NULL; >= 0; model default: 0",
+          "Nonnegative; default 0; incremented on changes; stale-form guard."
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on update",
+          "Record last-update timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "vault_favorite",
+      "alias": "favorites",
+      "fields": [
+        [
+          "id",
+          "BIGINT",
+          "PK; NOT NULL; auto-generated",
+          "PK; BigAutoField."
+        ],
+        [
+          "user_id",
+          "BIGINT",
+          "NOT NULL; FK -> accounts_user.id; Django CASCADE",
+          "Account that saved the file."
+        ],
+        [
+          "file_id",
+          "UUID",
+          "NOT NULL; FK -> vault_vaultfile.id; Django CASCADE",
+          "Saved file; current visibility is rechecked."
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on creation",
+          "Record creation timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "workspace_notification",
+      "alias": "notifications",
+      "fields": [
+        [
+          "id",
+          "UUID",
+          "PK; NOT NULL; model default: uuid4",
+          "PK; generated UUID4."
+        ],
+        [
+          "recipient_id",
+          "BIGINT",
+          "NOT NULL; FK -> accounts_user.id; Django CASCADE",
+          "Required FK accounts_user; CASCADE."
+        ],
+        [
+          "kind",
+          "VARCHAR(30)",
+          "NOT NULL",
+          "Notification category."
+        ],
+        [
+          "text",
+          "VARCHAR(255)",
+          "NOT NULL",
+          "User-visible notification text; escaped on output."
+        ],
+        [
+          "destination",
+          "VARCHAR(255)",
+          "NOT NULL; blank allowed",
+          "Blank allowed; application validates an internal destination."
+        ],
+        [
+          "read_at",
+          "TIMESTAMPTZ",
+          "NULL",
+          "NULL until the recipient acknowledges it."
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on creation",
+          "Record creation timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "vault_storagedeletionjob",
+      "alias": "storage_deletions",
+      "fields": [
+        [
+          "id",
+          "BIGINT",
+          "PK; NOT NULL; auto-generated",
+          "PK; BigAutoField."
+        ],
+        [
+          "storage_key",
+          "VARCHAR(100)",
+          "NOT NULL; UNIQUE",
+          "Unique private object key; no FK to deleted file metadata."
+        ],
+        [
+          "attempts",
+          "INTEGER",
+          "NOT NULL; >= 0; model default: 0",
+          "Nonnegative; default 0; increases after storage failure."
+        ],
+        [
+          "next_attempt_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; model default: now",
+          "Indexed; default now; bounded exponential retry delay."
+        ],
+        [
+          "last_error_code",
+          "VARCHAR(80)",
+          "NOT NULL; blank allowed",
+          "Blank allowed; exception type only, not credentials."
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL; auto on creation",
+          "Record creation timestamp."
+        ]
+      ]
+    },
+    {
+      "table": "workspace_ratelimitbucket",
+      "alias": "rate_limits",
+      "fields": [
+        [
+          "key",
+          "VARCHAR(64)",
+          "PK; NOT NULL",
+          "PK; keyed HMAC digest of scoped request identity."
+        ],
+        [
+          "started_at",
+          "TIMESTAMPTZ",
+          "NOT NULL",
+          "Beginning of the current throttle window."
+        ],
+        [
+          "count",
+          "INTEGER",
+          "NOT NULL; >= 0; model default: 0",
+          "Nonnegative; default 0; atomically updated under a row lock."
+        ]
+      ]
+    }
+  ]
+}

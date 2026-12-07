@@ -462,6 +462,9 @@ Render/Supabase deployment. Its cover includes the deployment and repository
 links. Unbuilt features are identified as future work or outside the current
 scope. The evidence section distinguishes passing tests, public hosted checks
 and the owner's confirmation of hosted accounts, email and file storage.
+It follows the supplied SDD template's university cover, typography, section
+order, table columns, diagrams and submission checklist. The reusable template
+assets and reviewed content are documented in [SDD source](docs/sdd-template/README.md).
 To regenerate this PDF, install `requirements-docs.txt` and run
 `python scripts/generate_sdd.py`. The builder does not connect to the database or
 hosting services; review its application baseline and evidence before revising it.
