@@ -456,6 +456,16 @@ when the remaining setup is ready. No Render service was created here.
 See [setup and deployment](docs/SETUP.md),
 [requirements status](docs/REQUIREMENTS.md),
 [branch/PR workflow](docs/GITHUB_WORKFLOW.md), and [verification](VERIFICATION.md).
+The [updated SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf), version 1.0 dated
+December 8, 2026, describes the implemented features, actual Django schema and
+Render/Supabase deployment. Its cover includes the deployment and repository
+links. Unbuilt features are identified as future work or outside the current
+scope. The evidence section distinguishes passing tests, public hosted checks
+and the owner's confirmation of hosted accounts, email and file storage.
+To regenerate this PDF, install `requirements-docs.txt` and run
+`python scripts/generate_sdd.py`. The builder does not connect to the database or
+hosting services; review its application baseline and evidence before revising it.
+
 The [PD3 hardening report](docs/pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf)
 retains all nine sections of the supplied template. Its 2026-12-01 update records
 **182 passing tests**, verified merged PRs, and public HTTPS/health/access checks
