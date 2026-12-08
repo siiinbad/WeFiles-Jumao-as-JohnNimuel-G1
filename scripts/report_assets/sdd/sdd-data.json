@@ -4,19 +4,19 @@
     "sha256": "e132a3ba350b24d5ddd1cd90f78e68432553dcf35c52cd867daabbe35d09ce41"
   },
   "date": "December 8, 2026",
-  "baseline": "d71aad1",
+  "baseline": "15936f2",
   "features": [
     [
       "F-01",
       "Authentication",
-      "Public registration creates a Pending Member and requests email verification. Username/email login requires approved active access and applicable verification. Password recovery/change and confirmed POST logout are supported.",
+      "Public registration creates a Pending Member with a required contact email. Username/email login requires approved, active access. Only Admins change passwords after confirming their current password. Email verification and self-service recovery are removed; logout uses confirmed POST.",
       "Member, Admin",
       "users; sessions; rate_limits; activity_logs"
     ],
     [
       "F-02",
       "Account approval",
-      "Admin approves, rejects, deactivates or reactivates accounts. Approval and email verification are independent prerequisites for new public registrations.",
+      "Admin approves, rejects, deactivates or reactivates accounts. Admin approval enables access without email verification; a password reset never changes approval or role.",
       "Admin",
       "users; notifications; activity_logs"
     ],
@@ -30,7 +30,7 @@
     [
       "F-04",
       "User profile",
-      "Users edit allowlisted own profile fields, choose from 30 built-in portraits and request a verified email change. Current email stays active until confirmation. Privileged fields are excluded.",
+      "Users edit allowlisted own profile fields and choose from 30 built-in portraits. Valid contact-email changes take effect immediately. Admins use the stored email for manual password/access communications; the app sends no account email. Privileged fields are excluded.",
       "Member, Admin",
       "users; activity_logs; rate_limits"
     ],
@@ -139,9 +139,9 @@
     ],
     [
       "BR-05",
-      "Protected content requires APPROVED and active access; new public accounts must also verify email.",
+      "Protected content requires an APPROVED, active account with a recognized role. Email is contact information, not an access-verification step.",
       "users, sessions",
-      "Authentication, approval/verification middleware/decorators and mutation rechecks."
+      "Authentication backend, approval/role decorators and fresh account/session-version checks in mutation services."
     ],
     [
       "BR-06",
@@ -193,7 +193,7 @@
     ],
     [
       "BR-14",
-      "Only approved, active and applicable email-verified users may send group messages.",
+      "Only approved, active Admins and Members may send group messages.",
       "chat_messages, users",
       "Login/role view guard; locked fresh account/session-version check in chat service."
     ],
@@ -244,6 +244,12 @@
       "Anonymous requests cannot access file detail, previews or downloads.",
       "files, users, sessions",
       "Login and visibility checks; private S3 bucket; no public blob URL."
+    ],
+    [
+      "BR-23",
+      "Only an approved Admin may change account passwords, after current-password confirmation. Contact email is retained for manual follow-up; no automated account email or self-service recovery.",
+      "users, sessions, rate_limits, activity_logs",
+      "Guarded POST/CSRF form, password validation, confirmation, locked actor/target checks and stale version; atomic hash/audit save and session revocation. Maintenance targets remain operator-only."
     ]
   ],
   "tables": [
@@ -309,7 +315,7 @@
           "email",
           "VARCHAR(254)",
           "NOT NULL; UNIQUE",
-          "Unique email; additional case-insensitive uniqueness."
+          "Required contact email and optional sign-in identity; unique case-insensitively. Admin uses it for manual account/password communications."
         ],
         [
           "role",
@@ -334,24 +340,6 @@
           "INTEGER",
           "NOT NULL; >= 0; model default: 0",
           "Nonnegative; default 0; revocation input to session auth hash."
-        ],
-        [
-          "email_verification_required",
-          "BOOLEAN",
-          "NOT NULL; model default: False",
-          "Default false for trusted legacy accounts; public registration sets true."
-        ],
-        [
-          "email_verified_at",
-          "TIMESTAMPTZ",
-          "NULL",
-          "Successful verification time."
-        ],
-        [
-          "pending_email",
-          "VARCHAR(254)",
-          "NOT NULL; blank allowed",
-          "Blank allowed; proposed email awaiting confirmation."
         ],
         [
           "display_name",
@@ -787,5 +775,11 @@
         ]
       ]
     }
-  ]
+  ],
+  "version": "1.1",
+  "account_branch": "fix/admin-managed-passwords",
+  "release_status": "Deployed; account update awaiting release",
+  "local_test_count": 263,
+  "local_test_seconds": "12.145",
+  "local_test_log": "docs/django-test-results.txt"
 }
