@@ -1,0 +1,376 @@
+{
+  "source_pdf": "WeFiles-Jumao-as-JohnNimuel-G1-PD2.pdf",
+  "source_sha256": "ecd08ab25ae462fe5738e392f380b268cebad869cd81cd02150076ed88f4bf6f",
+  "template_pdf": "PD-Completion-Report-Template.docx.pdf",
+  "template_pdf_sha256": "c59a4017d0a24bd5774bc7169c645bc14a04cca503939400b868a9384d7efef1",
+  "native_template_sha256": "3d0daa46140faf6bf73c9d4711e46e04c14953287d00e12f4b0a777c1ef47cfb",
+  "output_name": "WeFiles-Jumao-as-JohnNimuel-G1-PD2",
+  "tables": [
+    [
+      [
+        "System Name",
+        "WeFiles"
+      ],
+      [
+        "Student Name",
+        "Jumao-as, John Nimuel A."
+      ],
+      [
+        "Section",
+        "G1"
+      ],
+      [
+        "Increment",
+        "Project Development 2 - Core Feature (Vertical Slice), in progress"
+      ],
+      [
+        "GitHub Repository",
+        "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1"
+      ],
+      [
+        "Date Submitted",
+        "Not submitted; draft prepared 11/18/2026"
+      ]
+    ],
+    [
+      [
+        "Feature",
+        "Status",
+        "Notes"
+      ],
+      [
+        "Account Registration",
+        "Partial",
+        "Implemented; local PostgreSQL registration, uniqueness and password tests pass. Hosted Supabase/browser acceptance pending."
+      ],
+      [
+        "Login / Logout",
+        "Partial",
+        "Session login and POST logout pass local tests; hosted acceptance pending."
+      ],
+      [
+        "Role-Based User Dashboard",
+        "Partial",
+        "Admin/Member redirects, direct URL restrictions and scoped file counts pass local tests; hosted acceptance pending."
+      ],
+      [
+        "User Profile (view and edit)",
+        "Partial",
+        "Own contact fields persist locally; role/identity changes are rejected. Hosted acceptance pending."
+      ]
+    ],
+    [
+      [
+        "Role",
+        "What this role can do in the feature"
+      ],
+      [
+        "Member",
+        "Create/read/update/delete own files and folders; private downloads; own dashboard and profile."
+      ],
+      [
+        "Admin",
+        "View/update/delete files and folders across members; own uploads/new folders; account statistics. Original owners remain unchanged."
+      ]
+    ],
+    [
+      [
+        "Operation",
+        "Implemented? (Yes/No)",
+        "Where in the UI",
+        "Who can do it"
+      ],
+      [
+        "Create",
+        "Yes - local tests",
+        "My files > New folder / Upload a file",
+        "Signed-in Member/Admin; creator owns record"
+      ],
+      [
+        "Read",
+        "Yes - local tests",
+        "My files / All files > folder / file details / Download file",
+        "Owner; Admin across owners"
+      ],
+      [
+        "Update",
+        "Yes - local tests",
+        "Edit folder / Edit details (name, description, location)",
+        "Owner; Admin across owners"
+      ],
+      [
+        "Delete",
+        "Yes - local tests",
+        "Delete > confirmation; folders must be empty",
+        "Owner; Admin across owners"
+      ]
+    ],
+    [
+      [
+        "Model / Table",
+        "Key Fields",
+        "Relationships (ForeignKey / ManyToMany)"
+      ],
+      [
+        "Folder / vault_folder",
+        "UUID, owner, parent, name, created_at, updated_at",
+        "owner -> accounts.User; optional parent -> Folder"
+      ],
+      [
+        "VaultFile / vault_vaultfile",
+        "UUID, owner, folder, blob key, name, description, size_bytes, content_type, timestamps",
+        "owner -> accounts.User; optional folder -> Folder"
+      ],
+      [
+        "StorageDeletionJob / vault_storagedeletionjob",
+        "storage_key, attempts, next_attempt_at, last_error_code",
+        "Independent deletion outbox after a VaultFile row is removed"
+      ],
+      [
+        "User / accounts_user",
+        "username, email, password hash, role; Django identity fields",
+        "One user owns many files/folders; standard auth groups/permissions M2M retained"
+      ]
+    ],
+    [
+      [
+        "Layer",
+        "File path(s)"
+      ],
+      [
+        "Models",
+        "accounts/models.py; vault/models.py; accounts/migrations/; vault/migrations/"
+      ],
+      [
+        "Views",
+        "accounts/views.py; vault/views.py; vault/services.py"
+      ],
+      [
+        "URLs",
+        "config/urls.py; accounts/urls.py; vault/urls.py"
+      ],
+      [
+        "Forms",
+        "accounts/forms.py; vault/forms.py"
+      ],
+      [
+        "Templates",
+        "templates/accounts/*.html; vault/templates/vault/*.html; templates/base.html"
+      ],
+      [
+        "Deployment / storage",
+        "config/environment.py; vault/storage.py; build.sh; start.sh; render.yaml; .env.example"
+      ]
+    ],
+    [
+      [
+        "Rule",
+        "How it is enforced"
+      ],
+      [
+        "Required fields and valid formats",
+        "Django forms validate registration, profile, names and descriptions; errors appear beside inputs."
+      ],
+      [
+        "Upload must contain 1 byte to 50 MiB; names cannot contain paths/control characters",
+        "UploadForm, model validation and upload service; random storage keys; errors/success messages."
+      ],
+      [
+        "Member can manage only own records",
+        "Login-protected URLs; scoped queries; owner FKs; service checks and destination selectors. Admin is the explicit cross-owner role."
+      ],
+      [
+        "Folder uniqueness, same-owner parents and valid tree",
+        "Case-insensitive DB constraints; form/model/service checks; serialized owner mutations; max depth 12 including moved subtree."
+      ],
+      [
+        "Deletion requires confirmation; folders must be empty",
+        "POST confirmation, CSRF, protected FKs, empty-folder check; durable retry jobs for object cleanup."
+      ],
+      [
+        "Hosted uploads require private durable storage",
+        "Production settings require private Supabase S3 configuration; no public URL generation; authorized attachment downloads."
+      ]
+    ],
+    [
+      [
+        "Branch",
+        "Merged Into",
+        "Pull Request Link",
+        "What it contains"
+      ],
+      [
+        "feature/private-file-vault",
+        "Pending -> develop",
+        "Pending - no remote PR created",
+        "Owner-linked vault CRUD, account integration, validation, private storage and PostgreSQL tests"
+      ],
+      [
+        "feature/render-deployment",
+        "Pending -> develop",
+        "Pending - no remote PR created",
+        "Render build/start/health setup, CI, environment guide and draft report"
+      ],
+      [
+        "feature/vault-search",
+        "main (existing history)",
+        "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/1",
+        "Owner-scoped file/folder search form, queries and search regression tests; commit 22e04f5"
+      ],
+      [
+        "feature/wefiles-ui",
+        "main (existing history)",
+        "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/2",
+        "WeFiles branding, themes, screens and role dashboard summaries; commit c5e2b6a"
+      ],
+      [
+        "feature/pd2-documentation",
+        "main (existing history)",
+        "https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/3",
+        "Implementation notes, verification, feature branch evidence and the draft report"
+      ],
+      [
+        "feature/local-setup",
+        "Pending -> develop",
+        "Pending - no remote PR created",
+        "Fresh-clone .env generation, persistent PostgreSQL Compose service, cross-platform instructions and isolated-clone verification"
+      ],
+      [
+        "feature/reference-ui",
+        "Preserved checkpoint",
+        "Not a separate active PR",
+        "Original combined UI checkpoint retained; active work is split into search, UI and documentation branches"
+      ],
+      [
+        "develop",
+        "Pending -> main",
+        "Pending - intentionally not released",
+        "Required integration/release flow pending; recorded PRs 1-3 target main and remote develop was absent when checked"
+      ]
+    ],
+    [
+      [
+        "No.",
+        "Task",
+        "Description",
+        "Priority",
+        "Target Increment"
+      ],
+      [
+        "1",
+        "Configure Supabase",
+        "New PostgreSQL app project, private storage bucket/S3 credentials, protected Data API exposure; apply migrations.",
+        "High",
+        "PD2 before release"
+      ],
+      [
+        "2",
+        "Hosted acceptance",
+        "Run browser flow, owner/role checks, persistence across restart, real storage error/retry checks; verify approved ERD.",
+        "High",
+        "PD2 before release"
+      ],
+      [
+        "3",
+        "GitHub workflow",
+        "Reconcile same repository/history, required public name; merge 2 feature PRs into develop and 1 develop PR into main; retain branches.",
+        "High",
+        "PD2 before submission"
+      ],
+      [
+        "4",
+        "Report evidence",
+        "Add labeled screenshots and working role test accounts; confirm the submission date, sign the declaration and save with the required PDF name.",
+        "High",
+        "PD2 before submission"
+      ],
+      [
+        "5",
+        "Render deployment",
+        "Set environment, deploy only when authorized/ready, verify HTTPS, health, static assets and storage persistence.",
+        "High",
+        "PD2 when ready"
+      ]
+    ],
+    [
+      [
+        "Issue ID",
+        "Description",
+        "Steps to Reproduce",
+        "Severity",
+        "Status / Workaround"
+      ],
+      [
+        "ISS-01",
+        "Supabase environment is not set up; hosted persistence/storage not verified.",
+        "Start production without database/S3 environment values.",
+        "Critical",
+        "Open - configure cloud resources; local PostgreSQL tests pass."
+      ],
+      [
+        "ISS-02",
+        "Final repository naming, merged PR evidence and Render URL need confirmation in this draft.",
+        "Review the public origin and the branch/PR records; verify hosted deployment when ready.",
+        "Major",
+        "Open - confirm student/section naming and record actual merged PR/deployment links."
+      ],
+      [
+        "ISS-03",
+        "Final hosted screenshots and test-account information pending.",
+        "Review Screenshots, Project Information and Test Accounts sections.",
+        "Major",
+        "Open - keep report unsigned and clearly marked draft."
+      ],
+      [
+        "ISS-04",
+        "Existing source database/legacy Supabase SQL cannot be reused directly.",
+        "Compare increment User/migrations with reference WeFiles schema.",
+        "Major",
+        "Use a new increment DB; plan a migration separately if preserving old user data."
+      ]
+    ],
+    [
+      [
+        "Role",
+        "Username / Email",
+        "Password"
+      ],
+      [
+        "Admin",
+        "Pending - create a real demo account after Supabase setup, then promote via management command",
+        "Pending dedicated test password; no personal credentials"
+      ],
+      [
+        "Member",
+        "Pending - create Member A and Member B to demonstrate ownership isolation",
+        "Pending dedicated test password; no personal credentials"
+      ]
+    ]
+  ],
+  "paragraphs": {
+    "notice": "PD2 draft snapshot: 11/18/2026. Statuses and evidence below reflect the supplied PD2 report, not later deployments. Student name and section are filled from confirmed details. Screenshots, working test accounts and submission date remain pending.",
+    "overview": "WeFiles gives members a private place to organize and retrieve files. Administrators manage records across member accounts. This increment extends the existing Django account feature using the separate WeFiles application as a reference.",
+    "core": "Private file vault: folders, uploads, downloads and record management",
+    "justification": "Organizing and retrieving files is the main purpose of WeFiles. This vertical slice connects account identity, role permissions, PostgreSQL records and private file storage through the UI.",
+    "core_heading": "2.2 Core Feature: Private File Vault",
+    "description": "Members create nested folders, upload and download files, edit metadata or locations, and confirm deletion of their own records. Admins manage records across owners. PostgreSQL persistence is verified locally; live Supabase PostgreSQL and private S3 bucket acceptance remain pending.",
+    "steps": [
+      "Register/sign in as a Member and open My files from the member dashboard.",
+      "Create a folder/subfolder, upload a file, open its details and download it.",
+      "Edit its name/description/location; confirm deletion, then delete empty folders. Admin uses All files for cross-account management."
+    ],
+    "screenshots": [
+      "Pending screenshot 1: member dashboard, nested folders, upload and file detail/download. Capture from the running app after Supabase setup; do not present mockups as evidence.",
+      "Pending screenshot 2: validation error, edit/delete confirmation and Admin All files. Local Chrome desktop/mobile, theme, keyboard and core-flow acceptance passed in the source report; final hosted screenshots remain pending."
+    ],
+    "name": "Jumao-as, John Nimuel A. (unsigned)",
+    "date": "Pending submission date (source draft prepared 11/18/2026)"
+  },
+  "normalizations": [
+    "Previously confirmed student name and section replace identity placeholders.",
+    "PR URLs use the current repository name; recorded historical targets and statuses are retained.",
+    "Broken PDF line wraps in branch names and prose are repaired.",
+    "Identity-only follow-up text is removed from the still-open screenshot/test-account issue and report-evidence task.",
+    "No dates, screenshots, credentials, current deployments or new feature results are invented."
+  ]
+}

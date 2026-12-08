@@ -450,6 +450,9 @@ The flat docs/ folder contains:
 
 - The [updated SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf), using the supplied
   template with deployment/repository cover links, implemented schema and future work.
+- The [PD2 PDF](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD2.pdf) and
+  [editable Word copy](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD2.docx), transferring
+  the supplied November 18 draft into the completion template with pending evidence retained.
 - The [PD3 PDF](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf) and
   [editable Word copy](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx), retaining
   all nine sections and four genuine screenshots from the December 1 snapshot.
@@ -463,8 +466,9 @@ evidence. Later test results and current hosted/email-setup status are
 distinguished in the verification guide.
 
 Optional report builders use requirements-docs.txt. SDD generation runs with
-python scripts/generate_sdd.py. PD3 generation runs with
-python scripts/generate_pd3_report.py and needs LibreOffice for PDF export;
---docx-only skips the exporter. Both write final files directly to docs/.
+python scripts/generate_sdd.py. PD2/PD3 generation runs with
+python scripts/generate_pd2_report.py or python scripts/generate_pd3_report.py
+and needs LibreOffice for PDF export; --docx-only skips the exporter.
+All builders write final files directly to docs/.
 Templates, fonts, screenshot originals and generation data are under
 scripts/report_assets/. Old drafts and superseded notes remain in Git history.
