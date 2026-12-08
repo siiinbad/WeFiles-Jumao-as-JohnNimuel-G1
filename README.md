@@ -3,12 +3,10 @@
 PD3 hardens the existing private file vault and standard account features.
 It adds regression coverage and safer access, validation, and deletion handling,
 including the SDD's approval, file sharing, chat, activity and configuration workflows.
-GitHub changes remain owner-operated. The website is deployed at
-https://we-files.onrender.com, and the required merged PRs are verified. The
-December 6 original-feature restoration and SDD compatibility fixes are merged.
-The navigation, desktop chat and sign-out updates are merged. The compact avatar
-picker is on `fix/compact-avatar-picker`, for an owner-operated PR into `develop`,
-followed by the release PR into `main`.
+GitHub changes remain owner-operated. The app is deployed at
+https://we-files.onrender.com from main, with Supabase PostgreSQL and private
+Storage. See the [documentation index](docs/README.md) for final reports,
+setup/deployment guidance and dated verification evidence.
 
 ## Original WeFiles feature restoration
 
@@ -38,12 +36,10 @@ Account settings show the current avatar. **Change avatar** opens the scrollable
 portrait gallery; **Hide avatars** closes it. Choose a portrait and use
 **Save changes** to apply it. The gallery also works without JavaScript.
 
-See the [feature mapping, verification and PR order](docs/ORIGINAL_FEATURE_PARITY.md).
-The December 6 suite passes **218 Django tests** plus **8 JavaScript theme tests**.
-The dated PD3 report below retains its original verification snapshot.
-The December 7 UI follow-ups pass **242 Django tests** and **16 JavaScript
-tests**, with desktop/mobile browser verification recorded in
-[VERIFICATION.md](VERIFICATION.md).
+The updated [SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) describes the
+implemented features and database schema. The recorded application suite passes
+**242 Django tests**; theme/navigation checks and dated hosted/browser evidence
+are in [verification](docs/VERIFICATION.md).
 
 ## Core features
 
@@ -86,14 +82,10 @@ Role/status changes revoke
 sessions and retain files. Members cannot change access fields. Workspace Admin
 roles remain separate from Django maintenance staff permissions.
 
-The interface uses the supplied WeFiles SVG, a green/yellow light palette,
-neutral charcoal dark mode, responsive sidebar and branded cards. See [UI reference](docs/UI_REFERENCE.md)
-and [SDD completion details](docs/SDD_CORE_COMPLETION.md) for feature mapping,
-limits, migration behavior and verification evidence.
-
-The [December 7 SDD compatibility review](docs/SDD_COMPATIBILITY_REVIEW.md)
-maps all 15 core features and 22 business rules to code/tests, including chat
-history protection, storage-key constraints and the owner-operated PR order.
+The interface uses the supplied WeFiles SVG, a white light header, pale
+logo-green sidebar, neutral charcoal dark mode and responsive navigation.
+The [SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) maps all 15 core features
+and 22 business rules, including limits, schema constraints and future work.
 
 ## Local setup (Windows, Linux, or macOS)
 
@@ -453,27 +445,26 @@ Gunicorn and a database health check. Automatic deployment is disabled.
 Creating a Render Blueprint still causes its first deployment; do this only
 when the remaining setup is ready. No Render service was created here.
 
-See [setup and deployment](docs/SETUP.md),
-[requirements status](docs/REQUIREMENTS.md),
-[branch/PR workflow](docs/GITHUB_WORKFLOW.md), and [verification](VERIFICATION.md).
-The [PD3 hardening report](docs/pd3/final/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf)
-retains all nine sections of the supplied template. Its 2026-12-01 update records
-**182 passing tests**, verified merged PRs, and public HTTPS/health/access checks
-at [the Render site](https://we-files.onrender.com). The report identifies
-Jumao-as, John Nimuel A., section G1, with the submission date December 1, 2026.
-The required validation,
-blocked-access and custom-404 screenshots plus the real test-output capture
-are embedded. Authenticated hosted storage acceptance remains open. The filename
-follows the supplied student details. See [PD3 evidence](docs/PD3_EVIDENCE.md) and the captured
-[current test results](docs/pd3/checklist-test-results.txt).
+See the [documentation index](docs/README.md) for all final reports and guides.
+The flat docs/ folder contains:
 
-The historical PD2 report and template are retained for comparison. To regenerate
-the PD3 PDF, install `requirements-docs.txt` and LibreOffice, then run
-`python scripts/generate_pd3_report.py`. The generator uses the retained template
-and captured evidence under `docs/pd3/`; it saves the PDF and editable DOCX
-under `docs/pd3/final/`. The older report at the root of `docs/` is retained.
-Use
-`--docx-only` for Word export without LibreOffice, or `--soffice /path/to/soffice`
-to select the PDF exporter. Check the evidence before regenerating; the script
-does not run acceptance checks or update hosted systems. These optional tools
-are not needed to run the app or its tests.
+- The [updated SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf), using the supplied
+  template with deployment/repository cover links, implemented schema and future work.
+- The [PD3 PDF](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf) and
+  [editable Word copy](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx), retaining
+  all nine sections and four genuine screenshots from the December 1 snapshot.
+- The submitted [progress report](docs/WeFiles-Jumao-as-JohnNimuel-G1_Progress.pdf).
+- [Setup](docs/SETUP.md), [deployment](docs/RENDER_DEPLOYMENT.md),
+  [GitHub workflow](docs/GITHUB_WORKFLOW.md), [verification](docs/VERIFICATION.md)
+  and [report generation](docs/REPORT_GENERATION.md).
+
+The dated PD3 report records 182 passing tests and its then-current PR/status
+evidence. Later 242-test results and the owner's hosted confirmations are
+distinguished in the verification guide.
+
+Optional report builders use requirements-docs.txt. SDD generation runs with
+python scripts/generate_sdd.py. PD3 generation runs with
+python scripts/generate_pd3_report.py and needs LibreOffice for PDF export;
+--docx-only skips the exporter. Both write final files directly to docs/.
+Templates, fonts, screenshot originals and generation data are under
+scripts/report_assets/. Old drafts and superseded notes remain in Git history.

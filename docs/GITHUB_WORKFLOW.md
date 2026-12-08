@@ -1,75 +1,54 @@
-# GitHub workflow — owner-operated
+# GitHub and release workflow
 
-GitHub remains read-only for agent actions. Remote facts below were verified
-on 2026-12-01 in the Public repository
-[siiinbad/WeFiles-Jumao-as-JohnNimuel-G1](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1).
-The owner performed these pushes and merges; the agent did not change GitHub.
+Use the same public
+[repository](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1).
 
-Render deploys the **`main`** branch. `develop` is the integration branch;
-approved changes reach deployment through a release PR from `develop` into `main`.
+- `main` contains stable deployment code. Render deploys this branch.
+- `develop` integrates reviewed work.
+- Create work branches from the latest `origin/develop`: `fix/<issue>`,
+  `hardening/<area>`, `test/<area>` or `docs/<update>`.
+- Keep separate commits for distinct features, fixes and documentation updates.
+- Open work PRs into `develop`, wait for checks, then use **Create a merge commit**.
+- Release through a separate `develop` -> `main` PR. Keep merged branches.
+- Do not commit directly to `develop` or `main`.
 
-## Current original-feature restoration
+Pushes, PRs, merges, repository settings and deployment remain owner-operated.
+Agent GitHub access is read-only.
 
-The December 6 work is prepared on nine local work branches, with separate
-feature/fix/styling commits. Follow the [current PR order](ORIGINAL_FEATURE_PARITY.md#branches-and-owner-operated-pr-order)
-before releasing `develop` into `main`. The older checklist-follow-up instructions
-below describe the previous increment.
+## Current documentation PR order
 
-## Verified branch and PR evidence
+1. `docs/as-built-sdd` -> `develop`: SDD update and template formatting
+   (`5795eda`, `c089b79`).
+2. `docs/cleanup` -> `develop`: flat documentation folder, consolidated guides,
+   relocated report inputs and updated references.
+3. `develop` -> `main`: release after both work PRs pass checks and merge.
 
-| Work or release branch | Target | PR | Observed state |
-| --- | --- | --- | --- |
-| `fix/pd3-test-runner` | `develop` | [#5](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/5) | Merged |
-| `hardening/pd3-vault-integrity` | `develop` | [#6](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/6) | Merged |
-| `fix/pd3-cascade-cleanup` | `develop` | [#7](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/7) | Merged |
-| `test/pd3-regressions-report` | `develop` | [#8](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/8) | Merged |
-| `fix/render-storage-cleanup-limit` | `main` | [#10](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/10) | Merged |
-| `fix/admin-member-approval` | `develop` | [#11](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/11) | Merged |
-| `fix/admin-member-approval` | `main` | [#12](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/12) | Merged |
-| `main` | `develop` | [#13](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/13) | Closed without merge |
-| `main` | `develop` | [#14](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/14) | Merged |
-| `fix/wefiles-branding` | `develop` | [#15](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/15) | Merged |
-| `fix/sdd-core-completion` | `develop` | [#16](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/16) | Merged |
-| `develop` | `main` | [#9](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/9) | Merged |
-| `develop` | `main` | [#17](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/17) | Merged |
+Skip a PR already merged. The cleanup branch was created from `origin/develop`
+and advanced to the prerequisite SDD branch before its own changes, preserving
+those original commit IDs. No local integration merge or direct commit was
+made on `develop` or `main`.
 
-The PD3 minimum is met by work PRs #5-8 into `develop` and release PR #9
-from `develop` into `main`. Later feature/branding work also merged through
-#15/#16 and release #17. PRs #10 and #12 targeted `main` directly; record
-these workflow deviations rather than changing the historical targets.
-PR #13 was closed without merging; #14 reconciled `main` into `develop`.
-See the [captured read-only evidence](pd3/github-evidence.json).
-
-## Publish the checklist follow-up
-
-The author identifies the current follow-up as
-[PR #18(Current)](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/18).
-The read-only GitHub check returned 404 on 2026-12-01, so its creation and merge
-status are recorded as pending verification. This reference is not counted as
-a verified merged PR.
-
-The retained `fix/pd3-checklist` branch was created from the refreshed
-`origin/develop` after release #17. It contains the safe-error-page fix and
-updated evidence/report in separate local commits.
-
-From the folder containing `manage.py`, the owner runs:
+From the project folder, publish the cleanup branch:
 
 ```bash
-git push -u origin fix/pd3-checklist
+git switch docs/cleanup
+git push -u origin docs/cleanup
 ```
 
-1. Open a PR with base `develop`, compare `fix/pd3-checklist`.
-2. Wait for checks, review, and choose **Create a merge commit** to preserve the
-   separate feature/fix/documentation commits. Keep merged branches.
-3. Open a separate PR with base `main`, compare `develop`; review checks and
-   merge the release. The owner then deploys the latest `main` commit on Render.
-4. Record these new PR URLs in the final evidence when available. The already
-   merged PRs above do not publish this new follow-up automatically.
+Create a PR with **base develop, compare docs/cleanup**. Merge the SDD PR first
+so the cleanup PR shows only its changes. After the release PR merges, manually
+deploy the released main commit if deployment is needed.
 
-Keep `.env`, generated static/media, local tools and test database artifacts
-ignored. Demo credentials in the report refer only to the isolated local
-evidence instance, never hosted accounts. No direct local commits were made
-on `main`, and no work branches were deleted.
+## Checks and historical evidence
 
-The [SDD history](SDD_CORE_COMPLETION.md#separate-implementation-commits)
-lists the original individual feature/fix/UI commits.
+The Django workflow runs system checks, migration drift detection, the complete
+PostgreSQL test suite and static collection for PRs into develop and main.
+[Verification](VERIFICATION.md) identifies the recorded application baseline.
+
+The dated PD3 report retains its original branch evidence, recorded workflow
+deviations and `PR #18(Current)` label. Its historical "current" label does not
+identify today's newest PR. It records the required merged work/release PRs;
+local commits alone do not count as merged GitHub PRs.
+
+Keep .env, virtual environments, local uploads, generated static files and
+temporary database/browser artifacts ignored.
