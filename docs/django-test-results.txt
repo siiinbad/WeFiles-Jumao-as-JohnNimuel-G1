@@ -1,15 +1,15 @@
 Creating test database for alias 'default'...
-............................................................Private file deletion will be retried (OSError)
+................................................................................Private file deletion will be retried (OSError)
 ........Private file upload failed
 ................Private file deletion will be retried (OSError)
 .....................................A private download object was unavailable
-..................................................................Not Found: /missing/
+...................................................................Not Found: /missing/
 Not Found: /not-a-real-workspace-page/
-.................................................................
+.......................................................
 ----------------------------------------------------------------------
-Ran 252 tests in 12.580s
+Ran 263 tests in 12.145s
 
 OK
 Destroying test database for alias 'default'...
-Found 252 test(s).
+Found 263 test(s).
 System check identified no issues (0 silenced).

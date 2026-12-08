@@ -17,31 +17,31 @@ Agent GitHub access is read-only.
 
 ## Current PR order
 
-1. `docs/as-built-sdd` -> `develop`: SDD update and template formatting
-   (`5795eda`, `c089b79`).
-2. `docs/cleanup` -> `develop`: flat documentation folder, consolidated guides,
-   relocated report inputs and updated references.
-3. `fix/dashboard-recent-limit` -> `develop`: recent dashboard previews limited to three.
-4. `fix/verification-email-delivery` -> `develop`: honest delivery feedback, regression tests and SMTP setup.
-5. `develop` -> `main`: release after the work PRs pass checks and merge.
+The SDD, documentation cleanup, dashboard limit and earlier email-delivery PRs
+are already in develop. The new account workflow supersedes the email feature.
 
-Skip a PR already merged. The cleanup branch was created from `origin/develop`
-and advanced to the prerequisite SDD branch before its own changes, preserving
-those original commit IDs. No local integration merge or direct commit was
-made on `develop` or `main`.
+1. `docs/pd2-template` -> `develop`: the separately committed PD2 template report
+   (`30013f2`), if not yet published/merged. This is an independent docs branch.
+2. `fix/admin-managed-passwords` -> `develop`: removal of verification, Admin-only
+   password management, tests, current guides and updated SDD. Its feature and
+   documentation changes are separate commits.
+3. `develop` -> `main`: release after the work PRs pass checks and merge.
 
-From the project folder, publish the cleanup branch:
+Both work branches were created from origin/develop. No direct commit was made
+on develop or main. Keep merged branches. The owner pushes, creates and merges
+PRs; the agent has not published or deployed these changes.
+
+From the project folder, publish the account-workflow branch:
 
 ```bash
-git switch docs/cleanup
-git push -u origin docs/cleanup
+git switch fix/admin-managed-passwords
+git push -u origin fix/admin-managed-passwords
 ```
 
-Create a PR with **base develop, compare docs/cleanup**. Merge the SDD PR first
-so the cleanup PR shows only its changes. The two later fix branches also retain
-their predecessors; merge in the listed order. After the release PR merges,
-manually deploy the released main commit. Configure SMTP through the
-[email setup steps](RENDER_DEPLOYMENT.md#email-provider-setup) for real delivery.
+Create a PR with **base develop, compare fix/admin-managed-passwords**. After
+its checks pass and it merges, open the release PR into main and deploy the
+released main commit. Ensure the account migration completes before checking
+the new workflow. No SMTP setup is required.
 
 ## Checks and historical evidence
 

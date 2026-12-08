@@ -5,8 +5,8 @@ The existing app is https://we-files.onrender.com/. Use the same public
 Render deploys main; develop is the integration branch.
 
 The owner confirmed production variables, migrations, hosted accounts/sample
-data and upload/download on December 8, 2026. Verification-email delivery is
-currently open: no email provider has been configured.
+data and upload/download on December 8, 2026. The newer Admin-managed account
+workflow is tested locally and still needs the owner to release and deploy it.
 [Verification](VERIFICATION.md) separates those confirmations from public checks.
 For an existing service, check its settings rather than recreating cloud resources.
 
@@ -94,55 +94,36 @@ secret stable unless deliberately rotating it.
 | SUPABASE_S3_SECRET_ACCESS_KEY | Server-side S3 secret |
 | SUPABASE_STORAGE_BUCKET | Existing private bucket name |
 
-Configure SMTP through the supported EMAIL_* variables in .env.example for real
-verification/recovery delivery. Keep credentials in Render's environment.
-Do not copy local TEST_DATABASE_URL or config.test_settings into production.
+Account contact emails need no SMTP or email-provider configuration. Keep
+credentials in Render's environment. Do not copy local TEST_DATABASE_URL or
+config.test_settings into production.
 
 The app adds Render's provided hostname and HTTPS CSRF origin automatically.
 For a custom domain, add its hostname to ALLOWED_HOSTS and its full HTTPS origin
 to CSRF_TRUSTED_ORIGINS.
 
-### Email provider setup
+### Account approval and passwords
 
-This app uses Django Auth with Supabase PostgreSQL/Storage. Supabase Auth's
-built-in email service is not called by WeFiles. Configure the mail provider
-in Render's Environment, not only in Supabase Auth.
-[Supabase Auth SMTP documentation](https://supabase.com/docs/guides/auth/auth-smtp).
+This app uses Django Auth with Supabase PostgreSQL/Storage. New registrations
+provide a contact email and stay Pending until an Admin approves them.
+Email verification and self-service recovery are removed.
 
-[Render Free blocks ports 25, 465 and 587](https://render.com/docs/free).
-Use a provider with a supported alternative. Brevo supports port 2525 and a
-free plan with 300 daily sends; activation, sender verification and provider
-limits still apply.
-[Ports](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525),
-[free-plan limits](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan).
+An approved Admin opens **Manage accounts → Change password**, confirms their
+current Admin password, enters a valid new password twice and confirms the
+change. Existing sessions are revoked. The account's role, contact email and
+approval status stay unchanged. The Admin contacts the account holder manually
+using their stored email; the app sends no automatic email.
 
-1. Create the provider account and complete transactional-mail activation.
-2. Add and verify your sender address. Authenticate its domain where required;
-   a free Render subdomain does not give you control of sender DNS.
-3. Copy the SMTP login and generate an SMTP key. Use those values, not an API
-   key or the account password.
-4. Add these values in Render's Environment:
+No EMAIL_*, DEFAULT_FROM_EMAIL or SITE_URL variables are needed for this
+workflow. Previously configured values are unused and may be removed from
+Render's Environment. Supabase Auth SMTP settings do not control Django accounts.
 
-~~~dotenv
-EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=smtp-relay.brevo.com
-EMAIL_PORT=2525
-EMAIL_HOST_USER=YOUR_SMTP_LOGIN
-EMAIL_HOST_PASSWORD=YOUR_SMTP_KEY
-EMAIL_USE_TLS=True
-DEFAULT_FROM_EMAIL=WeFiles <YOUR_VERIFIED_SENDER_EMAIL>
-SITE_URL=https://we-files.onrender.com
-~~~
-
-5. Replace every placeholder, save and redeploy. Use Resend verification for
-   your own pending account; inspect inbox/spam and the provider's delivery logs.
-6. Confirm the link opens the hosted app and verification plus Admin approval
-   permit sign-in. Password recovery uses the same email settings.
-
-For local delivery, use the same SMTP settings with the local SITE_URL and
-restart Django. Without them, links appear only in the terminal.
-[SMTP setup](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP),
-[sender verification](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email).
+After the owner merges this work through develop into main, deploy main and
+confirm that start.sh applies accounts migration 0006. It retains current account
+emails, password hashes, approval states and files while removing verification
+metadata. Unconfirmed pending email changes are discarded. Verify registration,
+Admin approval, contact-email edits and Admin password changes on the hosted app;
+this local implementation does not establish hosted acceptance.
 
 ## 6. Deploy and apply migrations
 
@@ -164,7 +145,7 @@ coordinate a separate migration step before scaling to multiple instances.
 ## 7. Verify the live system
 
 Keep a working test account per role and sample files/data. Register through the
-Django app, verify email, and bootstrap the first Admin with the supported
+Django app and bootstrap the first Admin with the supported
 server command if needed:
 
 ~~~text
@@ -178,7 +159,7 @@ maintenance privileges. Never run automated tests against this database.
 Check these flows with disposable demonstration data:
 
 1. Public HTTPS, static CSS/JS/logo and custom 404; no hosting-platform login.
-2. Registration/email verification/Admin approval; Pending and deactivated users
+2. Registration/contact email/Admin approval; Pending and deactivated users
    are denied. Login/logout confirmation, role dashboards and own-profile edits.
 3. Create a private folder, upload a valid file, preview/download and compare
    bytes, edit metadata and confirm deletion.
