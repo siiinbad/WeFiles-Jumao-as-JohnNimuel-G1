@@ -9,10 +9,11 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
-from .forms import AccountAccessForm, AccountFilterForm, AuthenticationForm, ProfileForm, RegistrationForm
+from django.views.decorators.debug import sensitive_post_parameters
+from .forms import AccountAccessForm, AccountFilterForm, AdminPasswordForm, AuthenticationForm, ProfileForm, RegistrationForm
 from .models import User
 from .permissions import role_required
-from .services import change_account_access
+from .services import change_account_access, change_account_password
 from vault.selectors import DASHBOARD_RECENT_LIMIT, overview_for
 from workspace.models import ActivityLog
 from workspace.services import record_activity, storage_overview
@@ -192,6 +193,35 @@ def account_access(request, pk):
                 return redirect('accounts:dashboard')
             return redirect("accounts:account_list")
     return render(request, "accounts/account_access.html", {"account": account, "form": form, "protected": protected})
+
+
+@sensitive_post_parameters('admin_password', 'new_password1', 'new_password2')
+@login_required
+@role_required(User.Role.ADMIN)
+@require_http_methods(['GET', 'POST'])
+@rate_limit('admin-password', limit=10)
+def account_password(request, pk):
+    account = get_object_or_404(User, pk=pk)
+    if account.is_staff or account.is_superuser:
+        raise PermissionDenied
+    form = AdminPasswordForm(
+        account, request.POST if request.method == 'POST' else None, actor=request.user,
+        initial={'version': account.session_version},
+    )
+    if request.method == 'POST' and form.is_valid():
+        try:
+            account = change_account_password(
+                request.user, account.pk, password=form.cleaned_data['new_password1'],
+                admin_password=form.cleaned_data['admin_password'], version=form.cleaned_data['version'],
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            if account.pk == request.user.pk:
+                update_session_auth_hash(request, account)
+            messages.success(request, f"Password changed for {account.username}. Notify the account holder at {account.email} using your email service.")
+            return redirect('accounts:account_password', pk=account.pk)
+    return render(request, 'accounts/account_password.html', {'account': account, 'form': form})
 
 
 def forbidden(request, exception=None):

@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm as DjangoAuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm as DjangoAuthenticationForm, SetPasswordForm, UserCreationForm
 from .models import User
 from .avatars import AVATAR_CHOICES
 
@@ -51,6 +51,25 @@ class AccountAccessForm(forms.Form):
     )
     version = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
     confirm = forms.BooleanField(label="I confirm this account access change.")
+
+
+class AdminPasswordForm(SetPasswordForm):
+    admin_password = forms.CharField(
+        label="Your current Admin password", strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+    version = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    confirm = forms.BooleanField(label="I confirm this password change and will notify the account holder.")
+
+    def __init__(self, user, *args, actor, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        self.actor = actor
+
+    def clean_admin_password(self):
+        value = self.cleaned_data['admin_password']
+        if not self.actor.check_password(value):
+            raise forms.ValidationError("Your current Admin password did not match.")
+        return value
 
 
 class AccountFilterForm(forms.Form):

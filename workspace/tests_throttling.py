@@ -14,10 +14,10 @@ class ThrottleTests(TestCase):
         RateLimitBucket.objects.update(started_at=timezone.now() - timedelta(seconds=61))
         self.assertTrue(consume_limit('private-identity@example.test', 1, 60))
 
-    def test_password_reset_rejects_excess_posts_with_retry_guidance(self):
+    def test_registration_rejects_excess_posts_with_retry_guidance(self):
         for _ in range(5):
-            self.assertEqual(self.client.post('/accounts/password/reset/', {'email': 'none@example.test'}).status_code, 302)
-        response = self.client.post('/accounts/password/reset/', {'email': 'none@example.test'})
+            self.assertEqual(self.client.post('/accounts/register/', {'email': 'none@example.test'}).status_code, 200)
+        response = self.client.post('/accounts/register/', {'email': 'none@example.test'})
         self.assertEqual(response.status_code, 429)
         self.assertIn('Retry-After', response)
-        self.assertEqual(self.client.get('/accounts/password/reset/').status_code, 200)
+        self.assertEqual(self.client.get('/accounts/register/').status_code, 200)

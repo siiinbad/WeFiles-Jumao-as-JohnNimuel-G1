@@ -9,7 +9,7 @@ class WorkspaceUserAdmin(UserAdmin):
     list_filter = UserAdmin.list_filter + ("role", "account_status")
 
     # Keep account mutations on the guarded workspace form. Maintenance users
-    # remain inspectable here; bootstrap/password recovery use operator commands.
+    # remain inspectable here; maintenance password recovery uses operator commands.
     def has_add_permission(self, request):
         return False
 

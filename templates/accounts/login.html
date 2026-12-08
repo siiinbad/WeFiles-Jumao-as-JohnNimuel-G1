@@ -9,9 +9,7 @@
     <button class="btn btn-primary w-100" type="submit">Sign in {% icon 'arrow' %}</button>
     <p class="busy-label" role="status">Signing in...</p>
   </form>
-  <nav class="auth-help" aria-label="Sign-in help">
-    <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
-  </nav>
+  <p class="field-help">Forgot your password? Contact your workspace Admin. Keep your account email current so they can reach you.</p>
   <p class="auth-bottom">New to WeFiles? <a href="{% url 'accounts:register' %}">Create account</a></p>
 </section>
 {% endblock %}
