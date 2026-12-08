@@ -7,9 +7,9 @@ from vault.services import save_folder
 from workspace.services import send_message
 
 
-class VerificationServiceTests(TestCase):
-    def test_unverified_approved_account_cannot_bypass_views_with_service_calls(self):
-        user = User.objects.create_user('unverified', 'unverified@example.test', account_status='APPROVED', email_verification_required=True)
+class ApprovalServiceTests(TestCase):
+    def test_pending_account_cannot_bypass_views_with_service_calls(self):
+        user = User.objects.create_user('pending', 'pending@example.test')
         with self.assertRaises(PermissionDenied):
             save_folder(user, Folder(owner=user, name='Denied'))
         with self.assertRaises(PermissionDenied):

@@ -24,10 +24,10 @@ class DesktopChatWindowTests(TestCase):
             self.assertEqual(getattr(self.client, method)(self.url, self.payload()).status_code, 302)
         self.assertFalse(ChatMessage.objects.exists())
 
-    def test_unapproved_and_unverified_accounts_cannot_read_or_send(self):
-        for state, unverified in [('PENDING', False), ('REJECTED', False), ('INACTIVE', False), ('APPROVED', True)]:
-            with self.subTest(state=state, unverified=unverified):
-                User.objects.filter(pk=self.member.pk).update(account_status=state, is_active=state == 'APPROVED', email_verification_required=unverified)
+    def test_unapproved_accounts_cannot_read_or_send(self):
+        for state in ['PENDING', 'REJECTED', 'INACTIVE']:
+            with self.subTest(state=state):
+                User.objects.filter(pk=self.member.pk).update(account_status=state, is_active=state == 'APPROVED')
                 self.member.refresh_from_db()
                 self.client.force_login(self.member)
                 self.assertEqual(self.client.get(self.url).status_code, 302)

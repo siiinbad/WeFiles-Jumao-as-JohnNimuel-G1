@@ -28,47 +28,41 @@ Keep PostgreSQL running for later sessions. Do not recreate the database, .env
 or account each time. Local uploads go to the ignored private media directory.
 They are served only after Django authorization.
 
-New public registrations require email verification and Admin approval.
-Local verification/recovery emails appear in the Django console with local
-settings. Bootstrap an Admin from a registered account as described in the
-README. Django workspace Admin roles are separate from staff/superuser flags.
+New public registrations provide a contact email and require Admin approval.
+Bootstrap an Admin from a registered account as described in the README.
+Django workspace Admin roles are separate from staff/superuser flags.
 
-## Send verification emails to an inbox
+## Admin-managed accounts and passwords
 
-Supabase PostgreSQL and Storage do not send this app's verification messages.
-Accounts and confirmation tokens use Django Auth, not Supabase Auth.
-The default local console backend prints links in the Django terminal.
+Email is required, validated and unique. It remains a contact address and can
+also be used to sign in. WeFiles does not send verification or recovery emails;
+no SMTP provider or Supabase Auth configuration is needed.
 
-For real email, configure an SMTP provider and verify its sender. A compatible
-example is Brevo on port 2525. In the ignored local .env, enable:
+1. Register with a username, contact email and password. New Members stay Pending.
+2. An approved Admin opens **Manage accounts**, reviews the account and approves it.
+3. For password help, the user contacts their workspace Admin.
+4. The Admin selects **Change password** for that account, enters the new password
+   twice, confirms their own current Admin password and confirms the change.
+5. The Admin contacts the user manually at the email shown on the account.
+   WeFiles does not send that message or show stored passwords.
 
-~~~dotenv
-EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=smtp-relay.brevo.com
-EMAIL_PORT=2525
-EMAIL_HOST_USER=YOUR_SMTP_LOGIN
-EMAIL_HOST_PASSWORD=YOUR_SMTP_KEY
-EMAIL_USE_TLS=True
-DEFAULT_FROM_EMAIL=WeFiles <YOUR_VERIFIED_SENDER_EMAIL>
-SITE_URL=http://127.0.0.1:8000
-~~~
+A successful change signs out existing sessions. If an Admin changes their own
+password, their current session stays signed in. Changing a password never
+approves or reactivates an account. Profile contact-email edits take effect
+immediately and do not change role or approval.
 
-Replace placeholders privately; use the provider's SMTP key, not an API key.
-Restart Django after changing .env. Run Django's existing diagnostic command
-with an inbox you control:
+Maintenance staff/superuser passwords remain operator-managed. If the only
+Admin is locked out, the operator can run this against the intended app database:
 
 ~~~text
-python manage.py sendtestemail YOUR_OWN_EMAIL_ADDRESS
+python manage.py changepassword USERNAME
 ~~~
 
-For Render, enter the same SMTP values in its Environment settings and set
-SITE_URL=https://we-files.onrender.com. Save/redeploy there. Do not copy the local
-SITE_URL or enable production DEBUG. Then use Resend verification and inspect
-inbox/spam. SMTP acceptance is not proof of inbox delivery; inspect the
-provider's transactional logs for delivery/bounce status.
-
-See [Render email setup](RENDER_DEPLOYMENT.md#email-provider-setup) for the
-provider steps and hosting-port restrictions. Credentials stay out of Git/chat.
+Deploying this change requires `python manage.py migrate`. Migration 0006 removes
+verification metadata while preserving the current email, password hash,
+profile, approval status and files. An old unconfirmed pending email is discarded;
+users can edit their current contact email after sign-in. Old verification and
+self-service recovery URLs return the custom 404 page.
 
 ## Environment reference
 
@@ -90,7 +84,7 @@ provider steps and hosting-port restrictions. Credentials stay out of Git/chat.
 | TEST_DATABASE_URL | Optional separate disposable PostgreSQL test connection |
 | ALLOW_DISPOSABLE_SUPABASE_TESTS | yes only for an explicitly disposable Supabase test project |
 
-See .env.example for the supported SMTP email settings. Keep .env ignored.
+Keep .env ignored. Account contact emails require no mail-provider settings.
 Production refuses debug-only local storage. No SQLite fallback exists.
 
 ## Hosted PostgreSQL and private storage
@@ -136,7 +130,7 @@ python manage.py test --settings=config.test_settings --keepdb --parallel 1
 
 Set the variable through your shell or .env. This mode reuses and flushes that
 disposable project's tables. Never use the deployed application project.
-A passing PostgreSQL test does not prove S3/email delivery.
+A passing PostgreSQL test does not prove hosted S3 access.
 
 See [verification](VERIFICATION.md) for recorded results and repeatable
 acceptance checks. See [report generation](REPORT_GENERATION.md) for optional

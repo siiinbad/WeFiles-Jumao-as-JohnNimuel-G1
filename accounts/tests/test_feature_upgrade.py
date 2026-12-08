@@ -17,7 +17,6 @@ class FeatureUpgradeTests(TransactionTestCase):
             account = historical.objects.create(username='upgrade', email='upgrade@example.test', account_status='APPROVED', is_active=True, password=make_password('Upgrade-pass!374'))
             MigrationExecutor(connection).migrate(targets)
             user = User.objects.get(pk=account.pk)
-            self.assertFalse(user.email_verification_required)
             self.assertIn(user.avatar_icon, AVATAR_KEYS)
             self.assertTrue(self.client.login(username='upgrade', password='Upgrade-pass!374'))
         finally:

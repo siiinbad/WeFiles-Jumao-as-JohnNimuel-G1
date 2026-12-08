@@ -64,7 +64,7 @@ class AccountApprovalTests(TestCase):
                 self.assertIsNone(authenticate(username=self.pending.username, password=PASSWORD))
                 client = Client()
                 response = client.post(reverse("accounts:login"), {"username": "pending", "password": PASSWORD})
-                self.assertContains(response, "must also be approved and active")
+                self.assertContains(response, "must be approved and active")
                 self.assertNotIn("_auth_user_id", client.session)
                 self.pending.refresh_from_db()
                 client.force_login(self.pending)

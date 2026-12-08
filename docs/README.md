@@ -9,7 +9,7 @@ All submission documents and guides are directly in this folder.
 
 | Document | File | Snapshot |
 | --- | --- | --- |
-| Software Design Document | [SDD PDF](WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) | December 8, 2026; original template, implemented features/schema and cover links |
+| Software Design Document | [SDD PDF](WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) | December 8, 2026; revision 1.1, contact email/Admin-managed passwords, schema and cover links; account update awaiting release |
 | PD2 Implementation / Completion Report | [PDF](WeFiles-Jumao-as-JohnNimuel-G1-PD2.pdf), [Word copy](WeFiles-Jumao-as-JohnNimuel-G1-PD2.docx) | Supplied November 18, 2026 draft transferred into the completion-report template; missing evidence remains pending |
 | PD3 Hardening Report | [PDF](WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf), [Word copy](WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx) | December 1, 2026; nine sections and four genuine screenshots |
 | Project Progress Report | [Progress PDF](WeFiles-Jumao-as-JohnNimuel-G1_Progress.pdf) | Submitted standard/core feature implementation report |
@@ -33,9 +33,9 @@ location; the source log and screenshots are now under `scripts/report_assets/pd
 
 ## Supporting evidence
 
-- [Complete 252-test Django output](django-test-results.txt): latest local run, including mail-delivery regressions.
+- [Complete 263-test Django output](django-test-results.txt): latest local run, including Admin password/contact-email regressions.
 - [Theme/navigation JavaScript output](javascript-test-results.txt).
-- [Compact avatar browser results](browser-verification.json): four retained journeys, no reported errors.
+- [Account/compact avatar browser results](browser-verification.json): retained avatar journeys plus new Admin/contact-email layout checks, no reported JS errors.
 
 Duplicate placeholder reports and superseded implementation notes remain in Git
 history. The requested PD2 draft is retained in the supplied completion template.

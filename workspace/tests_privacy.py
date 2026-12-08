@@ -8,3 +8,5 @@ class PrivacyTests(SimpleTestCase):
         self.assertContains(response, 'Workspace operator')
         self.assertContains(response, '20 days')
         self.assertContains(response, '60 days')
+        self.assertContains(response, 'Contact your workspace Admin for password changes')
+        self.assertNotContains(response, 'confirm a new email')

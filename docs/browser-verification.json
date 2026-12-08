@@ -5,5 +5,16 @@
     "Gallery works in dark mode and fits 320px/390px mobile layouts without horizontal overflow",
     "Native disclosure, avatar selection and saving work without JavaScript"
   ],
-  "errors": []
+  "errors": [],
+  "admin_managed_passwords": {
+    "checked_on": "2026-12-08",
+    "environment": "Disposable local PostgreSQL and 127.0.0.1:8008, headless Brave",
+    "checks": [
+      "light: Admin password form renders at 1440/390/320px without body overflow; matching new-password fields, Admin reauthentication, contact email, CSRF and keyboard order checked; no password entered or changed in the browser.",
+      "dark: Admin password form renders at 1440/390/320px without body overflow; matching new-password fields, Admin reauthentication, contact email, CSRF and keyboard order checked; no password entered or changed in the browser.",
+      "Member profile shows Admin contact guidance; direct Admin password URL returns 403.",
+      "Public login/registration/status pages fit mobile, retain required contact email and contain no verification/recovery links."
+    ],
+    "errors": []
+  }
 }
