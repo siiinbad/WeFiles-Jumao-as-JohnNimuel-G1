@@ -394,7 +394,7 @@ def story():
              "Implemented / deployed"],
             [DATA["version"], DATA["date"], "Jumao-as, John Nimuel A.",
              "Replaced verification/recovery with Admin-managed passwords and contact email. Updated access rules, schema and local test evidence.",
-             "Tested / awaiting release"],
+             "Released"],
         ], [50, 94, 94, 164, CONTENT - 402], header_fill=None),
         p("TABLE OF CONTENTS", "toc_title"),
         p("Contents", "toc_label"),
@@ -411,7 +411,7 @@ def story():
         p("1.1 Project Overview", "h2"),
         p("WeFiles is a browser-based private file-sharing and group communication platform for "
           "small organizations, student groups and communities. This revised SDD describes the "
-          "implemented system and its existing deployment. The account update below awaits release. Approved Admins and Members organize files, "
+          "implemented and released system. Approved Admins and Members organize files, "
           "access explicitly shared content and participate in one persistent group conversation."),
         p("Django authenticates users and checks access on protected requests. Supabase PostgreSQL "
           "stores account, folder, file metadata, chat and audit records. File bytes are stored "
@@ -425,11 +425,11 @@ def story():
           "Storage. Stable deployment code comes from main. The responsive browser interface works "
           "on desktop, tablet and phone. Local setup uses native PostgreSQL and Django's development "
           "server; production uses Gunicorn and WhiteNoise."),
-        p(f'<b>Implementation Baseline:</b> local application commit {DATA["baseline"]} on '
-          f'{DATA["account_branch"]}, reviewed {DATA["date"]}. Admin-managed passwords and '
-          'contact-email registration are tested locally and await owner-operated PRs through '
-          'develop into main, migration and deployment. The public app remains on its existing '
-          'main deployment; this revision does not claim hosted acceptance of the account update.'),
+        p(f'<b>Released Baseline:</b> commit {DATA["baseline"]} on {DATA["account_branch"]}, '
+          f'reviewed {DATA["date"]}. PR #49 integrated the account update into develop; '
+          'PR #50 released it into main. The owner confirms Render deployment, migration '
+          'accounts.0006 and hosted Admin password changes. Public checks confirm HTTPS, '
+          'assets, protected redirects, health and custom 404.'),
         p("1.3 Problem Statement", "h2"),
         p("Small groups often use separate applications for files and communication. Scattered "
           "documents and unclear permissions make records difficult to find and maintain. A central "
@@ -520,14 +520,15 @@ def story():
           f'tests in {DATA["local_test_seconds"]} s on isolated native PostgreSQL, with no skips. '
           'Coverage includes contact email, approval, migration, Admin passwords, validation, CSRF, '
           'stale forms, session revocation and rollback. All 16 theme/navigation checks pass. '
-          f'<link href="{REPOSITORY}/actions/runs/47889304913" color="#0F4761">'
-          'Earlier 242-test CI evidence</link> predates this branch. Run python manage.py test '
+          f'<link href="{REPOSITORY}/actions/runs/48072334840" color="#0F4761">'
+          'Release CI</link> also passed 263 tests in 9.930 s, system checks, migration drift '
+          'and static collection. Run python manage.py test '
           'with isolated PostgreSQL.'),
-        p("<b>Hosted evidence, December 8, 2026:</b> Public HTTPS, login/registration, health, "
-          "static assets, protected redirects and custom 404 passed read-only checks. The owner "
-          "confirmed main deployment, production variables, migrations, role accounts, sample data "
-          "and upload/download. These checks predate the account update, which awaits release and "
-          "hosted acceptance. Private settings and hosted writes were not independently inspected."),
+        p("<b>Hosted evidence, December 8, 2026:</b> HTTPS, login/registration, health, assets, "
+          "protected redirects and custom 404 pass public checks. The owner confirms main "
+          "deployment, production settings, migration accounts.0006, role accounts/sample data, "
+          "upload/download and Admin password changes. Private settings and authenticated writes "
+          "were owner-confirmed rather than independently audited."),
         p("Schema and References", "h3"),
         p("Django migrations define the schema; run python manage.py migrate. Models/services: "
           "accounts/, vault/, workspace/. Configuration: config/, render.yaml, build.sh, start.sh. "
