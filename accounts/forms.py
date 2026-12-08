@@ -10,12 +10,12 @@ class AuthenticationForm(DjangoAuthenticationForm):
         # Give a recovery hint without revealing whether a username exists.
         return forms.ValidationError([
             *super().get_invalid_login_error().messages,
-            "Your account must also be approved and active to sign in. New accounts must verify their email. Contact a workspace Admin if needed.",
+            "Your account must be approved and active to sign in. Contact a workspace Admin for account or password help.",
         ], code="invalid_login")
 
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField(help_text="Use an email address you own.")
+    email = forms.EmailField(help_text="Your Admin uses this address to contact you about account access and password changes.")
 
     class Meta:
         model = User
@@ -38,8 +38,6 @@ class RegistrationForm(UserCreationForm):
         user.role = User.Role.MEMBER
         user.account_status = User.AccountStatus.PENDING
         user.is_active = False
-        user.email_verification_required = True
-        user.email_verified_at = None
         if commit:
             user.save()
         return user
@@ -87,6 +85,7 @@ class ProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['avatar_icon'].required = False
         self.fields['username'].required = False
+        self.fields['email'].help_text = "Keep this address current so your Admin can contact you about password changes."
 
     def clean_username(self):
         value = self.cleaned_data.get('username', '').strip() or self.instance.username

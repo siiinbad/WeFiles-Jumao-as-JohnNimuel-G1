@@ -17,7 +17,7 @@ def change_account_access(actor, account_id, *, role, account_status, version):
     ).order_by("pk")}
     current_actor = accounts.get(actor.pk)
     if (current_actor is None or not actor.is_authenticated or
-            not current_actor.is_active or not current_actor.email_confirmed or current_actor.account_status != User.AccountStatus.APPROVED or
+            not current_actor.is_active or current_actor.account_status != User.AccountStatus.APPROVED or
             current_actor.role != User.Role.ADMIN or
             current_actor.session_version != actor.session_version):
         raise PermissionDenied
@@ -25,7 +25,7 @@ def change_account_access(actor, account_id, *, role, account_status, version):
     if account.pk == current_actor.pk and account_status != account.account_status:
         raise ValidationError("You cannot change your own approval status. Ask another workspace Admin.")
     if account.role == 'admin' and (role != 'admin' or account_status != 'APPROVED'):
-        if not any(item.pk != account.pk and item.role == 'admin' and item.is_active and item.email_confirmed for item in accounts.values()):
+        if not any(item.pk != account.pk and item.role == 'admin' and item.is_active for item in accounts.values()):
             raise ValidationError('At least one approved Admin must remain.')
     if account.is_staff or account.is_superuser:
         raise ValidationError("This is a maintenance account. Its access is managed by the system operator.")

@@ -4,7 +4,6 @@ import uuid
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
-from django.utils import timezone
 from accounts.models import User
 from vault.models import Favorite, Folder, VaultFile
 from vault.services import save_folder, upload_file
@@ -28,7 +27,7 @@ class Command(BaseCommand):
         for username, role in [('demo-admin', 'admin'), ('demo-member', 'member'), ('demo-guest', 'member')]:
             user, created = User.objects.get_or_create(username=username, defaults={
                 'email': f'{username}@wefiles.example', 'role': role,
-                'account_status': 'APPROVED', 'is_active': True, 'email_verified_at': timezone.now(),
+                'account_status': 'APPROVED', 'is_active': True,
             })
             if created:
                 user.set_password(password)

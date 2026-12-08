@@ -19,7 +19,7 @@ def record_activity(actor, action, entity_type, entity_id="", description=""):
 
 def locked_actor(user, *, admin=False):
     current = User.objects.select_for_update().filter(pk=user.pk, is_active=True, account_status=User.AccountStatus.APPROVED).first()
-    if (current is None or not current.email_confirmed or current.role not in User.Role.values or
+    if (current is None or current.role not in User.Role.values or
             current.session_version != user.session_version or (admin and current.role != User.Role.ADMIN)):
         raise PermissionDenied
     return current

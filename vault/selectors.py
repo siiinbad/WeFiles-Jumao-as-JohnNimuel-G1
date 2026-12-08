@@ -56,7 +56,7 @@ def overview_for(user):
         "folder_count": visible_folders(user).count(),
         "recent_files": files[:DASHBOARD_RECENT_LIMIT],
         "recent_messages": ChatMessage.objects.select_related('sender').order_by('-pk')[:DASHBOARD_RECENT_LIMIT],
-        "approved_member_count": User.objects.filter(account_status='APPROVED', is_active=True).filter(Q(email_verification_required=False) | Q(email_verified_at__isnull=False)).count(),
+        "approved_member_count": User.objects.filter(account_status='APPROVED', is_active=True).count(),
         "saved_count": files.filter(is_saved=True).count(),
     }
 
