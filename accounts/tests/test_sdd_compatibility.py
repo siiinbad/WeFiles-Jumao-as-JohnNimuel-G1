@@ -60,12 +60,11 @@ class SDDCompatibilityTests(TestCase):
             User.objects.filter(pk=self.member.pk).update(session_version=F('session_version') + 1)
         self.assert_access_blocked(revoke)
 
-    def test_unapproved_and_unverified_accounts_cannot_use_restored_features(self):
-        for status, unverified in [('PENDING', False), ('REJECTED', False), ('INACTIVE', False), ('APPROVED', True)]:
-            with self.subTest(status=status, unverified=unverified):
+    def test_unapproved_accounts_cannot_use_restored_features(self):
+        for status in ['PENDING', 'REJECTED', 'INACTIVE']:
+            with self.subTest(status=status):
                 User.objects.filter(pk=self.member.pk).update(
                     account_status=status, is_active=status == 'APPROVED',
-                    email_verification_required=unverified, email_verified_at=None,
                 )
                 self.assert_access_blocked(lambda client: None)
 

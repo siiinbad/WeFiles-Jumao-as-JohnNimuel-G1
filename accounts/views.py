@@ -9,11 +9,11 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
-from .forms import AccountAccessForm, AccountFilterForm, AuthenticationForm, ProfileForm, RegistrationForm
+from django.views.decorators.debug import sensitive_post_parameters
+from .forms import AccountAccessForm, AccountFilterForm, AdminPasswordForm, AuthenticationForm, ProfileForm, RegistrationForm
 from .models import User
 from .permissions import role_required
-from .services import change_account_access
-from .verification import send_verification, verification_delivery_hint
+from .services import change_account_access, change_account_password
 from vault.selectors import DASHBOARD_RECENT_LIMIT, overview_for
 from workspace.models import ActivityLog
 from workspace.services import record_activity, storage_overview
@@ -41,10 +41,7 @@ def register(request):
         except IntegrityError:
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:
-            if send_verification(account):
-                messages.success(request, "Your account has been created. " + verification_delivery_hint() + " New accounts also need Admin approval.")
-            else:
-                messages.warning(request, "Account created, but verification email could not be sent. Use Resend verification or contact the workspace operator.")
+            messages.success(request, "Your account has been created and is waiting for Admin approval.")
             return redirect("accounts:registered")
     return render(request, "accounts/register.html", {"form": form})
 
@@ -132,7 +129,6 @@ def admin_dashboard(request):
 @role_required(User.Role.ADMIN, User.Role.MEMBER)
 @require_http_methods(["GET", "POST"])
 def profile(request):
-    current_email = request.user.email
     form = ProfileForm(
         request.POST if request.method == "POST" else None,
         instance=request.user,
@@ -141,19 +137,11 @@ def profile(request):
         try:
             with transaction.atomic():
                 account = form.save(commit=False)
-                email_changed = account.email != current_email
-                if email_changed:
-                    account.pending_email, account.email = account.email, current_email
-                account.save(update_fields=["first_name", "last_name", "email", "pending_email", "avatar_icon", "display_name", "username"])
+                account.save(update_fields=["first_name", "last_name", "email", "avatar_icon", "display_name", "username"])
                 record_activity(request.user, ActivityLog.Action.PROFILE, "user", request.user.pk)
         except IntegrityError:
             form.add_error("email", "This email address was just registered. Choose another.")
         else:
-            if email_changed:
-                if send_verification(account):
-                    messages.info(request, "Confirm your new email. " + verification_delivery_hint() + " Your current email remains active until confirmation.")
-                else:
-                    messages.warning(request, "Your current email is unchanged. Verification delivery failed; try Resend verification.")
             messages.success(request, "Your profile has been updated.")
             return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {"form": form})
@@ -205,6 +193,35 @@ def account_access(request, pk):
                 return redirect('accounts:dashboard')
             return redirect("accounts:account_list")
     return render(request, "accounts/account_access.html", {"account": account, "form": form, "protected": protected})
+
+
+@sensitive_post_parameters('admin_password', 'new_password1', 'new_password2')
+@login_required
+@role_required(User.Role.ADMIN)
+@require_http_methods(['GET', 'POST'])
+@rate_limit('admin-password', limit=10)
+def account_password(request, pk):
+    account = get_object_or_404(User, pk=pk)
+    if account.is_staff or account.is_superuser:
+        raise PermissionDenied
+    form = AdminPasswordForm(
+        account, request.POST if request.method == 'POST' else None, actor=request.user,
+        initial={'version': account.session_version},
+    )
+    if request.method == 'POST' and form.is_valid():
+        try:
+            account = change_account_password(
+                request.user, account.pk, password=form.cleaned_data['new_password1'],
+                admin_password=form.cleaned_data['admin_password'], version=form.cleaned_data['version'],
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            if account.pk == request.user.pk:
+                update_session_auth_hash(request, account)
+            messages.success(request, f"Password changed for {account.username}. Notify the account holder at {account.email} using your email service.")
+            return redirect('accounts:account_password', pk=account.pk)
+    return render(request, 'accounts/account_password.html', {'account': account, 'form': form})
 
 
 def forbidden(request, exception=None):

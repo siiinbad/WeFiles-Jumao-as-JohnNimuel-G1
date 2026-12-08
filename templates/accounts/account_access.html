@@ -9,6 +9,7 @@
     {% if form.non_field_errors %}<div class="notice notice-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     <a class="btn btn-outline-secondary" href="{% url 'accounts:account_list' %}">Back to accounts</a>
   {% else %}
+    <p><a class="btn btn-outline-secondary" href="{% url 'accounts:account_password' account.pk %}">Change password</a></p>
     <p>Choose Approved to approve or reactivate this account, Rejected to decline registration, or Inactive to deactivate access. Pending keeps registration on hold. A role change applies when the account is Approved.</p>
     <p class="field-help">Saving signs this user out of existing sessions. Their files and folders are retained. An Admin can manage files and other accounts across the workspace.</p>
     <form method="post" data-busy>{% csrf_token %}{% include 'components/form.html' %}

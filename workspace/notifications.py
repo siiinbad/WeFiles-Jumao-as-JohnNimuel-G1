@@ -19,8 +19,7 @@ def notify(user, kind, text, destination=''):
 
 def notify_registration(account):
     for admin in User.objects.filter(role='admin', account_status='APPROVED', is_active=True):
-        if admin.email_confirmed:
-            notify(admin, 'registration', 'A new member is waiting for approval.', reverse('accounts:account_access', args=[account.pk]))
+        notify(admin, 'registration', 'A new member is waiting for approval.', reverse('accounts:account_access', args=[account.pk]))
 
 
 @login_required

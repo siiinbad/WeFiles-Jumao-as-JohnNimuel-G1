@@ -10,7 +10,7 @@ setup/deployment guidance and dated verification evidence.
 
 ## Original WeFiles feature restoration
 
-The submission now includes email verification/resend, password recovery/change,
+The submission includes Admin-managed password changes, contact email,
 email or username sign-in, display names, 30 portrait avatars, editable usernames,
 confirmed account deletion, member search/filters, safe Admin self-role changes,
 saved files, filtered CSV export, folder pagination, notifications/unread counts,
@@ -38,7 +38,7 @@ portrait gallery; **Hide avatars** closes it. Choose a portrait and use
 
 The updated [SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) describes the
 implemented features and database schema. The recorded application suite passes
-**252 Django tests** in the local work tree; theme/navigation checks and dated hosted/browser evidence
+**263 Django tests** in the local work tree; theme/navigation checks and dated hosted/browser evidence
 are in [verification](docs/VERIFICATION.md).
 
 ## Core features
@@ -74,18 +74,20 @@ Django applies sharing permissions without public links. Local filesystem storag
 is allowed only in debug mode. There is no SQLite fallback.
 
 Registration, login/POST logout, Admin/Member dashboards and own profile editing
-remain included. New registrations must verify their email and are **Pending**
+remain included. New registrations provide a contact email and start as **Pending**
 Members until an Admin approves them through **Manage accounts**
-(`/accounts/manage/`). Local verification links appear in the Django terminal.
-Production verification and password recovery require configured email delivery.
-Role/status changes revoke
-sessions and retain files. Members cannot change access fields. Workspace Admin
+(`/accounts/manage/`). Email verification and self-service password recovery are
+removed. Admins use **Change password** beside an account, confirm their own
+current password and set a validated new password twice. Existing sessions are
+revoked; the Admin contacts the user manually at the stored email. WeFiles sends
+no automatic account email and needs no SMTP provider. Password changes preserve
+role/approval; role/status changes revoke sessions and retain files. Members cannot change access fields. Workspace Admin
 roles remain separate from Django maintenance staff permissions.
 
 The interface uses the supplied WeFiles SVG, a white light header, pale
 logo-green sidebar, neutral charcoal dark mode and responsive navigation.
 The [SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) maps all 15 core features
-and 22 business rules, including limits, schema constraints and future work.
+and 23 business rules, including limits, schema constraints and future work.
 
 ## Local setup (Windows, Linux, or macOS)
 
@@ -450,6 +452,9 @@ The flat docs/ folder contains:
 
 - The [updated SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf), using the supplied
   template with deployment/repository cover links, implemented schema and future work.
+- The [PD2 PDF](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD2.pdf) and
+  [editable Word copy](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD2.docx), transferring
+  the supplied November 18 draft into the completion template with pending evidence retained.
 - The [PD3 PDF](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf) and
   [editable Word copy](docs/WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx), retaining
   all nine sections and four genuine screenshots from the December 1 snapshot.
@@ -459,12 +464,13 @@ The flat docs/ folder contains:
   and [report generation](docs/REPORT_GENERATION.md).
 
 The dated PD3 report records 182 passing tests and its then-current PR/status
-evidence. Later test results and current hosted/email-setup status are
+evidence. Later test results and current hosted/account-release status are
 distinguished in the verification guide.
 
 Optional report builders use requirements-docs.txt. SDD generation runs with
-python scripts/generate_sdd.py. PD3 generation runs with
-python scripts/generate_pd3_report.py and needs LibreOffice for PDF export;
---docx-only skips the exporter. Both write final files directly to docs/.
+python scripts/generate_sdd.py. PD2/PD3 generation runs with
+python scripts/generate_pd2_report.py or python scripts/generate_pd3_report.py
+and needs LibreOffice for PDF export; --docx-only skips the exporter.
+All builders write final files directly to docs/.
 Templates, fonts, screenshot originals and generation data are under
 scripts/report_assets/. Old drafts and superseded notes remain in Git history.

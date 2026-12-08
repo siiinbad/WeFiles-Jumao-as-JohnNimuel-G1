@@ -31,13 +31,16 @@ four-column rules/dictionary, bordered tables, crow's foot diagrams and checklis
 Its proposed-system heading is retained from the template; the text explicitly
 describes the implemented system. Cover numbering is omitted.
 
-Source data covers 15 features, 22 rules and 79 actual fields in 11 tables.
+Revision 1.1 covers 15 features, 23 rules and 76 actual fields in 11 tables.
+The Admin-managed account workflow is implemented/tested locally and awaiting
+the owner's release; the cover, revision history and baseline distinguish it
+from the existing deployed app.
 Session-user binding is a payload association, not a ForeignKey. Check the fixed
 application baseline and evidence dates before editing.
 
 The SDD retains its 242-test baseline log as
-scripts/report_assets/sdd/django-test-results-20261207.txt. The latest local
-252-test output is docs/django-test-results.txt; these are distinct snapshots.
+scripts/report_assets/sdd/django-test-results-20261207.txt. The current account-update
+263-test output is docs/django-test-results.txt; these are distinct snapshots.
 
 The banner comes from the original cover. Full Play fonts are from Google's
 official repository:
@@ -45,6 +48,45 @@ official repository:
 [bold](https://github.com/google/fonts/blob/main/ofl/play/Play-Bold.ttf).
 Their SIL Open Font License is retained in scripts/report_assets/sdd/OFL.txt.
 Full fonts cover characters missing from the original PDF's font subsets.
+
+## PD2 Implementation / Completion Report
+
+```text
+python scripts/generate_pd2_report.py
+```
+
+Outputs: docs/WeFiles-Jumao-as-JohnNimuel-G1-PD2.pdf and its editable DOCX.
+PDF export needs LibreOffice. The builder accepts `--soffice /path/to/soffice`,
+`--docx-only` and `--output-dir /tmp/pd2-check`.
+
+Inputs under scripts/report_assets/pd2/:
+
+- `source-report.pdf`: the supplied WeFiles-Jumao-as-JohnNimuel-G1-PD2.pdf,
+  the November 18, 2026 draft. SHA-256:
+  `ecd08ab25ae462fe5738e392f380b268cebad869cd81cd02150076ed88f4bf6f`.
+- `supplied-template.pdf`: the supplied PD-Completion-Report-Template.docx.pdf.
+  SHA-256: `c59a4017d0a24bd5774bc7169c645bc14a04cca503939400b868a9384d7efef1`.
+- `PD-Completion-Report-Template.docx`: the editable template recovered from
+  `051fde2^:docs/PD-Completion-Report-Template.docx` and visually compared
+  against all three supplied template pages. SHA-256:
+  `3d0daa46140faf6bf73c9d4711e46e04c14953287d00e12f4b0a777c1ef47cfb`.
+- `report-data.json`: transferred content and documented normalizations.
+
+The builder checks all three source hashes, retains all six sections and eleven
+tables, and preserves the native styles, numbering, table widths, US long paper
+size and page-number footer. Table headers repeat across pages; rows stay whole.
+The retained course line also appears in the source report. The full report
+fills four pages. Editable Word output is not resaved through LibreOffice.
+Word retains the template's Arial typography. This Linux PDF export embeds
+Liberation Sans, the installed Arial-compatible substitute; all four rendered
+pages were inspected for wrapping, table continuity and clipping.
+
+The supplied report has no screenshot images or working account credentials.
+Those fields and the submission date remain pending; the declaration remains
+unsigned. Confirmed student/section details and canonical repository/PR URLs
+replace the old placeholders and repository name. Other statuses describe the
+historical PD2 draft, including its local-setup branch description, rather than
+the current deployment or setup procedure. The Downloads originals are unchanged.
 
 ## PD3 Hardening Report
 
@@ -78,5 +120,5 @@ into a temporary directory where supported. Render and inspect every page,
 cover links, numbering, table continuations, diagrams and screenshots.
 Do not invent results or replace historical evidence with unverified claims.
 
-The progress PDF remains as submitted. Obsolete PD2 drafts, their generator,
-duplicate reports and superseded notes remain available in Git history.
+The progress PDF remains as submitted. Earlier PD2 generators, duplicate
+reports and superseded notes remain available in Git history.

@@ -21,12 +21,12 @@
 <section class="panel" aria-label="Workspace accounts">
   <div class="section-heading"><h2>Accounts <span class="count-pill">{{ page_obj.paginator.count }}</span></h2></div>
   <div class="file-table-wrap"><table class="file-table account-table">
-    <thead><tr><th scope="col">Account</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Access</th></tr></thead>
+    <thead><tr><th scope="col">Account</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
     <tbody>{% for account in page_obj %}<tr>
       <th scope="row"><strong>{{ account.username }}</strong>{% if account.pk == user.pk %}<small class="field-help"> (you)</small>{% endif %}</th>
       <td>{{ account.email }}</td><td>{{ account.get_role_display }}</td>
       <td><span class="status-badge status-{{ account.account_status|lower }}">{{ account.get_account_status_display }}</span></td>
-      <td><a class="btn btn-outline-secondary" href="{% url 'accounts:account_access' account.pk %}" aria-label="Review access for {{ account.username }}">Review access</a></td>
+      <td><div class="form-actions"><a class="btn btn-outline-secondary" href="{% url 'accounts:account_access' account.pk %}" aria-label="Review access for {{ account.username }}">Review access</a>{% if not account.is_staff and not account.is_superuser %}<a class="btn btn-outline-secondary" href="{% url 'accounts:account_password' account.pk %}" aria-label="Change password for {{ account.username }}">Change password</a>{% endif %}</div></td>
     </tr>{% empty %}<tr><td colspan="5">No accounts to review.</td></tr>{% endfor %}</tbody>
   </table></div>
   <nav class="pagination-bar" aria-label="Account pages"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a class="btn btn-outline-secondary" href="?{{ filters }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn-outline-secondary" href="?{{ filters }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}</div></nav>

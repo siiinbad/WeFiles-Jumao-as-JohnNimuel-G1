@@ -152,9 +152,9 @@ class Cover(Flowable):
         self.link(c, "GitHub Repository Link:", REPOSITORY, 571, 586)
         c.setFillColor(INK)
         c.setFont("SDD", 16)
-        c.drawString(MARGIN, HEIGHT - 624, "Version: 1.0")
+        c.drawString(MARGIN, HEIGHT - 624, "Version: " + DATA["version"])
         c.drawString(MARGIN, HEIGHT - 647, "Date: " + DATA["date"])
-        c.drawString(MARGIN, HEIGHT - 670, "Status: Implemented and deployed")
+        c.drawString(MARGIN, HEIGHT - 670, "Status: " + DATA["release_status"])
         c.restoreState()
 
     def link(self, canvas, label, url, label_top, url_top):
@@ -293,7 +293,7 @@ class ERD(Flowable):
 
 
 ENTITY_DESCRIPTIONS = {
-    "users": "Django Admin/Member accounts with approval, email verification and profile information.",
+    "users": "Django Admin/Member accounts with approval, contact email and profile information.",
     "sessions": "Framework login session payload and expiry. User binding is in the payload, not a ForeignKey.",
     "folders": "Owned private/shared directories, with an optional parent and consistent sharing within a hierarchy.",
     "files": "File metadata and private Supabase Storage object key; exactly one folder and uploader.",
@@ -310,8 +310,11 @@ TABLE_NOTES = {
     "accounts_user": (
         "Additional DB constraints: case-insensitive unique username/email; valid role, status and "
         "portrait; is_active is true exactly when account_status is APPROVED. Public registration "
-        "always creates an inactive Pending Member and requires email verification. Trusted legacy "
-        "accounts retain the verification flag's compatibility behavior. Profile forms exclude "
+        "always creates an inactive Pending Member with a required contact email. Valid profile "
+        "email edits take effect immediately; no verification fields or automatic account emails "
+        "remain. Only an approved Admin changes passwords after re-authentication, confirmation "
+        "and server validation; the hash, session version and audit entry save atomically. Admins "
+        "contact users manually at the stored email. Maintenance targets are operator-only. Profile forms exclude "
         "role, approval and maintenance privileges. Django supplies the groups/permissions M2M "
         "tables and auth/contenttypes/admin/migration infrastructure."
     ),
@@ -370,7 +373,7 @@ TABLE_NOTES = {
     ),
     "workspace_ratelimitbucket": (
         "Key is a scoped keyed-HMAC digest. Counters are updated atomically under a row lock. "
-        "Account, recovery and verification flows apply request limits; chat separately enforces "
+        "Registration, login and Admin password forms apply request limits; chat separately enforces "
         "30 new messages per minute per sender. Retention commands support operational cleanup."
     ),
 }
@@ -389,6 +392,9 @@ def story():
             ["1.0", DATA["date"], "Jumao-as, John Nimuel A.",
              "Updated to the deployed system using the original SDD template. Added cover links, actual schema and future-work boundaries.",
              "Implemented / deployed"],
+            [DATA["version"], DATA["date"], "Jumao-as, John Nimuel A.",
+             "Replaced verification/recovery with Admin-managed passwords and contact email. Updated access rules, schema and local test evidence.",
+             "Tested / awaiting release"],
         ], [50, 94, 94, 164, CONTENT - 402], header_fill=None),
         p("TABLE OF CONTENTS", "toc_title"),
         p("Contents", "toc_label"),
@@ -405,7 +411,7 @@ def story():
         p("1.1 Project Overview", "h2"),
         p("WeFiles is a browser-based private file-sharing and group communication platform for "
           "small organizations, student groups and communities. This revised SDD describes the "
-          "system actually implemented and deployed. Approved Admins and Members organize files, "
+          "implemented system and its existing deployment. The account update below awaits release. Approved Admins and Members organize files, "
           "access explicitly shared content and participate in one persistent group conversation."),
         p("Django authenticates users and checks access on protected requests. Supabase PostgreSQL "
           "stores account, folder, file metadata, chat and audit records. File bytes are stored "
@@ -419,10 +425,11 @@ def story():
           "Storage. Stable deployment code comes from main. The responsive browser interface works "
           "on desktop, tablet and phone. Local setup uses native PostgreSQL and Django's development "
           "server; production uses Gunicorn and WhiteNoise."),
-        p(f'<b>Implementation Baseline:</b> main commit {DATA["baseline"]} (PR 43), reviewed '
-          f'{DATA["date"]}. Its application tree matches tested develop commit b3c4ff2. '
-          f'<link href="{REPOSITORY}/tree/{DATA["baseline"]}" color="#0F4761">'
-          'Reviewed application source</link>.'),
+        p(f'<b>Implementation Baseline:</b> local application commit {DATA["baseline"]} on '
+          f'{DATA["account_branch"]}, reviewed {DATA["date"]}. Admin-managed passwords and '
+          'contact-email registration are tested locally and await owner-operated PRs through '
+          'develop into main, migration and deployment. The public app remains on its existing '
+          'main deployment; this revision does not claim hosted acceptance of the account update.'),
         p("1.3 Problem Statement", "h2"),
         p("Small groups often use separate applications for files and communication. Scattered "
           "documents and unclear permissions make records difficult to find and maintain. A central "
@@ -439,7 +446,7 @@ def story():
           "queue and failed uploads attempt compensating cleanup."),
         p("1.5 Objectives", "h2"),
         *items([
-            "Provide registration, email verification, login/logout, role dashboards and own-profile management.",
+            "Provide contact-email registration, Admin approval, Admin-managed passwords, login/logout, role dashboards and own-profile management.",
             "Enforce Admin/Member permissions in views and services, including ownership and explicit sharing.",
             "Require one folder per upload and preserve original metadata while supporting search, preview, download and deletion.",
             "Validate file size, folder hierarchy and workspace quota; prevent invalid records and unsafe account changes.",
@@ -451,9 +458,9 @@ def story():
         p("Included Features:", "h3"),
         p("User Accounts and Access Control", "h3"),
         *items([
-            "Registration as a Pending Member; email verification/resend and independent Admin approval.",
-            "Username/email login, confirmed POST logout, password recovery/change and expiring revocable sessions.",
-            "Own profile, display name, 30 built-in portrait choices and verified email changes.",
+            "Registration with a required contact email as a Pending Member; Admin approval enables sign-in.",
+            "Username/email login, confirmed POST logout, Admin-only password changes and expiring revocable sessions.",
+            "Own profile, display name, 30 built-in portrait choices and immediately saved, validated contact-email changes.",
             "Admin account status/role controls; guarded account erasure or deactivation when chat history is retained.",
         ]),
         p("File Storage and Organization", "h3"),
@@ -482,6 +489,7 @@ def story():
             "Private one-to-one chat, voice/video calls and simultaneous document editing.",
             "Multiple tenants, native mobile/desktop applications and automatic folder/cloud synchronization.",
             "Built-in antivirus scanning; upload MIME metadata is not a general MIME allowlist or malware scan.",
+            "Automatic verification/recovery emails and self-service password changes. Admins communicate password changes manually using the stored contact email.",
         ]),
         KeepTogether([
         p("Future Work (not built in this version):", "h3"),
@@ -493,7 +501,8 @@ def story():
         ]),
         p("1.7 Limitations", "h2"),
         *items([
-            "One workspace and one group conversation; approved, active access is required. New public accounts also need email verification.",
+            "One workspace and one group conversation; approved, active access is required. Contact email is required without email verification.",
+            "Password changes require an approved Admin's current password, strong matching new passwords and explicit confirmation. Members contact their Admin; maintenance accounts and a locked-out sole Admin need operator assistance.",
             "Uploads must contain data and fit the configured 1-50 MiB maximum. Optional workspace quota counts metadata bytes; provider storage limits also apply.",
             "Folder nesting is limited to 12 parent levels. Child owner/visibility must match the parent; only empty folders without children can change sharing.",
             "Supported image previews are validated PNG/JPEG/GIF/WebP up to 10 MiB and 25 million pixels. TXT/MD/CSV/LOG/JSON previews show at most 64 KiB as escaped text; other formats use download.",
@@ -501,38 +510,38 @@ def story():
             "Accounts with protected chat history cannot be erased. Admin deactivation retains sender attribution. Last-Admin and maintenance-account safeguards also apply.",
             "Provider availability, backup retention, maintenance scheduling and keeping the service online until grades are released remain the owner's responsibility. Free-tier cold starts can delay initial loading.",
         ]),
-        p("<b>Production controls:</b> DJANGO_DEBUG=False; secret/database/storage/email credentials "
+        p("<b>Production controls:</b> DJANGO_DEBUG=False; secret/database/storage credentials "
           "in hosting environment variables; .env ignored by Git. ALLOWED_HOSTS and trusted CSRF "
           "origins cover the deployment domain, with Render hostname support. HTTPS redirects, secure "
           "cookies, HSTS and CSRF apply. build.sh runs checks/collectstatic; start.sh applies migrations, "
           "processes cleanup jobs and starts Gunicorn. The database is hosted PostgreSQL, not SQLite. "
-          "The app's authentication is Django Auth, not Supabase Auth."),
-        p("<b>Verification:</b> The committed local snapshot passed 242 Django tests in 12.158 s. "
+          "The app uses Django Auth with no SMTP provider or automatic account email."),
+        p(f'<b>Verification:</b> This account update passed all {DATA["local_test_count"]} Django '
+          f'tests in {DATA["local_test_seconds"]} s on isolated native PostgreSQL, with no skips. '
+          'Coverage includes contact email, approval, migration, Admin passwords, validation, CSRF, '
+          'stale forms, session revocation and rollback. All 16 theme/navigation checks pass. '
           f'<link href="{REPOSITORY}/actions/runs/47889304913" color="#0F4761">'
-          "The current GitHub CI run</link> passed 242 tests in 6.903 s plus system, migration-drift "
-          "and static collection checks. This documentation revision does not claim a fresh local "
-          "database test run. Repeat the suite with python manage.py test using the README's isolated "
-          "PostgreSQL test setup."),
+          'Earlier 242-test CI evidence</link> predates this branch. Run python manage.py test '
+          'with isolated PostgreSQL.'),
         p("<b>Hosted evidence, December 8, 2026:</b> Public HTTPS, login/registration, health, "
-          "static assets, login redirects and the custom 404 passed read-only checks. The owner "
-          "confirmed main deployment, production variables, successful migrations, working Admin/Member "
-          "test accounts with sample data and hosted upload/download. Verification-email delivery "
-          "is currently open: no mail provider is configured. Private settings and hosted writes "
-          "were not independently inspected."),
+          "static assets, protected redirects and custom 404 passed read-only checks. The owner "
+          "confirmed main deployment, production variables, migrations, role accounts, sample data "
+          "and upload/download. These checks predate the account update, which awaits release and "
+          "hosted acceptance. Private settings and hosted writes were not independently inspected."),
         p("Schema and References", "h3"),
-        p("Django migrations are the schema source of truth. Apply them with python manage.py migrate. "
-          "Model/service sources are accounts/, vault/ and workspace/; deployment sources are "
-          "config/settings.py, config/environment.py, render.yaml, build.sh and start.sh. "
-          "README.md supplies local/test setup; docs/RENDER_DEPLOYMENT.md supplies deployment steps. "
-          "The dated test log is scripts/report_assets/sdd/django-test-results-20261207.txt.", "small"),
+        p("Django migrations define the schema; run python manage.py migrate. Models/services: "
+          "accounts/, vault/, workspace/. Configuration: config/, render.yaml, build.sh, start.sh. "
+          "README.md and docs/RENDER_DEPLOYMENT.md give setup/release steps. "
+          f'Current test output: {DATA["local_test_log"]}; the earlier dated log remains in '
+          'scripts/report_assets/sdd/.', "small"),
         PageBreak(),
         heading("2.0 FEATURE LIST", "features"),
         p("2.1 Feature List (MoSCoW)", "h2"),
         p("MUST HAVE", "h2"),
         *items([
-            "<b>User Registration and Authentication</b> - Implemented registration, verification, login, recovery and confirmed logout.",
+            "<b>User Registration and Authentication</b> - Implemented contact-email registration, approval-only sign-in, Admin password management and confirmed logout.",
             "<b>Account Approval and Role Management</b> - Implemented Admin approval/status decisions and guarded Admin/Member access.",
-            "<b>Profile Management</b> - Implemented own-profile editing, portraits and verified email changes.",
+            "<b>Profile Management</b> - Implemented own-profile editing, portraits and immediate contact-email updates.",
             "<b>File and Folder Management</b> - Implemented upload, metadata editing/moving, download and confirmed deletion within folders.",
             "<b>Search and Filtering</b> - Implemented visibility-scoped filters, sorting, pagination, saved files and CSV inventory.",
             "<b>Group Chat</b> - Implemented one persistent polling-based conversation and desktop floating window.",
@@ -562,7 +571,7 @@ def story():
         PageBreak(),
         p("2.2 Feature Descriptions", "h2"),
         p("Table aliases below map to the actual Django table names in Section 4.2. Every "
-          "protected feature requires an approved active account and applicable email verification.",
+          "protected feature requires an approved active account. Stored emails support Admin contact; they are not verification gates.",
           "small"),
         table(["ID", "Feature", "Description", "User", "Tables Used"], feature_rows(),
               [35, 79, 203, 53, CONTENT - 370]),
@@ -652,7 +661,7 @@ def story():
             [Checkmark(), "Section 1.0 covers the actual system, problem, solution, objectives, scope and limitations."],
             [Checkmark(), "Unbuilt features are excluded or explicitly marked as future work."],
             [Checkmark(), "All F-01-F-15 feature descriptions identify users and tables."],
-            [Checkmark(), "All BR-01-BR-22 business rules have related entities and enforcement."],
+            [Checkmark(), "All BR-01-BR-23 business rules have related entities and enforcement."],
             [Checkmark(), "Crow's foot diagrams show PKs, FKs and cardinality; the session payload binding is distinguished."],
             [Checkmark(), "Every diagram entity has a data dictionary; actual Django fields and deletion policies are documented."],
             [Checkmark(), "PDF filename follows SystemName-Lastname-Firstname-Section-SDD.pdf and is saved in docs/."],
