@@ -13,7 +13,7 @@ from .forms import AccountAccessForm, AccountFilterForm, AuthenticationForm, Pro
 from .models import User
 from .permissions import role_required
 from .services import change_account_access
-from .verification import send_verification
+from .verification import send_verification, verification_delivery_hint
 from vault.selectors import DASHBOARD_RECENT_LIMIT, overview_for
 from workspace.models import ActivityLog
 from workspace.services import record_activity, storage_overview
@@ -42,7 +42,7 @@ def register(request):
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:
             if send_verification(account):
-                messages.success(request, "Your account has been created. Verify your email and wait for Admin approval.")
+                messages.success(request, "Your account has been created. " + verification_delivery_hint() + " New accounts also need Admin approval.")
             else:
                 messages.warning(request, "Account created, but verification email could not be sent. Use Resend verification or contact the workspace operator.")
             return redirect("accounts:registered")
@@ -151,7 +151,7 @@ def profile(request):
         else:
             if email_changed:
                 if send_verification(account):
-                    messages.info(request, "Confirm your new email using the link we sent. Your current email remains active until confirmation.")
+                    messages.info(request, "Confirm your new email. " + verification_delivery_hint() + " Your current email remains active until confirmation.")
                 else:
                     messages.warning(request, "Your current email is unchanged. Verification delivery failed; try Resend verification.")
             messages.success(request, "Your profile has been updated.")
