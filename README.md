@@ -38,7 +38,7 @@ portrait gallery; **Hide avatars** closes it. Choose a portrait and use
 
 The updated [SDD](docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) describes the
 implemented features and database schema. The recorded application suite passes
-**242 Django tests**; theme/navigation checks and dated hosted/browser evidence
+**252 Django tests** in the local work tree; theme/navigation checks and dated hosted/browser evidence
 are in [verification](docs/VERIFICATION.md).
 
 ## Core features
@@ -459,7 +459,7 @@ The flat docs/ folder contains:
   and [report generation](docs/REPORT_GENERATION.md).
 
 The dated PD3 report records 182 passing tests and its then-current PR/status
-evidence. Later 242-test results and the owner's hosted confirmations are
+evidence. Later test results and current hosted/email-setup status are
 distinguished in the verification guide.
 
 Optional report builders use requirements-docs.txt. SDD generation runs with

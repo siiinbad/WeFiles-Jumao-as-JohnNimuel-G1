@@ -14,7 +14,7 @@ All submission documents and guides are directly in this folder.
 | Project Progress Report | [Progress PDF](WeFiles-Jumao-as-JohnNimuel-G1_Progress.pdf) | Submitted standard/core feature implementation report |
 
 Reports retain their assessment dates, PR references and test snapshots.
-The PD3 report's 182-test snapshot does not replace the later 242-test evidence
+The PD3 report's 182-test snapshot does not replace the later test evidence
 or the owner's December 8 hosted confirmations in [verification](VERIFICATION.md).
 Paths quoted inside historical PD3 records describe their original capture
 location; the source log and screenshots are now under `scripts/report_assets/pd3/`.
@@ -29,7 +29,7 @@ location; the source log and screenshots are now under `scripts/report_assets/pd
 
 ## Supporting evidence
 
-- [Complete 242-test Django output](django-test-results.txt): retained December 7 run, not rerun for this cleanup.
+- [Complete 252-test Django output](django-test-results.txt): latest local run, including mail-delivery regressions.
 - [Theme/navigation JavaScript output](javascript-test-results.txt).
 - [Compact avatar browser results](browser-verification.json): four retained journeys, no reported errors.
 

@@ -1,8 +1,9 @@
 # Requirements and verification
 
-Reviewed December 8, 2026 against main at `d71aad1` (PR #43), whose application
-tree matches develop at `b3c4ff2`. This documentation cleanup adds no app features
-and does not claim a fresh Django database test run.
+Reviewed December 8, 2026. The recorded deployment baseline is main at `d71aad1`
+(PR #43), whose application tree matches develop at `b3c4ff2`. Later local work
+adds the three-item dashboard limit and verification-email fixes described below;
+those work branches still need owner-operated PRs and deployment.
 
 ## Standard and core features
 
@@ -45,8 +46,9 @@ all four standard account features.
 
 ## Automated results
 
-- **242 Django tests passed, no skips**, in 12.158 seconds in the retained
-  December 7 native PostgreSQL run: [complete output](django-test-results.txt).
+- **252 Django tests passed, no skips**, in 12.580 seconds against an isolated
+  native PostgreSQL 18.6 instance: [complete output](django-test-results.txt).
+  This includes ten new mail-delivery regressions. The temporary server was stopped.
 - [CI run 47889304913](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/actions/runs/47889304913)
   passed **242 tests in 6.903 seconds**, system checks, migration drift and
   static collection on b3c4ff2, the same application tree as main at d71aad1.
@@ -85,7 +87,13 @@ The owner confirmed on December 8:
 - Render deploys main with DJANGO_DEBUG=False and secret/database environment variables.
 - The latest migration step completed successfully.
 - Working Admin/Member test accounts and sample data are ready.
-- Hosted verification emails and upload/download work.
+- Hosted upload/download work.
+
+The owner subsequently corrected email acceptance: verification mail is not
+arriving locally or on Render, and no email provider is configured. Real inbox
+delivery remains open until the SMTP setup is completed. Local default console
+mail prints links in the Django terminal. Supabase database/storage settings
+do not configure Django email.
 
 Private dashboard values and authenticated hosted writes were not independently
 inspected in the public audit. Health does not prove bucket access or migration
@@ -110,14 +118,34 @@ app-managed encryption, PDF/Office inline previews, chat editing/deletion and
 advanced reports remain future work. Public sharing, direct messages,
 native/sync clients, multiple tenants and antivirus are outside this version.
 
+## Local dashboard and email follow-up
+
+Recent files, recently joined users and recent activity are limited to three
+entries; the conversation preview was already three. Role/ownership rules and
+the full paginated lists remain unchanged. Six existing role checks and the
+complete 252-test suite passed.
+
+Verification treats a backend result of zero as failure, logs a safe error type
+without credentials/tokens, and gives development-console instructions locally.
+Resend uses the same neutral response for unknown accounts and delivery failures,
+without falsely claiming mail was sent. Ten focused mail tests and the full
+suite passed without sending real emails or using hosted records.
+
+The [setup guide](SETUP.md#send-verification-emails-to-an-inbox) and
+[Render guide](RENDER_DEPLOYMENT.md#email-provider-setup) document provider/sender
+setup and an alternative to Render Free's blocked SMTP ports. No provider account,
+live SMTP credentials or cloud settings were created by the agent.
+
 ## Documentation cleanup checks
 
 The folder contains 13 files and no subdirectories. Local Markdown links resolve.
-The SDD generator passes all 21-page contents/numbering/link and 79-field checks;
-only its test-log reference changed visually. PD3 Word generation succeeds using
+The SDD generator passes all 21-page contents/numbering/link and 79-field checks.
+Its log reference was updated and later email status now records missing provider
+configuration. PD3 Word generation succeeds using
 relocated inputs in a temporary output directory, retaining all nine sections
 and four screenshots. The submitted PD3 PDF/Word copy and progress PDF remain
-byte-for-byte unchanged. No application code, hosted accounts or cloud settings
-were modified.
+byte-for-byte unchanged. That cleanup changed no application code; the subsequent
+dashboard/email changes above are separate fixes. Hosted accounts and cloud
+settings were not modified.
 
 [Documentation index](README.md) | [Report sources](REPORT_GENERATION.md)

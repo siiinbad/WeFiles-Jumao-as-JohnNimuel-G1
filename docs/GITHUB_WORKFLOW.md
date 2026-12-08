@@ -15,13 +15,15 @@ Use the same public
 Pushes, PRs, merges, repository settings and deployment remain owner-operated.
 Agent GitHub access is read-only.
 
-## Current documentation PR order
+## Current PR order
 
 1. `docs/as-built-sdd` -> `develop`: SDD update and template formatting
    (`5795eda`, `c089b79`).
 2. `docs/cleanup` -> `develop`: flat documentation folder, consolidated guides,
    relocated report inputs and updated references.
-3. `develop` -> `main`: release after both work PRs pass checks and merge.
+3. `fix/dashboard-recent-limit` -> `develop`: recent dashboard previews limited to three.
+4. `fix/verification-email-delivery` -> `develop`: honest delivery feedback, regression tests and SMTP setup.
+5. `develop` -> `main`: release after the work PRs pass checks and merge.
 
 Skip a PR already merged. The cleanup branch was created from `origin/develop`
 and advanced to the prerequisite SDD branch before its own changes, preserving
@@ -36,8 +38,10 @@ git push -u origin docs/cleanup
 ```
 
 Create a PR with **base develop, compare docs/cleanup**. Merge the SDD PR first
-so the cleanup PR shows only its changes. After the release PR merges, manually
-deploy the released main commit if deployment is needed.
+so the cleanup PR shows only its changes. The two later fix branches also retain
+their predecessors; merge in the listed order. After the release PR merges,
+manually deploy the released main commit. Configure SMTP through the
+[email setup steps](RENDER_DEPLOYMENT.md#email-provider-setup) for real delivery.
 
 ## Checks and historical evidence
 

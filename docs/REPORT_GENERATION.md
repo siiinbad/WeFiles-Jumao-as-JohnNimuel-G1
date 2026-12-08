@@ -35,6 +35,10 @@ Source data covers 15 features, 22 rules and 79 actual fields in 11 tables.
 Session-user binding is a payload association, not a ForeignKey. Check the fixed
 application baseline and evidence dates before editing.
 
+The SDD retains its 242-test baseline log as
+scripts/report_assets/sdd/django-test-results-20261207.txt. The latest local
+252-test output is docs/django-test-results.txt; these are distinct snapshots.
+
 The banner comes from the original cover. Full Play fonts are from Google's
 official repository:
 [regular](https://github.com/google/fonts/blob/main/ofl/play/Play-Regular.ttf),
