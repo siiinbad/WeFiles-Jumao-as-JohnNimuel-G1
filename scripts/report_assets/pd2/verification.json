@@ -1,0 +1,30 @@
+{
+  "checked_on": "2026-12-08",
+  "source_snapshot": "2026-11-18",
+  "scope": "Transfer the supplied PD2 draft into the supplied completion template; not a current deployment assessment.",
+  "outputs": {
+    "pdf": "3352743ba7d89965808a6d87aa7c21f080c5f5c40245e4345972e3b6d1d65a1c",
+    "docx": "f87e8dcbe75b91e293352785494c767184341728e75ff2dfcbed3b0049728a59"
+  },
+  "pages": 4,
+  "page_size_points": [
+    612,
+    936
+  ],
+  "template_sections_retained": 6,
+  "tables_matched_to_report_data_in_docx_and_pdf": 11,
+  "physical_pdf_tables_including_continuations": 14,
+  "unique_clickable_url_targets": 4,
+  "unchanged_template_package_parts": 10,
+  "all_final_pdf_and_docx_rendered_pages_visually_reviewed": true,
+  "template_native_source": "051fde2^:docs/PD-Completion-Report-Template.docx",
+  "source_downloads_pdfs_unchanged": true,
+  "docx_only_rebuild_matches_all_package_parts": true,
+  "font_export_note": "DOCX retains Arial; Linux PDF embeds the installed Liberation Sans substitute.",
+  "pending_source_evidence": [
+    "screenshots",
+    "working role test-account credentials",
+    "submission date",
+    "signed declaration"
+  ]
+}
