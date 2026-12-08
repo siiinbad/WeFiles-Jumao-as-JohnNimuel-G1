@@ -9,7 +9,7 @@ All submission documents and guides are directly in this folder.
 
 | Document | File | Snapshot |
 | --- | --- | --- |
-| Software Design Document | [SDD PDF](WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) | December 8, 2026; revision 1.1, contact email/Admin-managed passwords, schema and cover links; account update awaiting release |
+| Software Design Document | [SDD PDF](WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) | December 8, 2026; revision 1.1, contact email/Admin-managed passwords, schema and cover links; Released on main; owner confirms Render deployment |
 | PD2 Implementation / Completion Report | [PDF](WeFiles-Jumao-as-JohnNimuel-G1-PD2.pdf), [Word copy](WeFiles-Jumao-as-JohnNimuel-G1-PD2.docx) | Supplied November 18, 2026 draft transferred into the completion-report template; missing evidence remains pending |
 | PD3 Hardening Report | [PDF](WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf), [Word copy](WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx) | December 1, 2026; nine sections and four genuine screenshots |
 | Project Progress Report | [Progress PDF](WeFiles-Jumao-as-JohnNimuel-G1_Progress.pdf) | Submitted standard/core feature implementation report |

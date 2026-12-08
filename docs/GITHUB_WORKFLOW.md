@@ -17,31 +17,29 @@ Agent GitHub access is read-only.
 
 ## Current PR order
 
-The SDD, documentation cleanup, dashboard limit and earlier email-delivery PRs
-are already in develop. The new account workflow supersedes the email feature.
+PD2 report PR #48, account fix PR #49 into develop and release PR #50 into main
+are merged. The owner confirms the latest main is deployed on Render.
 
-1. `docs/pd2-template` -> `develop`: the separately committed PD2 template report
-   (`30013f2`), if not yet published/merged. This is an independent docs branch.
-2. `fix/admin-managed-passwords` -> `develop`: removal of verification, Admin-only
-   password management, tests, current guides and updated SDD. Its feature and
-   documentation changes are separate commits.
-3. `develop` -> `main`: release after the work PRs pass checks and merge.
+1. `deploy/readme-test-accounts` -> `develop`: the owner-provided hosted test
+   accounts, completed deployment steps, current readiness evidence and Released
+   SDD status. Account documentation and SDD changes have separate commits.
+2. `develop` -> `main`: publish the final documentation after checks pass.
 
-Both work branches were created from origin/develop. No direct commit was made
-on develop or main. Keep merged branches. The owner pushes, creates and merges
-PRs; the agent has not published or deployed these changes.
+The deployment-documentation branch starts from latest origin/develop. No direct
+commit is made on develop or main. The agent has not pushed, merged a GitHub PR
+or operated the deployment. Keep merged branches.
 
-From the project folder, publish the account-workflow branch:
+From the project folder:
 
 ```bash
-git switch fix/admin-managed-passwords
-git push -u origin fix/admin-managed-passwords
+git switch deploy/readme-test-accounts
+git push -u origin deploy/readme-test-accounts
 ```
 
-Create a PR with **base develop, compare fix/admin-managed-passwords**. After
-its checks pass and it merges, open the release PR into main and deploy the
-released main commit. Ensure the account migration completes before checking
-the new workflow. No SMTP setup is required.
+Create a PR with **base develop, compare deploy/readme-test-accounts**. After its
+checks pass and it merges, open the release PR into main. These documentation
+changes do not add a migration or alter application behavior. The existing
+released account workflow needs no SMTP provider.
 
 ## Checks and historical evidence
 

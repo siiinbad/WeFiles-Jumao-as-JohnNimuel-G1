@@ -5,8 +5,9 @@ The existing app is https://we-files.onrender.com/. Use the same public
 Render deploys main; develop is the integration branch.
 
 The owner confirmed production variables, migrations, hosted accounts/sample
-data and upload/download on December 8, 2026. The newer Admin-managed account
-workflow is tested locally and still needs the owner to release and deploy it.
+data and upload/download on December 8, 2026. The owner also confirms the latest
+Admin-managed account workflow is deployed from main, migration 0006 completed
+and an Admin-to-Member password change works on Render.
 [Verification](VERIFICATION.md) separates those confirmations from public checks.
 For an existing service, check its settings rather than recreating cloud resources.
 
@@ -118,12 +119,14 @@ No EMAIL_*, DEFAULT_FROM_EMAIL or SITE_URL variables are needed for this
 workflow. Previously configured values are unused and may be removed from
 Render's Environment. Supabase Auth SMTP settings do not control Django accounts.
 
-After the owner merges this work through develop into main, deploy main and
-confirm that start.sh applies accounts migration 0006. It retains current account
-emails, password hashes, approval states and files while removing verification
-metadata. Unconfirmed pending email changes are discarded. Verify registration,
-Admin approval, contact-email edits and Admin password changes on the hosted app;
-this local implementation does not establish hosted acceptance.
+The owner confirms release through PR #49 into develop and PR #50 into main,
+Render deployment, migration accounts.0006 and the hosted Admin password flow.
+Migration 0006 retains current account emails, password hashes, approval states
+and files while removing verification metadata. Unconfirmed pending email changes
+are discarded. For future releases, confirm the migration logs and repeat the
+hosted account and file checks. Public checks do not inspect private settings or
+independently prove authenticated writes. Existing test credentials are listed
+in the project README; no accounts were created by this audit.
 
 ## 6. Deploy and apply migrations
 

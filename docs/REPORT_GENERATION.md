@@ -32,9 +32,9 @@ Its proposed-system heading is retained from the template; the text explicitly
 describes the implemented system. Cover numbering is omitted.
 
 Revision 1.1 covers 15 features, 23 rules and 76 actual fields in 11 tables.
-The Admin-managed account workflow is implemented/tested locally and awaiting
-the owner's release; the cover, revision history and baseline distinguish it
-from the existing deployed app.
+The Admin-managed account workflow is Released on main at 6bfd270 through
+PRs #49/#50. The owner confirms Render deployment, migration 0006 and a hosted
+Admin-to-Member password change; the cover, history and baseline record release.
 Session-user binding is a payload association, not a ForeignKey. Check the fixed
 application baseline and evidence dates before editing.
 

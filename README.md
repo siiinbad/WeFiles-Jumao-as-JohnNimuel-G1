@@ -8,6 +8,22 @@ https://we-files.onrender.com from main, with Supabase PostgreSQL and private
 Storage. See the [documentation index](docs/README.md) for final reports,
 setup/deployment guidance and dated verification evidence.
 
+## Hosted test accounts
+
+Sign in at **https://we-files.onrender.com/accounts/login/**.
+These existing assessment accounts were provided by the owner on December 8,
+2026; the passwords below are dedicated test passwords.
+
+| Role | Username | Test password |
+| --- | --- | --- |
+| Admin | `test-account` | `test123456789` |
+| Member | `memtest_user` | `member@12345` |
+
+The owner confirms both roles and demonstration data are ready. Members can
+demonstrate files, folders and group chat. Admins can also demonstrate account
+approval, password changes, activity and workspace settings. Account email is
+kept for manual Admin contact; WeFiles sends no verification or recovery email.
+
 ## Original WeFiles feature restoration
 
 The submission includes Admin-managed password changes, contact email,
@@ -366,8 +382,8 @@ After pulling changes, install `requirements.txt` again if dependencies changed
 and run `manage.py migrate` before starting the server. Do not recreate `.env`,
 the database, or its role each time. Stopping Django leaves PostgreSQL and your
 data intact. `.env`, `.venv/`, and `media/` are local generated files and are
-ignored by Git; no credentials or accounts are bundled in the repository. Keep
-private uploads outside public file serving.
+ignored by Git. Production environment secrets and local database credentials
+remain outside the repository. Keep private uploads outside public file serving.
 
 ## Tests
 
@@ -434,6 +450,32 @@ HTTPS and other security settings.
 
 Render deploys from **`main`**. Work branches merge into `develop` for integration,
 then a release PR merges `develop` into `main` before deployment.
+
+### Deployment steps completed
+
+The released application baseline is main commit `6bfd270`. The owner confirmed
+the deployment, migration and hosted Admin password workflow on December 8, 2026.
+
+1. Merged the account fix through [PR #49 into develop](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/49),
+   then [PR #50 from develop into main](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/50).
+2. Used hosted Supabase PostgreSQL for Django records and private Supabase Storage
+   for file bytes. No SQLite or laptop database is used by the deployment.
+3. Configured Render to deploy `main`, build with `bash build.sh`, start with
+   `bash start.sh`, and check `/health/`.
+4. Kept `SECRET_KEY`, `DATABASE_URL` and private storage credentials in Render's
+   environment, with `DJANGO_DEBUG=False`. Settings include Render's hostname in
+   `ALLOWED_HOSTS` and its HTTPS origin in `CSRF_TRUSTED_ORIGINS`.
+5. Deployed the released main version. The build collects static files; startup
+   applies migrations, including `accounts.0006_remove_email_verification`, and
+   runs Gunicorn. WhiteNoise serves the collected static assets.
+6. Checked public HTTPS, the database health response, static CSS/JS/logo assets,
+   protected-page redirects and the custom 404. The owner confirmed working role
+   accounts, sample data, hosted uploads/downloads and Admin password changes.
+
+[Release CI](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/actions/runs/48072334840)
+passed all **263 Django tests**, system checks, migration-drift detection and
+static collection. Keep the Render and Supabase services available until final
+grades are released.
 
 Follow the [numbered deployment walkthrough](docs/RENDER_DEPLOYMENT.md):
 **GitHub -> Supabase -> Render -> live verification**. It includes the exact

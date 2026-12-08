@@ -1,9 +1,33 @@
 # Requirements and verification
 
-Reviewed December 8, 2026. The account-update baseline is local application
-commit `15936f2` on `fix/admin-managed-passwords`, from origin/develop `2b1bc4b`.
-Origin/main is `13579a9`. The account change still needs owner-operated work/release
-PRs, migration and deployment. The public audit below predates this change.
+Reviewed December 8, 2026. The application is released on main at `6bfd270`.
+[PR #49](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/49)
+merged the account work into develop; [PR #50](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/pull/50)
+released develop into main. GitHub reports both PRs merged, the repository public,
+and main/develop have matching application trees. The owner confirms that Render
+has deployed the latest main, migration 0006 completed and Admin-to-Member
+password changes work on the hosted app.
+
+## Final readiness checklist
+
+| Requirement | Result and evidence |
+| --- | --- |
+| Render with hosted PostgreSQL | Owner confirms Render and Supabase; public HTTPS and `/health/` return 200. Production settings require PostgreSQL and private hosted storage. |
+| Deploy main through PRs | Confirmed merged PRs #49 into develop and #50 into main; owner confirms Render deploys main. |
+| DEBUG=False and environment secrets | Owner-confirmed private Render settings; code rejects DEBUG=True on Render and reads secrets from the environment. Only .env.example is tracked. |
+| Allowed hosts / trusted CSRF origin | Settings add the Render hostname and its HTTPS origin; hosted requests and owner-tested account POSTs work. |
+| Static files and production server | Eight versioned logo/JS/CSS assets return 200; `x-render-origin-server: gunicorn`. WhiteNoise/build/start configuration and release CI pass. |
+| Hosted migrations | Owner confirms all migrations, including accounts.0006, completed. Health checks establish database connectivity, not migration history. |
+| Public HTTPS and custom 404 | HTTP redirects to HTTPS; home/login/register/health return 200; an invalid URL returns the branded 404 without debug output. |
+| Standard/core features and hardening | 263 release CI tests pass. Owner confirms hosted role accounts, sample data, upload/download and the latest Admin password workflow. The public audit does not independently exercise authenticated mutations. |
+| Test accounts per role | Existing Admin and Member credentials supplied by the owner are listed in the README. No hosted account was created or changed during this audit. |
+| Final SDD | Original template, correct filename, both cover links, 15 features, 23 rules and 76 fields. Released status is recorded separately from the preserved PD2/PD3 snapshots. |
+| README submission details | Live URL, both hosted test accounts and completed deployment steps are included. This documentation update still needs its work PR and develop-to-main release PR. |
+| Availability until grading | Ongoing owner responsibility: retain and maintain the Render service, Supabase project and demonstration data until final grades are released. |
+
+Deployment readiness is supported by public checks, passing CI and the owner's
+private-setting/authenticated-flow confirmations. Final submission includes
+publishing this documentation update through the normal PR workflow.
 
 ## Standard and core features
 
@@ -55,6 +79,9 @@ all four standard account features.
   or real emails are used. The temporary PostgreSQL and Django layout servers
   were stopped after verification. System checks, migration-drift detection and
   collectstatic also pass.
+- [Release CI run 48072334840](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/actions/runs/48072334840)
+  passed **263 tests in 9.930 seconds**, system checks, migration drift and
+  static collection (143 files). The account PR's CI run 48071969980 also passed.
 - [CI run 47889304913](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1/actions/runs/47889304913)
   historically passed **242 tests in 6.903 seconds**, system checks, migration drift and
   static collection on b3c4ff2, the same application tree as main at d71aad1.
@@ -98,11 +125,14 @@ The owner confirmed on December 8:
 - Working Admin/Member test accounts and sample data are ready.
 - Hosted upload/download work.
 
-The owner later reported email-delivery failures and requested removing automatic
-account emails. The new local workflow uses contact email and Admin-managed
-passwords; it no longer needs an SMTP provider. Hosted acceptance of this new
-workflow is pending the owner's release/deployment and migration 0006. Prior
-hosted confirmations do not establish that these new changes are deployed.
+The owner requested removal of automatic account emails after delivery failures.
+The released workflow uses contact email and Admin-managed passwords and needs
+no SMTP provider. On December 8, the owner explicitly confirmed deployment of
+latest main, migration accounts.0006 and a successful hosted Admin-to-Member
+password change. Public login help reflects the new workflow; old recovery and
+verification/resend URLs now return custom 404s. The Admin account test-account
+and Member account memtest_user already exist, as confirmed by the owner; their
+provided test credentials are in the README.
 
 Private dashboard values and authenticated hosted writes were not independently
 inspected in the public audit. Health does not prove bucket access or migration
@@ -159,7 +189,7 @@ The SDD keeps the original template, cover links, numbered sections, contents,
 revision history, crow's-foot diagrams and checklist. Revision 1.1 describes
 15 features, 23 business rules and 76 actual fields across 11 tables. Its schema
 omits verification columns, and its cover/baseline explicitly mark the account
-update as awaiting release. The dated 242-test evidence remains preserved;
+update as Released. The dated 242-test evidence remains preserved;
 current output is the 263-test log above. The submitted PD3 PDF/Word and progress
 PDF are unchanged. Submission documents remain directly in docs/ with no
 subdirectories; report inputs stay under scripts/report_assets/.
