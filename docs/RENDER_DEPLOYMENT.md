@@ -5,7 +5,8 @@ The existing app is https://we-files.onrender.com/. Use the same public
 Render deploys main; develop is the integration branch.
 
 The owner confirmed production variables, migrations, hosted accounts/sample
-data, verification emails and upload/download on December 8, 2026.
+data and upload/download on December 8, 2026. Verification-email delivery is
+currently open: no email provider has been configured.
 [Verification](VERIFICATION.md) separates those confirmations from public checks.
 For an existing service, check its settings rather than recreating cloud resources.
 
@@ -101,6 +102,48 @@ The app adds Render's provided hostname and HTTPS CSRF origin automatically.
 For a custom domain, add its hostname to ALLOWED_HOSTS and its full HTTPS origin
 to CSRF_TRUSTED_ORIGINS.
 
+### Email provider setup
+
+This app uses Django Auth with Supabase PostgreSQL/Storage. Supabase Auth's
+built-in email service is not called by WeFiles. Configure the mail provider
+in Render's Environment, not only in Supabase Auth.
+[Supabase Auth SMTP documentation](https://supabase.com/docs/guides/auth/auth-smtp).
+
+[Render Free blocks ports 25, 465 and 587](https://render.com/docs/free).
+Use a provider with a supported alternative. Brevo supports port 2525 and a
+free plan with 300 daily sends; activation, sender verification and provider
+limits still apply.
+[Ports](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525),
+[free-plan limits](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan).
+
+1. Create the provider account and complete transactional-mail activation.
+2. Add and verify your sender address. Authenticate its domain where required;
+   a free Render subdomain does not give you control of sender DNS.
+3. Copy the SMTP login and generate an SMTP key. Use those values, not an API
+   key or the account password.
+4. Add these values in Render's Environment:
+
+~~~dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp-relay.brevo.com
+EMAIL_PORT=2525
+EMAIL_HOST_USER=YOUR_SMTP_LOGIN
+EMAIL_HOST_PASSWORD=YOUR_SMTP_KEY
+EMAIL_USE_TLS=True
+DEFAULT_FROM_EMAIL=WeFiles <YOUR_VERIFIED_SENDER_EMAIL>
+SITE_URL=https://we-files.onrender.com
+~~~
+
+5. Replace every placeholder, save and redeploy. Use Resend verification for
+   your own pending account; inspect inbox/spam and the provider's delivery logs.
+6. Confirm the link opens the hosted app and verification plus Admin approval
+   permit sign-in. Password recovery uses the same email settings.
+
+For local delivery, use the same SMTP settings with the local SITE_URL and
+restart Django. Without them, links appear only in the terminal.
+[SMTP setup](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP),
+[sender verification](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email).
+
 ## 6. Deploy and apply migrations
 
 Deploy the released main commit. Inspect build/start logs:
@@ -150,7 +193,7 @@ Check these flows with disposable demonstration data:
 
 The historical report's local demo credentials are not hosted accounts. Current
 hosted credentials are not published in documentation. The owner has already
-confirmed hosted accounts/data and email/upload/download; repeat acceptance
+confirmed hosted accounts/data and upload/download. Email awaits provider setup; repeat acceptance
 after material changes.
 
 ## Maintenance and troubleshooting

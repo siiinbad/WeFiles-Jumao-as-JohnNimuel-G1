@@ -33,6 +33,43 @@ Local verification/recovery emails appear in the Django console with local
 settings. Bootstrap an Admin from a registered account as described in the
 README. Django workspace Admin roles are separate from staff/superuser flags.
 
+## Send verification emails to an inbox
+
+Supabase PostgreSQL and Storage do not send this app's verification messages.
+Accounts and confirmation tokens use Django Auth, not Supabase Auth.
+The default local console backend prints links in the Django terminal.
+
+For real email, configure an SMTP provider and verify its sender. A compatible
+example is Brevo on port 2525. In the ignored local .env, enable:
+
+~~~dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp-relay.brevo.com
+EMAIL_PORT=2525
+EMAIL_HOST_USER=YOUR_SMTP_LOGIN
+EMAIL_HOST_PASSWORD=YOUR_SMTP_KEY
+EMAIL_USE_TLS=True
+DEFAULT_FROM_EMAIL=WeFiles <YOUR_VERIFIED_SENDER_EMAIL>
+SITE_URL=http://127.0.0.1:8000
+~~~
+
+Replace placeholders privately; use the provider's SMTP key, not an API key.
+Restart Django after changing .env. Run Django's existing diagnostic command
+with an inbox you control:
+
+~~~text
+python manage.py sendtestemail YOUR_OWN_EMAIL_ADDRESS
+~~~
+
+For Render, enter the same SMTP values in its Environment settings and set
+SITE_URL=https://we-files.onrender.com. Save/redeploy there. Do not copy the local
+SITE_URL or enable production DEBUG. Then use Resend verification and inspect
+inbox/spam. SMTP acceptance is not proof of inbox delivery; inspect the
+provider's transactional logs for delivery/bounce status.
+
+See [Render email setup](RENDER_DEPLOYMENT.md#email-provider-setup) for the
+provider steps and hosting-port restrictions. Credentials stay out of Git/chat.
+
 ## Environment reference
 
 | Variable | Purpose |

@@ -24,13 +24,24 @@ logger = logging.getLogger(__name__)
 def send_verification(user):
     path = reverse('accounts:verify', kwargs={'uidb64': urlsafe_base64_encode(force_bytes(user.pk)), 'token': verification_token.make_token(user)})
     try:
-        send_mail('Verify your WeFiles email',
+        sent = send_mail('Verify your WeFiles email',
                   f'Confirm your email using this link:\n{settings.SITE_URL}{path}\nAn Admin must also approve new registrations before sign-in.',
-                  settings.DEFAULT_FROM_EMAIL, [user.pending_email or user.email])
-    except Exception:
-        logger.warning('Verification email delivery failed')
+                  settings.DEFAULT_FROM_EMAIL, [user.pending_email or user.email], fail_silently=False)
+    except Exception as exc:
+        # Error types help operators diagnose SMTP failures without logging
+        # credentials, recipients, confirmation URLs or provider responses.
+        logger.warning('Verification email delivery failed (%s). Check the email provider settings.', type(exc).__name__)
+        return False
+    if sent != 1:
+        logger.warning('Verification email backend did not accept the message. Check the email provider settings.')
         return False
     return True
+
+
+def verification_delivery_hint():
+    if settings.DEBUG and settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend':
+        return 'In this local setup, open the verification link printed in the Django terminal.'
+    return 'Check your inbox and spam folder for the verification link.'
 
 
 def token_user(uidb64):
@@ -79,6 +90,9 @@ def resend(request):
         user = User.objects.filter(Q(email__iexact=form.cleaned_data['email']) | Q(pending_email__iexact=form.cleaned_data['email'])).first()
         if user and (not user.email_confirmed or user.pending_email):
             send_verification(user)
-        messages.info(request, 'If an account needs verification, a link has been sent. Check your email or contact the workspace operator.')
+        # Keep the same response for unknown accounts, already-verified users
+        # and delivery outages, without falsely promising a successful send.
+        messages.info(request, 'Verification request received. If an account needs verification, follow its confirmation link. '
+                      + verification_delivery_hint() + ' If no link arrives, contact the workspace operator.')
         return redirect('accounts:resend')
     return render(request, 'accounts/auth_form.html', {'form': form, 'title': 'Resend verification', 'submit_label': 'Send verification link'})

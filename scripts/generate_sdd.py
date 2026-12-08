@@ -516,14 +516,15 @@ def story():
         p("<b>Hosted evidence, December 8, 2026:</b> Public HTTPS, login/registration, health, "
           "static assets, login redirects and the custom 404 passed read-only checks. The owner "
           "confirmed main deployment, production variables, successful migrations, working Admin/Member "
-          "test accounts with sample data, verification emails and hosted upload/download. Private "
-          "dashboard values and authenticated hosted writes were not independently inspected."),
+          "test accounts with sample data and hosted upload/download. Verification-email delivery "
+          "is currently open: no mail provider is configured. Private settings and hosted writes "
+          "were not independently inspected."),
         p("Schema and References", "h3"),
         p("Django migrations are the schema source of truth. Apply them with python manage.py migrate. "
           "Model/service sources are accounts/, vault/ and workspace/; deployment sources are "
           "config/settings.py, config/environment.py, render.yaml, build.sh and start.sh. "
           "README.md supplies local/test setup; docs/RENDER_DEPLOYMENT.md supplies deployment steps. "
-          "The committed test log is docs/django-test-results.txt.", "small"),
+          "The dated test log is scripts/report_assets/sdd/django-test-results-20261207.txt.", "small"),
         PageBreak(),
         heading("2.0 FEATURE LIST", "features"),
         p("2.1 Feature List (MoSCoW)", "h2"),
