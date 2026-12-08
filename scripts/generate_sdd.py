@@ -1,7 +1,7 @@
 """Rebuild the as-built SDD using the user's original PDF template.
 
 Install requirements-docs.txt, then run python scripts/generate_sdd.py.
-Content and reusable template assets live in docs/sdd-template/. No database,
+Content and reusable template assets live in scripts/report_assets/sdd/. No database,
 .env, original Downloads file, browser or cloud access is needed to build it.
 """
 from pathlib import Path
@@ -22,7 +22,7 @@ from reportlab.platypus import (
 from reportlab.platypus.tableofcontents import TableOfContents
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "docs/sdd-template"
+ASSETS = ROOT / "scripts/report_assets/sdd"
 OUTPUT = ROOT / "docs/WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf"
 DATA = json.loads((ASSETS / "sdd-data.json").read_text())
 DEPLOYMENT = "https://we-files.onrender.com/"
@@ -523,7 +523,7 @@ def story():
           "Model/service sources are accounts/, vault/ and workspace/; deployment sources are "
           "config/settings.py, config/environment.py, render.yaml, build.sh and start.sh. "
           "README.md supplies local/test setup; docs/RENDER_DEPLOYMENT.md supplies deployment steps. "
-          "The committed test log is docs/compact-avatar/django-tests.txt.", "small"),
+          "The committed test log is docs/django-test-results.txt.", "small"),
         PageBreak(),
         heading("2.0 FEATURE LIST", "features"),
         p("2.1 Feature List (MoSCoW)", "h2"),

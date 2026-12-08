@@ -308,20 +308,20 @@
   "closing_note": "The listed demo accounts were verified only in the local native PostgreSQL evidence instance. Hosted credentials are not disclosed. All nine template sections are retained. Student name, section and date are completed as supplied; GitHub and deployment changes remain owner-operated.",
   "screenshots": {
     "[Screenshot 1": {
-      "file": "pd3/screenshots/01-validation-error.png",
+      "file": "screenshots/01-validation-error.png",
       "caption": "Screenshot 1 - server-side validation. Local approved Member pd3member submits an empty file. HTTP 200 returns the file-field error: The submitted file is empty."
     },
     "[Screenshot 2": {
-      "file": "pd3/screenshots/02-blocked-access.png",
+      "file": "screenshots/02-blocked-access.png",
       "caption": "Screenshot 2 - blocked role access. Signed-in pd3member requests the Admin dashboard directly. HTTP 403 denies access inside the view."
     },
     "[Screenshot 3": {
-      "file": "pd3/screenshots/03-custom-404.png",
+      "file": "screenshots/03-custom-404.png",
       "caption": "Screenshot 3 - live custom 404. https://we-files.onrender.com/pd3-nonexistent-page/ returns HTTP 404 with the branded error page and no Django debug details.",
       "new_page": true
     },
     "[Screenshot – test output]": {
-      "file": "pd3/screenshots/04-test-output.png",
+      "file": "screenshots/04-test-output.png",
       "caption": "Screenshot 4 - complete python manage.py test output: 182 tests, OK. Brave displays the unedited captured log. This is a browser screenshot of actual command output, not a terminal window.",
       "crop": {
         "r": 50000,

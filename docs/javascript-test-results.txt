@@ -1,0 +1,35 @@
+node scripts/test_theme.cjs
+✔ first click changes system light (5.140322ms)
+✔ first click changes system dark (0.974002ms)
+✔ saved preference survives navigation (2.446666ms)
+✔ storage failure still permits switching (0.919032ms)
+✔ invalid preferences follow device setting (0.982489ms)
+✔ device changes affect only system preference (1.02555ms)
+✔ other tabs synchronize controls and label (0.903966ms)
+✔ head script binds after DOM is ready (1.199908ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23.880875
+
+node scripts/test_navigation.cjs
+✔ desktop sidebar minimizes and expands with matching accessible labels (2.070181ms)
+✔ sidebar preference survives a new page (2.275665ms)
+✔ blocked storage still allows minimizing and restoring the sidebar (0.661098ms)
+✔ invalid saved preference starts expanded (0.67941ms)
+✔ mobile drawer keeps focus and Escape behavior with a saved desktop preference (0.956096ms)
+✔ resizing closes the mobile drawer without forgetting the desktop preference (0.957324ms)
+✔ other tabs and cleared storage synchronize the sidebar preference (0.941776ms)
+✔ public pages initialize without sidebar controls (1.057692ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.341124
