@@ -23,7 +23,8 @@ from docx.text.paragraph import Paragraph
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-TEMPLATE = DOCS / "PD3-Hardening-Report-Template.docx"
+ASSETS = ROOT / "scripts/report_assets/pd3"
+TEMPLATE = ASSETS / "PD3-Hardening-Report-Template.docx"
 
 
 def replace_paragraph(paragraph, text):
@@ -59,7 +60,7 @@ def insert_screenshot(paragraph, specification):
     paragraph._p.addnext(element)
     figure = Paragraph(element, paragraph._parent)
     figure.paragraph_format.space_after = Pt(8)
-    shape = figure.add_run().add_picture(str(DOCS / specification["file"]), width=Inches(6.4))
+    shape = figure.add_run().add_picture(str(ASSETS / specification["file"]), width=Inches(6.4))
     if crop := specification.get("crop"):
         # Native Word cropping removes only empty browser whitespace; the
         # original PNG remains embedded unchanged and verified by its hash.
@@ -100,24 +101,24 @@ def hyperlink(cell, label, url):
 
 
 def build(destination):
-    log = (DOCS / "pd3/checklist-test-results.txt").read_text()
+    log = (ASSETS / "checklist-test-results.txt").read_text()
     result = re.search(r"Ran (\d+) tests in ([\d.]+)s", log)
     if not result or "\nOK\n" not in log or "FAILED" in log or "skipped=" in log:
         raise ValueError("The captured complete test run must pass with no skipped tests.")
     count, seconds = result.groups()
-    data = json.loads((DOCS / "pd3/report-data.json").read_text())
-    captures = json.loads((DOCS / "pd3/screenshots/capture-results.json").read_text())
+    data = json.loads((ASSETS / "report-data.json").read_text())
+    captures = json.loads((ASSETS / "screenshots/capture-results.json").read_text())
     captured = {item["filename"]: item for item in captures["screenshots"]}
     for specification in data["screenshots"].values():
-        path = DOCS / specification["file"]
+        path = ASSETS / specification["file"]
         if hashlib.sha256(path.read_bytes()).hexdigest() != captured[path.name]["sha256"]:
             raise ValueError("Report screenshots must match the verified original captures.")
-    github = json.loads((DOCS / "pd3/github-evidence.json").read_text())
+    github = json.loads((ASSETS / "github-evidence.json").read_text())
     prs = {item["number"]: item for item in github["pull_requests"]}
     for number in (5, 6, 7, 8, 9, 15, 16, 17):
         if not prs[number]["merged"]:
             raise ValueError("Recheck PR evidence before claiming the recorded merges.")
-    hosted = json.loads((DOCS / "pd3/hosted-readonly-results.json").read_text())
+    hosted = json.loads((ASSETS / "hosted-readonly-results.json").read_text())
     checks = {item["path"]: item for item in hosted["checks"]}
     if not (checks["/health/"]["health_ok"] and checks["/pd3-nonexistent-page/"]["custom_404"]):
         raise ValueError("Hosted evidence must include successful health and custom 404 checks.")
@@ -205,11 +206,11 @@ def build(destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=DOCS / "pd3/final")
+    parser.add_argument("--output-dir", type=Path, default=DOCS)
     parser.add_argument("--docx-only", action="store_true")
     parser.add_argument("--soffice", help="Explicit LibreOffice executable for PDF export.")
     arguments = parser.parse_args()
-    output_name = json.loads((DOCS / "pd3/report-data.json").read_text())["output_name"]
+    output_name = json.loads((ASSETS / "report-data.json").read_text())["output_name"]
     output_dir = arguments.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="wefiles-pd3-report-") as temporary:

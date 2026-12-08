@@ -1,154 +1,143 @@
-# Setup and deployment preparation
+# Setup and environment
 
-The website is deployed at https://we-files.onrender.com from **`main`**.
-`develop` is the integration branch; release its approved changes into `main`
-before deploying them. Hosted upload and persistence acceptance remains open.
-Run commands from the project folder containing `manage.py`.
+Run commands from the repository root containing manage.py. The
+[project README](../README.md#local-setup-windows-linux-or-macos) has the complete
+Windows, Linux and macOS setup with native PostgreSQL. No Docker or Podman is
+needed.
 
-## PostgreSQL and Supabase
+The deployed app is https://we-files.onrender.com/. Render uses main;
+develop integrates reviewed work before a release PR.
 
-Use the README's local setup. Create a new Supabase project for this increment;
-`../WeFiles/` has a different User model and migration history. Do not apply the
-legacy React/Supabase SQL to these Django models. Django owns authentication and
-session records in PostgreSQL; it does not use Supabase Auth's `auth.users`.
+## Local development
 
-Copy the **Connect > Session pooler** PostgreSQL URL (port 5432) into `.env` as
-`DATABASE_URL`, replacing the password with its URL-encoded value. Remote DB
-connections require SSL. Transaction pooler port 6543 is supported with
-persistent connections and server-side cursors disabled. Local PostgreSQL is
-also supported. There is no automatic or explicit SQLite configuration.
+1. Install the Python version in .python-version and native PostgreSQL.
+2. Create a dedicated local database/login using the README commands. The local
+   login needs CREATEDB for Django's separate test database.
+3. Create/activate .venv and install requirements.txt.
+4. Copy .env.example to .env, then configure a random SECRET_KEY of at least
+   50 characters, local PostgreSQL DATABASE_URL, DJANGO_DEBUG=True and
+   PRIVATE_STORAGE_BACKEND=local.
+5. Apply migrations and start Django:
 
-Django performs authorization in its server views/services. Before exposing a
-Supabase project, disable its Data API if it is not used, or remove the Django
-schema from the exposed schemas and revoke `anon`/`authenticated` access to its
-tables. Django's User IDs are not Supabase Auth user IDs. Browser clients must
-never receive PostgreSQL passwords or S3 credentials.
+~~~text
+python manage.py migrate
+python manage.py runserver
+~~~
 
-## Private file storage
+Keep PostgreSQL running for later sessions. Do not recreate the database, .env
+or account each time. Local uploads go to the ignored private media directory.
+They are served only after Django authorization.
 
-In Supabase Storage, create a **private** bucket named `wefiles-private` with a
-50 MiB file-size limit. Keep it private; never enable public access. Open Storage
-settings, enable S3 access, and generate server-side S3 credentials. Copy the
-endpoint and region shown by Supabase, then set:
+New public registrations require email verification and Admin approval.
+Local verification/recovery emails appear in the Django console with local
+settings. Bootstrap an Admin from a registered account as described in the
+README. Django workspace Admin roles are separate from staff/superuser flags.
 
-```dotenv
-PRIVATE_STORAGE_BACKEND=supabase
-SUPABASE_S3_ENDPOINT_URL=https://PROJECT_REF.storage.supabase.co/storage/v1/s3
-SUPABASE_S3_REGION=YOUR_PROJECT_REGION
-SUPABASE_S3_ACCESS_KEY_ID=YOUR_S3_ACCESS_KEY
-SUPABASE_S3_SECRET_ACCESS_KEY=YOUR_S3_SECRET
-SUPABASE_STORAGE_BUCKET=wefiles-private
-```
+## Send verification emails to an inbox
 
-These are S3 credentials, not an anon key or a Supabase Auth password. The
-backend stores random object keys and streams downloads after ownership/role
-checks. It does not generate public URLs or browser signed URLs. Credential
-access is privileged, so the bucket must be private and credentials server-only.
+Supabase PostgreSQL and Storage do not send this app's verification messages.
+Accounts and confirmation tokens use Django Auth, not Supabase Auth.
+The default local console backend prints links in the Django terminal.
 
-With `DJANGO_DEBUG=True`, `PRIVATE_STORAGE_BACKEND=local` writes private bytes to
-`PRIVATE_MEDIA_ROOT` (default `media/`). This directory is ignored. Local objects
-are not automatically copied to Supabase; use disposable files until the bucket
-is configured. `DJANGO_DEBUG=False` refuses local storage, including on Render.
+For real email, configure an SMTP provider and verify its sender. A compatible
+example is Brevo on port 2525. In the ignored local .env, enable:
 
-## Environment
+~~~dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp-relay.brevo.com
+EMAIL_PORT=2525
+EMAIL_HOST_USER=YOUR_SMTP_LOGIN
+EMAIL_HOST_PASSWORD=YOUR_SMTP_KEY
+EMAIL_USE_TLS=True
+DEFAULT_FROM_EMAIL=WeFiles <YOUR_VERIFIED_SENDER_EMAIL>
+SITE_URL=http://127.0.0.1:8000
+~~~
 
-| Variable | Value/purpose |
+Replace placeholders privately; use the provider's SMTP key, not an API key.
+Restart Django after changing .env. Run Django's existing diagnostic command
+with an inbox you control:
+
+~~~text
+python manage.py sendtestemail YOUR_OWN_EMAIL_ADDRESS
+~~~
+
+For Render, enter the same SMTP values in its Environment settings and set
+SITE_URL=https://we-files.onrender.com. Save/redeploy there. Do not copy the local
+SITE_URL or enable production DEBUG. Then use Resend verification and inspect
+inbox/spam. SMTP acceptance is not proof of inbox delivery; inspect the
+provider's transactional logs for delivery/bounce status.
+
+See [Render email setup](RENDER_DEPLOYMENT.md#email-provider-setup) for the
+provider steps and hosting-port restrictions. Credentials stay out of Git/chat.
+
+## Environment reference
+
+| Variable | Purpose |
 | --- | --- |
-| SECRET_KEY | Random value of at least 50 characters; generated by the Render Blueprint |
-| DJANGO_DEBUG | True for local development; False for Render |
-| DATABASE_URL | PostgreSQL URL; Supabase session pooler recommended |
-| ALLOWED_HOSTS | Explicit comma-separated hosts; Render's hostname is added automatically |
-| CSRF_TRUSTED_ORIGINS | Custom HTTPS origins; Render's HTTPS origin is added automatically |
-| TRUST_PROXY | True only behind the trusted Render proxy |
-| PRIVATE_STORAGE_BACKEND | local in debug mode, supabase in production |
-| PRIVATE_MEDIA_ROOT | Local-only private upload directory |
-| SUPABASE_S3_ENDPOINT_URL | HTTPS S3 endpoint copied from Supabase |
-| SUPABASE_S3_REGION | Region copied from Supabase |
+| SECRET_KEY | Random secret of at least 50 characters; never commit the real value |
+| DJANGO_DEBUG | True locally; False on Render |
+| DATABASE_URL | PostgreSQL connection; hosted session pooler or local native database |
+| ALLOWED_HOSTS | Explicit hosts; Render hostname is added automatically |
+| CSRF_TRUSTED_ORIGINS | HTTPS origins; Render origin is added automatically |
+| TRUST_PROXY | True only behind the trusted production proxy |
+| PRIVATE_STORAGE_BACKEND | local with debug; supabase in production |
+| PRIVATE_MEDIA_ROOT | Optional local private upload directory |
+| SUPABASE_S3_ENDPOINT_URL | HTTPS S3 endpoint from Supabase |
+| SUPABASE_S3_REGION | Storage region |
 | SUPABASE_S3_ACCESS_KEY_ID | Server-only S3 access key |
 | SUPABASE_S3_SECRET_ACCESS_KEY | Server-only S3 secret |
-| SUPABASE_STORAGE_BUCKET | Existing private bucket name |
-| TEST_DATABASE_URL | Separate disposable PostgreSQL/Supabase test database |
-| ALLOW_DISPOSABLE_SUPABASE_TESTS | yes only when explicitly using an empty disposable Supabase test project |
+| SUPABASE_STORAGE_BUCKET | Existing private bucket |
+| TEST_DATABASE_URL | Optional separate disposable PostgreSQL test connection |
+| ALLOW_DISPOSABLE_SUPABASE_TESTS | yes only for an explicitly disposable Supabase test project |
 
-## Verification
+See .env.example for the supported SMTP email settings. Keep .env ignored.
+Production refuses debug-only local storage. No SQLite fallback exists.
 
-The README lists offline checks. Run the full suite against a separate local
-PostgreSQL database with a `CREATEDB` test login. Its database name/URL must differ
-from `DATABASE_URL`. GitHub Actions provides a PostgreSQL service automatically.
+## Hosted PostgreSQL and private storage
 
-For Supabase, create a second, disposable project, set its connection URL as
-`TEST_DATABASE_URL`, set `ALLOW_DISPOSABLE_SUPABASE_TESTS=yes`, and run:
+Use [Render deployment](RENDER_DEPLOYMENT.md) for the complete production steps.
+Django owns accounts, sessions and schema migrations. Do not use Supabase Auth
+to create an application Admin or import the original separate system's SQL.
 
-```powershell
+Copy the Supabase **Connect -> Session pooler** URL on port 5432, URL-encoding
+the password. Remote PostgreSQL uses SSL. Transaction pooler port 6543 is also
+handled with persistent connections and server-side cursors disabled.
+
+The Django server enforces roles and record ownership. Disable the Supabase
+Data API if unused, or exclude/restrict access to the Django schema. Django IDs
+are not Supabase Auth user IDs.
+
+Use a private bucket with capacity for the app's 50 MiB maximum, subject to
+provider/global limits. Copy the real endpoint, region, bucket and S3 key pair
+to server environment variables. These privileged credentials must never reach
+browser code. Downloads/previews stream through Django; no public object URL
+is generated. Local objects are not automatically copied to Supabase.
+
+## Tests
+
+With local PostgreSQL running and the virtual environment active:
+
+~~~text
+python manage.py test
+~~~
+
+The command selects config.test_settings automatically, stores test bytes
+temporarily and creates/drops a separate test_<database> database. Leave
+TEST_DATABASE_URL blank to use this local behavior. A stale explicit test URL
+takes precedence; correct it instead of pointing tests at production.
+
+For a dedicated disposable Supabase test project only, set its different URL
+as TEST_DATABASE_URL and explicitly opt in:
+
+~~~text
+ALLOW_DISPOSABLE_SUPABASE_TESTS=yes
 python manage.py test --settings=config.test_settings --keepdb --parallel 1
-```
+~~~
 
-This reuses and flushes that project's tables. Never point it at your app project.
-Tests store temporary file bytes locally; a passing PostgreSQL suite does not
-prove Supabase S3 connectivity. Perform the manual upload/download/delete
-acceptance flow against the configured private bucket before release.
+Set the variable through your shell or .env. This mode reuses and flushes that
+disposable project's tables. Never use the deployed application project.
+A passing PostgreSQL test does not prove S3/email delivery.
 
-## Render deployment from main
-
-For the complete owner-operated dashboard walkthrough, follow
-[Render deployment](RENDER_DEPLOYMENT.md). Render uses `main`, as specified in
-`render.yaml`. Deployment and GitHub writes remain with the owner.
-
-Keep the same GitHub repository, named `WeFiles-Lastname-Firstname-Section`, public
-for submission. This folder is its Django app root; if it remains in a monorepo,
-set Render's Root Directory to its exact folder path and adapt workflow paths.
-Do not create a new remote or replace another repository's history blindly.
-
-Once ready to deploy:
-
-1. Complete Supabase DB/bucket setup and the feature - develop - main PR flow.
-2. Create a Render web service/Blueprint from the same repository and `main`.
-   `autoDeployTrigger: off` disables later automatic deploys; Blueprint creation
-   still triggers its first deployment.
-3. Enter `DATABASE_URL` and the five Supabase S3 settings. Keep
-   `DJANGO_DEBUG=False`, `TRUST_PROXY=True`, `PRIVATE_STORAGE_BACKEND=supabase`.
-4. Build: `bash build.sh`. Start: `bash start.sh`. Health check: `/health/`.
-   Build installs dependencies, runs deployment checks and collects static files;
-   it does not migrate a database. Start applies migrations, retries deletion
-   jobs, then starts Gunicorn. Target one service instance initially; move
-   migrations to a pre-deploy job before scaling to multiple instances.
-5. For custom domains, set explicit `ALLOWED_HOSTS` and HTTPS
-   `CSRF_TRUSTED_ORIGINS`. Check HTTP redirects to HTTPS, cookies and CSS.
-6. Register isolated demo accounts and promote the admin from the server terminal.
-   Complete the manual flow and verify file bytes survive a restart/redeploy.
-
-No Render persistent disk is needed with Supabase Storage. There is no automatic
-creation of cloud resources, test users or demo data. `/health/` verifies a DB
-query; it does not assert bucket access or completed migrations. HTTPS, secure
-cookies, nosniff, private caching and HSTS are configured. Optional subdomain
-HSTS/preload remain off until domain ownership is confirmed.
-
-Deletion queues are durable. The app retries after confirmed file deletion and
-at startup; during an outage, retry later with:
-
-```powershell
-python manage.py process_storage_deletions --limit 100
-```
-
-## Manual acceptance before final submission
-
-1. Register Member A, Member B and Admin accounts; promote Admin using the command.
-   Check required fields, malformed email, duplicate email/username, short and
-   mismatched passwords, login failure, logout, both dashboards and profile edits.
-2. As Member A create a folder and subfolder, upload a small file, inspect it,
-   download and compare its contents, rename/describe/move it, then delete it.
-3. Try blank/oversized uploads, duplicate folder names, self/descendant moves,
-   too-deep moves, nonempty folder deletion and missing delete confirmation.
-4. As Member B verify A's records are absent; direct A detail/download/edit/delete
-   URLs must return 404. Posting A's folder/owner IDs must not change ownership.
-5. As Admin view and manage both members' records, keeping the original owners.
-   Creating/uploading still uses Admin's own account.
-6. Restart the deployed app and verify DB records and private bucket objects
-   persist; sign out and confirm direct download redirects to login.
-7. Check desktop/mobile layout and keyboard controls. Capture labeled screenshots
-   for the report, including a validation error, without exposing credentials.
-
-Reference: [Supabase PostgreSQL connections](https://supabase.com/docs/guides/database/connecting-to-postgres),
-[Supabase S3 credentials](https://supabase.com/docs/guides/storage/s3/authentication),
-[django-storages S3](https://django-storages.readthedocs.io/en/latest/backends/amazon-S3.html),
-[Render Blueprint reference](https://render.com/docs/blueprint-spec).
+See [verification](VERIFICATION.md) for recorded results and repeatable
+acceptance checks. See [report generation](REPORT_GENERATION.md) for optional
+documentation dependencies.

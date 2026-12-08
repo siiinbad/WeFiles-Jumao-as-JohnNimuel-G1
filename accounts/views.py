@@ -13,8 +13,8 @@ from .forms import AccountAccessForm, AccountFilterForm, AuthenticationForm, Pro
 from .models import User
 from .permissions import role_required
 from .services import change_account_access
-from .verification import send_verification
-from vault.selectors import overview_for
+from .verification import send_verification, verification_delivery_hint
+from vault.selectors import DASHBOARD_RECENT_LIMIT, overview_for
 from workspace.models import ActivityLog
 from workspace.services import record_activity, storage_overview
 from workspace.throttling import rate_limit
@@ -42,7 +42,7 @@ def register(request):
             form.add_error(None, "That username or email was just registered. Choose another.")
         else:
             if send_verification(account):
-                messages.success(request, "Your account has been created. Verify your email and wait for Admin approval.")
+                messages.success(request, "Your account has been created. " + verification_delivery_hint() + " New accounts also need Admin approval.")
             else:
                 messages.warning(request, "Account created, but verification email could not be sent. Use Resend verification or contact the workspace operator.")
             return redirect("accounts:registered")
@@ -112,7 +112,7 @@ def admin_dashboard(request):
         members=Count("pk", filter=Q(role=User.Role.MEMBER)),
         admins=Count("pk", filter=Q(role=User.Role.ADMIN)),
     )
-    recent_users = User.objects.order_by("-date_joined", "-pk")[:5]
+    recent_users = User.objects.order_by("-date_joined", "-pk")[:DASHBOARD_RECENT_LIMIT]
     overview = overview_for(request.user)
     return render(
         request,
@@ -121,7 +121,7 @@ def admin_dashboard(request):
             "counts": counts,
             "recent_users": recent_users,
             "pending_count": User.objects.filter(account_status=User.AccountStatus.PENDING).count(),
-            "recent_activities": ActivityLog.objects.order_by("-pk")[:5],
+            "recent_activities": ActivityLog.objects.order_by("-pk")[:DASHBOARD_RECENT_LIMIT],
             "storage": storage_overview(used=overview["storage_bytes"]),
             **overview,
         },
@@ -151,7 +151,7 @@ def profile(request):
         else:
             if email_changed:
                 if send_verification(account):
-                    messages.info(request, "Confirm your new email using the link we sent. Your current email remains active until confirmation.")
+                    messages.info(request, "Confirm your new email. " + verification_delivery_hint() + " Your current email remains active until confirmation.")
                 else:
                     messages.warning(request, "Your current email is unchanged. Verification delivery failed; try Resend verification.")
             messages.success(request, "Your profile has been updated.")

@@ -1,333 +1,226 @@
-# WeFiles deployment walkthrough
+# GitHub, Supabase and Render deployment
 
-Follow this order: **GitHub -> Supabase -> Render -> verification**.
-Supabase provides the database and private file storage. Render runs Django.
-Render's deployment branch is **`main`**. `develop` integrates work branches;
-merge a release PR from `develop` into `main` before deploying the latest commit.
-Supabase must be ready before Render's first build because the app validates
-its database and storage settings during startup.
+The existing app is https://we-files.onrender.com/. Use the same public
+[repository](https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1).
+Render deploys main; develop is the integration branch.
 
-You perform the GitHub and cloud actions below. The agent has not pushed code,
-created services, or deployed the app. The current local suite passes 176 tests;
-see [core completion and verification](SDD_CORE_COMPLETION.md).
-If you already completed a step, check its expected result and continue.
+The owner confirmed production variables, migrations, hosted accounts/sample
+data and upload/download on December 8, 2026. Verification-email delivery is
+currently open: no email provider has been configured.
+[Verification](VERIFICATION.md) separates those confirmations from public checks.
+For an existing service, check its settings rather than recreating cloud resources.
 
-## 1. Push the local work branches to GitHub
+## 1. Release through GitHub
 
-Open a terminal in the project folder and run:
+From the repository root, push the relevant work branch. Open its PR into
+develop, wait for checks and merge with **Create a merge commit**. Then open a
+separate develop -> main release PR. Keep branches and separate commits.
+[GitHub workflow](GITHUB_WORKFLOW.md) lists the current documentation PR order.
 
-```text
-git fetch origin
-git ls-remote --heads origin refs/heads/develop
-```
+Do not commit or push unreviewed work directly onto develop/main. GitHub writes
+and deployment remain owner-operated.
 
-If the second command prints a commit and `refs/heads/develop`, the remote
-branch exists. If it prints nothing, create remote `develop` from remote `main`:
+## 2. Configure Supabase PostgreSQL
 
-```text
-git push origin origin/main:refs/heads/develop
-```
+For a new deployment, create a project dedicated to this Django schema. Save
+the database password privately. Do not import the original separate app's SQL.
 
-Then publish the existing work branches. If earlier PRs are already merged,
-publish only the remaining branches:
+Open **Connect -> Session pooler**, copy its PostgreSQL URL on port 5432 and
+replace the password placeholder with the URL-encoded database password.
+Save the full connection as DATABASE_URL in Render. This is not the project API
+URL, anon key or Supabase Auth password. Remote connections use SSL.
 
-```text
-git push -u origin fix/pd3-test-runner
-git push -u origin hardening/pd3-vault-integrity
-git push -u origin fix/pd3-cascade-cleanup
-git push -u origin test/pd3-regressions-report
-git push -u origin fix/render-storage-cleanup-limit
-git push -u origin fix/admin-member-approval
-git push -u origin fix/wefiles-branding
-git push -u origin fix/sdd-core-completion
-```
+Django owns authentication and sessions. Disable the Supabase Data API if unused,
+or remove/restrict the Django schema from exposed API access. Never expose the
+database password to browser code.
 
-**Expected result:** all eight branches appear in the same public
-[GitHub repository](https://github.com/siiinbad/WeFiles-Jumao-as-Jumao-as-G1).
+## 3. Configure private Supabase Storage
 
-Local `develop` already includes the changes through local integration merges.
-Keep that integrated branch unpushed until the work PRs are merged; publishing
-it first can leave those PRs with no changes. Keep `.env` ignored and private.
+Create or retain a private bucket, for example wefiles-private:
 
-## 2. Merge the work PRs into develop, then release to main
+| Setting | Required behavior |
+| --- | --- |
+| Public bucket | Off |
+| Upload limit | Allow intended uploads, up to 52,428,800 bytes / 50 MiB |
+| Allowed file types | General-purpose vault; leave unrestricted unless deliberately configuring a narrower bucket policy |
 
-On GitHub, open **Pull requests -> New pull request**. Select **base: develop**
-and the work branch as **compare**. Create and merge one PR at a time in this
-order, waiting for CI to pass each time:
+Provider/global limits may be lower; check that intended demonstration files fit.
+The app records MIME metadata and validates supported inline previews; it does
+not claim antivirus scanning or a general upload MIME allowlist.
 
-| Order | Compare branch | Base branch |
-| --- | --- | --- |
-| 1 | `fix/pd3-test-runner` | `develop` |
-| 2 | `hardening/pd3-vault-integrity` | `develop` |
-| 3 | `fix/pd3-cascade-cleanup` | `develop` |
-| 4 | `test/pd3-regressions-report` | `develop` |
-| 5 | `fix/render-storage-cleanup-limit` | `develop` |
-| 6 | `fix/admin-member-approval` | `develop` |
-| 7 | `fix/wefiles-branding` | `develop` |
-| 8 | `fix/sdd-core-completion` | `develop` |
+Open Storage S3 settings and obtain the endpoint, region and server-side S3 key
+pair. Keep these privileged credentials outside browser code and Git.
 
-Use **Create a merge commit** so the later work branches recognize the earlier
-commits, including the separate feature/fix/UI commits in core completion.
-Keep all merged branches. Then create the release PR with
-**base: main**, **compare: develop**, check CI, and merge it.
+## 4. Configure the Render web service
 
-**Expected result:** GitHub `main` includes the PD3 code, report, and this guide.
-The repository stays Public. This meets the minimum three work PRs into
-`develop` plus one release PR into `main`; this checkout provides eight work branches.
-Local Git merges alone do not count as GitHub PRs.
-
-## 3. Create your Supabase project
-
-1. Sign in at [Supabase](https://supabase.com/dashboard).
-2. Click **New project**, choose your organization, and enter a project name.
-3. Choose and save the project's **database password**. This is separate from
-   your Supabase account login password.
-4. Choose a region near your intended Render region and create the project.
-5. Wait until the project's database is ready.
-6. Because this app accesses PostgreSQL through Django rather than the public
-   Data API, open the **Data API integration overview** and switch
-   **Enable Data API** off before creating the Django tables.
-
-Use a fresh project dedicated to this Django schema. Existing legacy WeFiles
-SQL/data is not interchangeable with these migrations. See
-[Supabase's Data API guidance](https://supabase.com/docs/guides/api/securing-your-api).
-
-**Expected result:** a ready Supabase project with its database password saved.
-No Django tables are expected yet.
-
-## 4. Copy the Supabase database connection
-
-1. In the Supabase project, click **Connect**.
-2. Select the PostgreSQL URI connection string and choose **Session pooler**.
-3. Copy the complete URL. Use port **5432** and keep the exact hostname shown.
-4. Replace the password placeholder with your URL-encoded database password.
-   For example, `@` becomes `%40`, `#` becomes `%23`, and `%` becomes `%25`.
-   Encode only the password, not the entire URL.
-
-The URL has this shape; copy the real values from your dashboard:
-
-```text
-postgresql://postgres.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:5432/postgres
-```
-
-Save it privately as the value for `DATABASE_URL`. Do not use a localhost URL,
-a project API URL, an anon key, or your local test database connection.
-[Supabase connection instructions](https://supabase.com/docs/guides/database/connecting-to-postgres).
-
-**Expected result:** you have the hosted PostgreSQL connection URL for Render.
-
-## 5. Create the private upload bucket
-
-In Supabase, open **Storage -> New bucket**:
+Use the connected repository and these project settings:
 
 | Setting | Value |
 | --- | --- |
-| Bucket name | `wefiles-private` |
-| Public bucket | Off |
-| File size limit | Support the app's maximum: `52,428,800` bytes (50 MiB) |
-| Allowed file types | Leave unrestricted for the current general-purpose vault |
+| Branch | main |
+| Runtime | Native Python, using .python-version |
+| Root directory | Repository root where manage.py lives; blank for this repository |
+| Build | bash build.sh |
+| Start | bash start.sh |
+| Health path | /health/ |
+| Auto-deployment | Owner-controlled; render.yaml sets autoDeployTrigger: off |
 
-Create the bucket. Its limit cannot exceed your project's global/plan upload
-limit; confirm the displayed global and bucket limits allow the file sizes you
-intend to demonstrate. Keep the bucket private.
-[Bucket creation](https://supabase.com/docs/guides/storage/buckets/creating-buckets),
-[upload limits](https://supabase.com/docs/guides/storage/uploads/file-limits).
+A newly created Blueprint triggers an initial deployment even when later
+automatic deployments are disabled. Review the selected service plan. Free-tier
+cold starts and provider limits can affect the first request; keep services
+active until final grades.
 
-**Expected result:** `wefiles-private` appears in Storage as a private bucket.
+## 5. Add production environment variables
 
-## 6. Copy the Supabase S3 storage settings
+Generate a random secret locally if creating a new service:
 
-Open the project's **Storage S3 settings**. Enable S3 access if prompted and
-generate an S3 access-key pair. Save the following privately:
-
-| Supabase value | Render environment-variable name |
-| --- | --- |
-| S3 endpoint | `SUPABASE_S3_ENDPOINT_URL` |
-| Region | `SUPABASE_S3_REGION` |
-| Access Key ID | `SUPABASE_S3_ACCESS_KEY_ID` |
-| Secret Access Key | `SUPABASE_S3_SECRET_ACCESS_KEY` |
-| Your bucket name | `SUPABASE_STORAGE_BUCKET` |
-
-The endpoint usually looks like:
-
-```text
-https://PROJECT_REF.storage.supabase.co/storage/v1/s3
-```
-
-Copy the actual endpoint and region. S3 keys are server credentials with
-privileged storage access; place them only in Render's server environment.
-They are different from the database password and Supabase anon/publishable keys.
-[Supabase S3 authentication](https://supabase.com/docs/guides/storage/s3/authentication).
-
-**Expected result:** you have the database URL and all five storage values.
-
-## 7. Configure the Render web service
-
-1. Sign in at [Render](https://dashboard.render.com/).
-2. Click **New -> Web Service** and connect the existing GitHub repository.
-3. Use the following settings. Stay on the creation form until step 8 is done.
-
-| Render setting | Value |
-| --- | --- |
-| Name | `wefiles` or another available service name |
-| Language/runtime | Python 3, native environment |
-| Branch | `main`, after step 2's release PR |
-| Root directory | Leave blank; `manage.py` is at this repository's root |
-| Build command | `bash build.sh` |
-| Start command | `bash start.sh` |
-| Health check path | `/health/` |
-| Auto-deploy | Off initially |
-| Instance count | Free runs one automatically; no instance-count input is needed |
-| Instance plan | Choose explicitly; Free is suitable for a limited class demo |
-
-Python `3.14.10` is selected by the tracked `.python-version`. If you also set
-`PYTHON_VERSION` in Render, keep it equal to that version. Free web services
-sleep after 15 idle minutes, so open the site before demonstrating it.
-[Render Django setup](https://render.com/docs/deploy-django),
-[Python version](https://render.com/docs/python-version),
-[Free-service behavior](https://render.com/docs/free).
-
-Use the manual Web Service route for this walkthrough. The repository's
-`render.yaml` is an alternative Blueprint; creating a Blueprint immediately
-starts its first deployment, and its instance plan must be reviewed separately.
-
-**Expected result:** Render has the correct repository and commands selected,
-but you have not started the initial deployment yet.
-
-## 8. Add production environment variables in Render
-
-Generate a new secret on your machine, in the Python environment you used for
-local setup:
-
-```text
+~~~text
 python -c "import secrets; print(secrets.token_urlsafe(64))"
-```
+~~~
 
-On the Render creation form, add every variable below. Paste values into
-Render's environment-variable fields, not into a committed file.
+Paste the value into Render, never into tracked code. Keep an existing deployed
+secret stable unless deliberately rotating it.
 
-| Key | Value |
+| Variable | Value |
 | --- | --- |
-| `SECRET_KEY` | The generated secret; keep it stable across later deployments |
-| `DATABASE_URL` | The complete Supabase Session pooler URL from step 4 |
-| `DJANGO_DEBUG` | `False` |
-| `TRUST_PROXY` | `True` |
-| `PRIVATE_STORAGE_BACKEND` | `supabase` |
-| `SUPABASE_S3_ENDPOINT_URL` | The S3 endpoint from step 6 |
-| `SUPABASE_S3_REGION` | The Storage region from step 6 |
-| `SUPABASE_S3_ACCESS_KEY_ID` | The S3 Access Key ID from step 6 |
-| `SUPABASE_S3_SECRET_ACCESS_KEY` | The S3 Secret Access Key from step 6 |
-| `SUPABASE_STORAGE_BUCKET` | `wefiles-private` |
+| SECRET_KEY | Random secret, at least 50 characters |
+| DATABASE_URL | Hosted PostgreSQL URL from step 2 |
+| DJANGO_DEBUG | False |
+| TRUST_PROXY | True behind Render's proxy |
+| PRIVATE_STORAGE_BACKEND | supabase |
+| SUPABASE_S3_ENDPOINT_URL | Exact HTTPS S3 endpoint from Supabase |
+| SUPABASE_S3_REGION | Exact storage region |
+| SUPABASE_S3_ACCESS_KEY_ID | Server-side S3 access key |
+| SUPABASE_S3_SECRET_ACCESS_KEY | Server-side S3 secret |
+| SUPABASE_STORAGE_BUCKET | Existing private bucket name |
 
-The app automatically trusts the Render-provided `*.onrender.com` hostname.
-Leave `TEST_DATABASE_URL` unset on the hosted service and use the normal
-`config.settings`, not `config.test_settings`. Your existing local `.env`
-contains local/test connections, so copy only the production values above.
-For a custom domain, add its real hostname to `ALLOWED_HOSTS` and its HTTPS
-origin to `CSRF_TRUSTED_ORIGINS`.
-[Render environment-variable guide](https://render.com/docs/configure-environment-variables).
+Configure SMTP through the supported EMAIL_* variables in .env.example for real
+verification/recovery delivery. Keep credentials in Render's environment.
+Do not copy local TEST_DATABASE_URL or config.test_settings into production.
 
-**Expected result:** all ten required production variables have real values.
+The app adds Render's provided hostname and HTTPS CSRF origin automatically.
+For a custom domain, add its hostname to ALLOWED_HOSTS and its full HTTPS origin
+to CSRF_TRUSTED_ORIGINS.
 
-## 9. Deploy and let Django create the Supabase tables
+### Email provider setup
 
-Click **Deploy Web Service** (or the equivalent create/deploy button). Watch
-Render's build and startup logs:
+This app uses Django Auth with Supabase PostgreSQL/Storage. Supabase Auth's
+built-in email service is not called by WeFiles. Configure the mail provider
+in Render's Environment, not only in Supabase Auth.
+[Supabase Auth SMTP documentation](https://supabase.com/docs/guides/auth/auth-smtp).
 
-1. `build.sh` installs dependencies, checks production configuration and
-   collects static assets.
-2. `start.sh` runs `python manage.py migrate --noinput` against Supabase,
-   retries queued storage deletions, then starts Gunicorn on Render's port.
-3. Render checks `/health/` before considering the service healthy.
+[Render Free blocks ports 25, 465 and 587](https://render.com/docs/free).
+Use a provider with a supported alternative. Brevo supports port 2525 and a
+free plan with 300 daily sends; activation, sender verification and provider
+limits still apply.
+[Ports](https://help.brevo.com/hc/en-us/articles/10905415650322-Which-SMTP-port-should-I-use-Port-587-465-or-2525),
+[free-plan limits](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan).
 
-**You do not need to paste table-creation SQL into Supabase's SQL Editor.** The
-tracked files in `accounts/migrations/` and `vault/migrations/` create the schema
-in Supabase. If migrating manually from a correctly configured environment,
-the equivalent command is `python manage.py migrate`.
+1. Create the provider account and complete transactional-mail activation.
+2. Add and verify your sender address. Authenticate its domain where required;
+   a free Render subdomain does not give you control of sender DNS.
+3. Copy the SMTP login and generate an SMTP key. Use those values, not an API
+   key or the account password.
+4. Add these values in Render's Environment:
 
-After startup, Supabase's Table Editor should show tables such as:
+~~~dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp-relay.brevo.com
+EMAIL_PORT=2525
+EMAIL_HOST_USER=YOUR_SMTP_LOGIN
+EMAIL_HOST_PASSWORD=YOUR_SMTP_KEY
+EMAIL_USE_TLS=True
+DEFAULT_FROM_EMAIL=WeFiles <YOUR_VERIFIED_SENDER_EMAIL>
+SITE_URL=https://we-files.onrender.com
+~~~
 
-```text
-accounts_user
-vault_folder
-vault_vaultfile
-vault_storagedeletionjob
-django_session
-django_migrations
-```
+5. Replace every placeholder, save and redeploy. Use Resend verification for
+   your own pending account; inspect inbox/spam and the provider's delivery logs.
+6. Confirm the link opens the hosted app and verification plus Admin approval
+   permit sign-in. Password recovery uses the same email settings.
 
-**Expected result:** Render reports the service Live, provides an HTTPS URL,
-and the Django tables exist in Supabase. A new database has no app accounts;
-registration happens in your deployed Django app, not Supabase Auth.
+For local delivery, use the same SMTP settings with the local SITE_URL and
+restart Django. Without them, links appear only in the terminal.
+[SMTP setup](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP),
+[sender verification](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email).
 
-## 10. Check the live app and finish your report
+## 6. Deploy and apply migrations
 
-Use the actual HTTPS URL provided by Render:
+Deploy the released main commit. Inspect build/start logs:
 
-1. Open `/health/`. Expect `{"status":"ok"}`. This checks PostgreSQL only.
-2. Open `/accounts/register/`. Register two Members and an Admin candidate.
-3. Confirm new accounts cannot sign in while Pending. Bootstrap your first
-   Admin using the command below, sign in and open **Manage accounts**. Approve
-   both Members, reject a disposable registration, and verify rejected sign-in
-   is blocked. Check the approved Member dashboard and profile, then sign out/in.
-4. Create a Private folder, upload a small file into it, download and compare its
-   contents. Verify a missing destination is rejected. Rename it and confirm the
-   original filename remains in details. Test a supported image/text preview and
-   an unsupported-format download. This verifies S3 as well as the database.
-5. Rename/move the file, confirm deletion, and try deleting a nonempty folder.
-6. As the second Member, try the first Member's file/folder URLs. Expect 404;
-   the Admin dashboard and `/accounts/manage/` should return 403 to a Member.
-   As an Admin, deactivate a Member and verify their session/sign-in is blocked.
-   Reactivate by selecting Approved; require a new sign-in and verify their files
-   remain available. Test role changes on a disposable account with confirmation.
-7. Create an explicitly Shared folder. Verify both approved Members can read and
-   upload there, while each may edit/delete only their own uploads. Earlier
-   private records must remain inaccessible to the other Member. Existing root
-   uploads should appear in their owner's Private Imported files folder.
-8. Send a group message from one Member and check automatic updates for the other.
-   Refresh and check history persists. Verify a pending/deactivated account cannot
-   send/read chat or use the updates endpoint.
-9. As Admin, review the activity log and workspace settings. Confirm Members get
-   403 at both routes. Set a suitable upload/storage limit and verify oversized or
-   over-quota uploads fail without saving a record; review dashboard usage.
-10. Open an invalid URL. Expect the custom 404 page with no Django traceback.
-11. Restart/redeploy once. Confirm accounts, records and uploaded bytes persist.
-12. Capture the required genuine screenshots and update the PD3 report with the
-   hosted URL, actual results and disposable hosted test accounts.
+1. build.sh installs requirements, checks production settings and runs collectstatic.
+2. start.sh runs migrate --noinput against the hosted database, retries storage
+   deletion jobs and starts Gunicorn on Render's port.
+3. Render checks /health/ for readiness.
 
-To approve and activate the registered Admin candidate, run this command against
-the hosted application database:
+WhiteNoise serves collected static assets. Do not use runserver in production.
+There is no need to paste CREATE TABLE SQL into Supabase: committed migrations
+create accounts, vault, workspace and Django framework tables.
 
-```text
+Health checks prove a database query, not bucket access or migration completeness.
+Confirm successful migration logs separately. Because migrations run at startup,
+coordinate a separate migration step before scaling to multiple instances.
+
+## 7. Verify the live system
+
+Keep a working test account per role and sample files/data. Register through the
+Django app, verify email, and bootstrap the first Admin with the supported
+server command if needed:
+
+~~~text
 python manage.py promote_workspace_admin YOUR_REGISTERED_USERNAME
-```
+~~~
 
-Use Render Shell if available on your plan. Otherwise run the command from your
-machine with a temporary terminal environment using the hosted application's
-`DATABASE_URL`. The command approves, activates and promotes a workspace Admin; Django staff privileges
-remain separate. Keep local/test settings separate and never run the automated
-suite against the production database.
+Use Render Shell where available or a deliberately configured server-side
+environment with the hosted database. Workspace Admin is separate from Django
+maintenance privileges. Never run automated tests against this database.
 
-The report's existing `pd3admin`, `pd3member`, and `pd3other` accounts belong only
-to the temporary local evidence database. They are not created automatically on
-Supabase. Create fresh hosted test accounts for the final report.
+Check these flows with disposable demonstration data:
 
-## If a step fails
+1. Public HTTPS, static CSS/JS/logo and custom 404; no hosting-platform login.
+2. Registration/email verification/Admin approval; Pending and deactivated users
+   are denied. Login/logout confirmation, role dashboards and own-profile edits.
+3. Create a private folder, upload a valid file, preview/download and compare
+   bytes, edit metadata and confirm deletion.
+4. Reject empty/oversized uploads, invalid folders, quota overrun, cycle/depth
+   violations and deletion of occupied folders.
+5. A second Member cannot access the first Member's private IDs or Admin views.
+   Explicit shared folders allow approved reading/uploads while preserving
+   uploader/owner edit/delete rules.
+6. Persistent group chat, desktop window, notifications, Admin activity and settings.
+7. Restart/redeploy and confirm account/file records and private objects persist.
+8. Keep enough sample data and working role accounts for the final demonstration.
 
-| Problem | What to check |
+The historical report's local demo credentials are not hosted accounts. Current
+hosted credentials are not published in documentation. The owner has already
+confirmed hosted accounts/data and upload/download. Email awaits provider setup; repeat acceptance
+after material changes.
+
+## Maintenance and troubleshooting
+
+Cleanup jobs retry after deletion and at startup. If a storage outage leaves
+jobs pending, retry after restoring connectivity:
+
+~~~text
+python manage.py process_storage_deletions --limit 100
+~~~
+
+| Symptom | Check |
 | --- | --- |
-| GitHub work PR has no changes | Check its base/compare branches and whether those changes are already merged. Follow the ordered work PRs instead of publishing integrated local `develop` first. |
-| Database connection error | Use the exact Session pooler host on port 5432, the correct project database password and its URL-encoded form. Confirm the project is ready. |
-| Missing secret/storage setting | Enter all ten variables from step 8. Keep `DJANGO_DEBUG=False`. |
-| `process_storage_deletions` rejects `--limit 100` | Publish and merge the `fix/render-storage-cleanup-limit` branch through `develop` into `main`, then manually deploy the latest released commit. Keep `bash start.sh`. |
-| Tables are missing | Read Render's startup migration logs. Check that `DATABASE_URL` points to the intended Supabase project. |
-| `/health/` passes but uploads fail | Recheck the private bucket, S3 endpoint, region, key pair and upload limits. Health does not test storage. |
-| CSS is missing | Check `collectstatic` in the build logs and keep the supplied WhiteNoise configuration. |
-| Form submission returns 403 | Use the HTTPS service URL, check custom trusted origins if applicable and reload the form. |
-| First request is slow on Free | Allow the service to wake from idle before your demonstration. |
-| Files disappear after redeploy | Confirm storage is `supabase`, not Render's temporary local filesystem. |
+| Database connection fails | Exact pooler host/port, URL-encoded password, intended ready project and SSL |
+| SECRET_KEY error | At least 50 random characters supplied as a hosting variable |
+| Health passes but files fail | Private bucket, S3 endpoint/region/key pair and upload limits |
+| CSS is missing | collectstatic build output and WhiteNoise configuration |
+| POST returns 403 | Correct HTTPS domain, trusted origin, fresh CSRF form |
+| First request is slow | Free-service idle wake-up; open before demonstrating |
+| Files disappear on redeploy | Supabase storage selected; no production local media backend |
+| Migration/startup fails | Released main commit, migration logs and intended hosted connection |
 
-The deployment is complete only after your live checks pass. Until then,
-hosted acceptance, screenshots and remote PR evidence remain pending in the
-report. Keep one service instance initially because migrations run at startup;
-coordinate migrations separately before scaling to multiple instances.
+Retain backups, monitor failures and test recovery. Automated schedules,
+alerting and backup drills are not established merely by having health endpoints.
+
+References: [Supabase connections](https://supabase.com/docs/guides/database/connecting-to-postgres),
+[private buckets](https://supabase.com/docs/guides/storage/buckets/creating-buckets),
+[S3 credentials](https://supabase.com/docs/guides/storage/s3/authentication),
+[Render Django](https://render.com/docs/deploy-django),
+[free-service limits](https://render.com/docs/free).

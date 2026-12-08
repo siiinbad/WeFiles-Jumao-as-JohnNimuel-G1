@@ -4,6 +4,8 @@ from django.db.models.functions import Lower
 from accounts.models import User
 from .models import Favorite, Folder, VaultFile
 
+DASHBOARD_RECENT_LIMIT = 3
+
 FILE_TYPES = {
     "image": (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".tif", ".tiff", ".avif"),
     "text": (".txt", ".csv", ".md", ".log", ".json", ".xml", ".yaml", ".yml", ".py", ".js", ".css", ".html"),
@@ -52,8 +54,8 @@ def overview_for(user):
         "vault_file_count": stats["total"],
         "storage_bytes": stats["storage"],
         "folder_count": visible_folders(user).count(),
-        "recent_files": files[:5],
-        "recent_messages": ChatMessage.objects.select_related('sender').order_by('-pk')[:3],
+        "recent_files": files[:DASHBOARD_RECENT_LIMIT],
+        "recent_messages": ChatMessage.objects.select_related('sender').order_by('-pk')[:DASHBOARD_RECENT_LIMIT],
         "approved_member_count": User.objects.filter(account_status='APPROVED', is_active=True).filter(Q(email_verification_required=False) | Q(email_verified_at__isnull=False)).count(),
         "saved_count": files.filter(is_saved=True).count(),
     }

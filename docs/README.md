@@ -1,0 +1,39 @@
+# WeFiles documentation
+
+Deployment: https://we-files.onrender.com/
+Repository: https://github.com/siiinbad/WeFiles-Jumao-as-JohnNimuel-G1
+
+All submission documents and guides are directly in this folder.
+
+## Final reports
+
+| Document | File | Snapshot |
+| --- | --- | --- |
+| Software Design Document | [SDD PDF](WeFiles-Jumao-as-JohnNimuel-G1-SDD.pdf) | December 8, 2026; original template, implemented features/schema and cover links |
+| PD3 Hardening Report | [PDF](WeFiles-Jumao-as-JohnNimuel-G1-PD3.pdf), [Word copy](WeFiles-Jumao-as-JohnNimuel-G1-PD3.docx) | December 1, 2026; nine sections and four genuine screenshots |
+| Project Progress Report | [Progress PDF](WeFiles-Jumao-as-JohnNimuel-G1_Progress.pdf) | Submitted standard/core feature implementation report |
+
+Reports retain their assessment dates, PR references and test snapshots.
+The PD3 report's 182-test snapshot does not replace the later test evidence
+or the owner's December 8 hosted confirmations in [verification](VERIFICATION.md).
+Paths quoted inside historical PD3 records describe their original capture
+location; the source log and screenshots are now under `scripts/report_assets/pd3/`.
+
+## Essential guides
+
+- [Local setup and environment](SETUP.md), with OS-specific commands in the [project README](../README.md#local-setup-windows-linux-or-macos).
+- [Render and Supabase deployment](RENDER_DEPLOYMENT.md).
+- [Git branches and release workflow](GITHUB_WORKFLOW.md).
+- [Requirements, tests and hosted verification](VERIFICATION.md).
+- [Report generation and template provenance](REPORT_GENERATION.md).
+
+## Supporting evidence
+
+- [Complete 252-test Django output](django-test-results.txt): latest local run, including mail-delivery regressions.
+- [Theme/navigation JavaScript output](javascript-test-results.txt).
+- [Compact avatar browser results](browser-verification.json): four retained journeys, no reported errors.
+
+Duplicate placeholder reports, PD2 drafts and superseded implementation notes
+were removed from the current tree; they remain in Git history.
+Templates, fonts, screenshot originals and generation data are script inputs
+under `scripts/report_assets/` rather than submission documents.
